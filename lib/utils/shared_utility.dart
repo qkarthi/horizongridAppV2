@@ -1,0 +1,77 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+// import 'package:move_to_background/move_to_background.dart';
+
+import '../components/app_minimize.dart';
+import 'custom_colors.dart';
+DateTime? currentBackPressTime;
+
+Future<bool> checkNetwork() async {
+  final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
+  if (connectivityResult.contains(ConnectivityResult.mobile)) {
+    return true;
+  } else if (connectivityResult.contains(ConnectivityResult.wifi)) {
+    return true;
+  }
+  return false;
+}
+
+willPopScope() {
+  DateTime now = DateTime.now();
+  if (currentBackPressTime == null ||
+      now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
+    currentBackPressTime = now;
+    toastMessage("press again to exit", CustomColors.darkPrimaryColor,
+        CustomColors.containerBG);
+    return;
+  }
+  AppMinimizer.minimizeApp();
+  // MoveToBackground.moveTaskToBack();
+}
+
+toastMessage(message, textColor, bgColor) {
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: bgColor!,
+    fontSize: 15,
+    textColor: textColor,
+  );
+
+}
+
+// Widget buildCircleProgressLoader(showLoading) {
+//   return Visibility(
+//     visible: showLoading,
+//     child: Container(
+//       color: Colors.transparent,
+//       child: const Center(
+//         child: CircularProgressIndicator(
+//           strokeWidth: 4.0,
+//           valueColor: AlwaysStoppedAnimation<Color>(CustomColors.primaryColor),
+//         ),
+//       ),
+//     ),
+//   );
+// }
+
+Widget buildCircleProgressLoader(showLoading, controller, isDark) {
+
+  return Visibility(
+      visible: showLoading,
+      child: Container(
+        color: Colors.white54,
+        child: Center(
+          child: RotationTransition(
+            turns: controller,
+            child: SvgPicture.asset(
+              isDark ? 'assets/images/logo2.svg' : 'assets/images/logo3.svg', // or use Image.asset() for PNG
+              width: 80,
+              height: 80,
+            ),
+          ),
+        ),
+      )
+  );
+}

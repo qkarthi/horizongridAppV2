@@ -1,0 +1,62 @@
+import 'dart:developer';
+
+import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
+
+import '../model/device/device_list_response.dart';
+import '../service/app_constants.dart';
+import '../service/http_service.dart';
+import '../service/response/base_response.dart';
+
+class DeviceRepo {
+  static getDeviceList() {
+    return HttpService(
+      url: AppConstants.baseSecondURL + AppConstants.getDeviceList,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        DeviceListResponseModel temp = DeviceListResponseModel.fromJson(baseResponse.data);
+        return temp;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+  static deviceOnOff(deviceId,body) {
+    return HttpService(
+      url: AppConstants.baseURL + AppConstants.deviceOnOff+deviceId.toString(),
+      body: body,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+
+        return baseResponse;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+  static deviceOffCheck(deviceId,body) {
+    return HttpService(
+      url: AppConstants.baseURL + AppConstants.deviceOffline+deviceId.toString(),
+      body: body,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        DeviceCheck check=DeviceCheck.fromJson(baseResponse.data);
+        return check;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+}

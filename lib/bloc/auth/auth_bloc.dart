@@ -1,0 +1,59 @@
+import 'dart:developer';
+
+import '../../repo/auth_repo.dart';
+import '../../service/http_service.dart';
+import '../../service/response/base_response.dart';
+import 'auth_event.dart';
+import 'auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthBloc() : super(GetAuthTokenInitialState()) {
+    on<GetAuthTokenEvent>(getAuthToken);
+    on<ShowAuthLoaderEvent>(getLoaderStatus);
+    on<ThemeModeLoaderEvent>(themeMode);
+    on<LogoutEvent>(logout);
+  }
+}
+
+void getAuthToken(GetAuthTokenEvent event, Emitter<AuthState> emit) async {
+  try {
+    emit(GetAuthTokenLoadingState());
+    final data = await APIWeb().post(
+      AuthRepo.getAuthToken(event.loginRequest.toJson()),
+    );
+    if (data is ErrorModel) {
+      emit(GetAuthTokenErrorState(data.message!));
+    } else {
+      emit(GetAuthTokenLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetAuthTokenErrorState(ex.toString()));
+  }
+}
+
+void logout(LogoutEvent event, Emitter<AuthState> emit) async {
+  try {
+    emit(LogoutLoadingState());
+    final data = await APIWeb().post(AuthRepo.logout());
+    if (data is ErrorModel) {
+      emit(LogoutErrorState(data.message!));
+    } else {
+      emit(LogoutLoadedState(data));
+    }
+  } catch (ex) {
+    emit(LogoutErrorState(ex.toString()));
+  }
+}
+
+void getLoaderStatus(ShowAuthLoaderEvent event, Emitter<AuthState> emit) async {
+  try {
+    emit(ShowLoaderLoadedState(event.showLoader));
+  } catch (ex) {}
+}
+
+void themeMode(ThemeModeLoaderEvent event, Emitter<AuthState> emit) async {
+  try {
+    emit(ThemeModeLoadedState(event.isDark));
+  } catch (ex) {}
+}

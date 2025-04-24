@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+
+import '../main.dart';
+import '../screens/account/login/login_screen.dart';
+import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import '../splash_screen.dart';
+
+class CustomRouter {
+  final GoRouter router = GoRouter(
+    navigatorKey: navigatorKey,
+    initialLocation: RoutePath.splashScreen,
+    routes: <GoRoute>[
+      GoRoute(
+        path: '/',
+        name: RoutePath.splashScreen,
+        builder:
+            (BuildContext context, GoRouterState state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        name: RoutePath.loginScreen,
+        builder:
+            (BuildContext context, GoRouterState state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/deviceScreen',
+        name: RoutePath.deviceScreen,
+        builder:
+            (BuildContext context, GoRouterState state) => const DeviceListDashboardScreen(),
+      ),
+    ],
+  );
+}

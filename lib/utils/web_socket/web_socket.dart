@@ -1,0 +1,177 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
+
+class WebsocketSingleton {
+  static WebsocketSingleton? _singleton;
+  Map<String, dynamic> firstMsg;
+
+  factory WebsocketSingleton(String token, Map<String, dynamic> firstMsg) {
+    _singleton = WebsocketSingleton._internal(token, firstMsg);
+    return _singleton!;
+  }
+
+  WebsocketSingleton._internal(this.token, this.firstMsg);
+
+  static WebsocketSingleton getInstance() => _singleton!;
+
+  String token;
+  WebSocket? _socket;
+
+  final StreamController<dynamic> _websocketController =
+  StreamController<dynamic>.broadcast();
+
+  Stream<dynamic> get webSocketStream => _websocketController.stream;
+
+  final StreamController<dynamic> _websocketErrorController =
+  StreamController<dynamic>.broadcast();
+
+  Stream<dynamic> get webSocketErrorStream => _websocketErrorController.stream;
+
+  // Initialize WebSocket connection
+  void initialize() async {
+    _socket = null;
+
+    String url = 'ws://horizongrid.in:8873/api/ws';
+    _socket = await WebSocket.connect(url);
+    if (firstMsg.isNotEmpty && token.isNotEmpty) {
+      _connectToWebSocket();
+    } else {
+      _handleError("Token or first message is missing");
+    }
+  }
+
+  void dispose() {
+    _socket!.close(1000);
+  }
+
+  // Error handling
+  Future<void> _handleError(String errorMsg) async {
+    _websocketErrorController.add(errorMsg);
+  }
+
+  // WebSocket connection
+
+  Future<void> _connectToWebSocket() async {
+    try {
+      _socket!.listen(
+            (event) {
+          _websocketController.add(event);
+        },
+        onDone: () {
+          _handleError("WebSocket Error: Web Socket Disconnected");
+        },
+        onError: (error) {
+          _handleError("WebSocket Error: $error");
+        },
+      );
+
+      // Send the first message as JSON string
+      var firstMessage = {
+        "cmds": [
+          {"type": "NOTIFICATIONS_COUNT", "cmdId": 1},
+        ],
+        "authCmd": {"cmdId": 0, "token": token},
+      };
+      if (_socket != null) {
+        String encodedMessage = jsonEncode(firstMessage);
+        _socket!.add(encodedMessage);
+      }
+
+      //Send the Second Message as JSON string
+      int cmdId = 2;
+      for (var device in firstMsg.entries) {
+        for (var type in device.value.entries) {
+          for (var key in type.value) {
+            var secondMessage = {
+              "cmds": [
+                {
+                  "type": "ENTITY_DATA",
+                  "query": {
+                    "entityFilter": {
+                      "type": "singleEntity",
+                      "singleEntity": {
+                        "entityType": "DEVICE",
+                        "id": device.key,
+                      },
+                    },
+                    "pageLink": {
+                      "pageSize": 1,
+                      "page": 0,
+                      "sortOrder": {
+                        "key": {"type": "ENTITY_FIELD", "key": "createdTime"},
+                        "direction": "DESC",
+                      },
+                    },
+                    "entityFields": [
+                      {"type": "ENTITY_FIELD", "key": "name"},
+                      {"type": "ENTITY_FIELD", "key": "label"},
+                      {"type": "ENTITY_FIELD", "key": "additionalInfo"},
+                    ],
+                    "latestValues": [
+                      {"type": type.key, "key": key},
+                    ],
+                  },
+                  "cmdId": cmdId,
+                },
+              ],
+            };
+            if (_socket != null) {
+              String encodedMessage = jsonEncode(secondMessage);
+              _socket!.add(encodedMessage);
+            }
+            cmdId++;
+          }
+        }
+      }
+
+      //Send the Third Message as JSON string
+      cmdId = 2;
+      for (var device in firstMsg.entries) {
+        for (var type in device.value.entries) {
+          for (var key in type.value) {
+            var thirdMessage = {
+              "cmds": [
+                {
+                  "type": "ENTITY_DATA",
+                  "cmdId": cmdId,
+                  "latestCmd": {
+                    "keys": [
+                      {"type": type.key, "key": key},
+                    ],
+                  },
+                },
+              ],
+            };
+            if (_socket != null) {
+              String encodedMessage = jsonEncode(thirdMessage);
+              _socket!.add(encodedMessage);
+            }
+            cmdId++;
+          }
+        }
+      }
+    } catch (e) {
+      _handleError("Connection Error: $e");
+    }
+  }
+
+  bool checkConnection() {
+    if (_socket != null && _socket!.readyState == 1) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> checkConnectionAndClose() async {
+    try {
+      if (_socket != null && _socket!.readyState == WebSocket.open) {
+        await _socket!.close(1000, "Disconnected");
+      }
+      return _socket == null || _socket!.readyState == WebSocket.closed;
+    } catch (ex) {
+      return false;
+    }
+  }
+}

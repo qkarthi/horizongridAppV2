@@ -1,0 +1,2040 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:sleek_circular_slider/sleek_circular_slider.dart';
+import '../../../model/device/device_list_response.dart';
+
+class WidgetDeviceDetails extends StatefulWidget {
+  final int screenType;
+  final bool deviceRunning;
+  final WebsocketSingleton? websocketSingleton;
+  final DeviceDetailsListModel? deviceData;
+
+  const WidgetDeviceDetails({
+    super.key,
+
+    required this.deviceRunning,
+    required this.screenType,
+    this.websocketSingleton,
+    this.deviceData,
+  });
+
+  @override
+  State<WidgetDeviceDetails> createState() => _WidgetDeviceDetailsState();
+}
+
+class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
+    with TickerProviderStateMixin {
+  PageController _controller = PageController();
+
+  int selected_index = 0;
+  String themeChangeModeData = "3";
+  bool isDark = false;
+  bool deviceOnline = true;
+  bool deviceRunning = false;
+  DeviceDetailsListModel? deviceData ;
+
+  @override
+  void initState() {
+    deviceRunning = widget.deviceRunning;
+    deviceData = widget.deviceData;
+    getThemeData();
+
+    super.initState();
+  }
+
+  setDeviceRunningStatus(bool status) {
+    setState(() {
+      deviceRunning = status;
+    });
+  }
+
+  setDeviceDetails(details) {
+    setState(() {
+      deviceData=details;
+    });
+  }
+
+  getThemeData() async {
+    DeviceONOFF request = DeviceONOFF(
+      method: "checkStatus",
+      params: {},
+      persistent: false,
+      timeout: 5000,
+    );
+    BlocProvider.of<DeviceBloc>(
+      context,
+    ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
+
+    setState(() {
+      themeChangeModeData = themeMode ?? "3";
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        listenerDevice(context, state);
+      },
+      builder: (context, DeviceState state) {
+        return deviceOnline ? buildDeviceDetailsTab() : deviceOfflineMsg();
+      },
+    );
+  }
+
+  listenerDevice(context, state) {
+    if (state is GetDeviceOfflineCheckLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    }
+    if (state is GetDeviceOfflineCheckErrorState) {
+      setState(() {
+        deviceOnline = true;
+      });
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is GetDeviceOfflineCheckLoadedState) {
+      setState(() {
+        deviceOnline = state.checkResponse.value == 1;
+      });
+
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+  }
+
+  Widget buildDeviceDetailsTab() {
+    return Container(
+      color: isDark ? CustomColors.primaryColor : Colors.white,
+      margin: EdgeInsets.only(top: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
+            child: Text(
+              widget.deviceData!.name.toString(),
+              style: TextStyle(
+                fontFamily: AppConstants.poppinsFamily,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 10, right: 10),
+            child: Container(
+              height: 50,
+              decoration: BoxDecoration(
+                color:
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.containerBG,
+                borderRadius: const BorderRadius.all(Radius.circular(50)),
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark ? Colors.transparent : Colors.grey,
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: isDark ? Colors.transparent : Colors.grey,
+                    width: 0.5,
+                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(50)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    buildTabTitle("Control", 0),
+                    const SizedBox(width: 5),
+                    buildTabTitle("Schedule", 1),
+                    const SizedBox(width: 5),
+                    buildTabTitle("Settings", 2),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: PageView(
+              controller: _controller,
+              allowImplicitScrolling: false,
+              onPageChanged: (int value) {
+                setState(() {
+                  tabChange(value);
+                });
+              },
+              children: [
+                buildTabControl(),
+                buildTabSchedule(),
+                buildTabSettings(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildTabTitle(String title, index) {
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          tabChange(index);
+        },
+        child: Container(
+          height: 40,
+          decoration: BoxDecoration(
+            color:
+                selected_index == index
+                    ? isDark
+                        ? CustomColors.darkPrimaryBG
+                        : CustomColors.primaryColor
+                    : isDark
+                    ? CustomColors.darkPrimaryColor
+                    : CustomColors.containerBG,
+            borderRadius: BorderRadius.all(Radius.circular(50)),
+          ),
+          child: Center(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color:
+                    selected_index == index
+                        ? isDark
+                            ? CustomColors.primaryColor
+                            : CustomColors.containerBG
+                        : isDark
+                        ? Colors.white
+                        : Colors.black,
+                fontSize: 15,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildTabControl() {
+    return DeviceControlTab(
+      deviceData:   deviceData!,
+      deviceRunning: deviceRunning,
+      websocketSingleton: widget.websocketSingleton!,
+      setDeviceRunningStatus: setDeviceRunningStatus,
+      setDeviceDetails: setDeviceDetails,
+    );
+  }
+
+  Widget buildTabSchedule() {
+    return DeviceScheduleTab();
+  }
+
+  Widget buildTabSettings() {
+    return DeviceSettingTab(details: widget.deviceData!);
+  }
+
+  void tabChange(int value) {
+    setState(() {
+      if (value <= 2) {
+        selected_index = value;
+        _controller.jumpToPage(value);
+      } else {
+        selected_index = value - 1;
+        _controller.jumpToPage(value - 1);
+      }
+    });
+  }
+
+  Widget deviceOfflineMsg() {
+    return SizedBox(
+      width: MediaQuery.of(context).size.width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            "Device is Offline",
+            style: TextStyle(
+              fontFamily: AppConstants.poppinsFamily,
+              fontWeight: FontWeight.w500,
+              fontSize: 20,
+              color: Colors.red,
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+            child: Text("Go Back"),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DeviceControlTab extends StatefulWidget {
+  final DeviceDetailsListModel deviceData;
+  final bool deviceRunning;
+  final WebsocketSingleton websocketSingleton;
+  final Function setDeviceRunningStatus;
+  final Function setDeviceDetails;
+
+  const DeviceControlTab({
+    super.key,
+    required this.deviceData,
+    required this.deviceRunning,
+    required this.websocketSingleton,
+    required this.setDeviceRunningStatus,
+    required this.setDeviceDetails,
+  });
+
+  @override
+  State<DeviceControlTab> createState() => _DeviceControlTabState();
+}
+
+class _DeviceControlTabState extends State<DeviceControlTab> {
+  final player = AudioPlayer();
+
+  bool deviceRunning = false;
+  bool socketConnected = true;
+  String token = "";
+  String themeChangeModeData = "3";
+  DeviceDetailsListModel? deviceData;
+  Voltage? voltage;
+  Current? current;
+  String? vr;
+  String? vy;
+  String? vb;
+  String? cr;
+  String? cb;
+  String? cy;
+  bool? isDark;
+
+  @override
+  void initState() {
+    deviceData = widget.deviceData;
+    deviceRunning = widget.deviceRunning;
+    audioInitialize();
+    getThemeData();
+    listenWebSocket();
+    super.initState();
+  }
+  audioInitialize() async {
+  }
+
+  getThemeData() async {
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
+    final getToken = await preferenceHelper.getString(PreferenceHelper.TOKEN);
+    setState(() {
+      token = getToken ?? "";
+    });
+
+    themeChangeModeData = themeMode ?? "3";
+  }
+
+  WebsocketSingleton? websocketSingleton;
+  Map<String, dynamic> data = {};
+
+  void listenWebSocket() async {
+    vr = deviceData!.voltage!.r;
+    vb = deviceData!.voltage!.b;
+    vy = deviceData!.voltage!.y;
+
+    cy = deviceRunning?deviceData!.current!.y:"0";
+    websocketSingleton = widget.websocketSingleton;
+    websocketSingleton!.webSocketStream.listen((event) async {
+      socketConnected = true;
+      if (websocketSingleton!.checkConnection()) {
+        WebSocketResponse response = WebSocketResponse.fromJson(
+          jsonDecode(event),
+        );
+        if (response.update != null && response.update!.isNotEmpty) {
+          if (response.update![0].entityId!.id == widget.deviceData.id) {
+            handleWebSocketResponse(response);
+          }
+        }
+      }
+    });
+
+    websocketSingleton!.webSocketErrorStream.listen((event) {
+      socketConnected = websocketSingleton!.checkConnection();
+      Fluttertoast.showToast(msg: event.toString(),);
+    });
+  }
+
+  handleWebSocketResponse(WebSocketResponse res) async {
+    if (res.update != null && res.update!.isNotEmpty) {
+      for (var socketElement in res.update!) {
+        if (socketElement.entityId!.id == widget.deviceData.id) {
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.volr != null &&
+              socketElement.latest!.tIMESERIES!.volr!.value != null &&
+              socketElement.latest!.tIMESERIES!.volr!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.volr!.value!) >
+                  0) {
+            vr = socketElement.latest!.tIMESERIES!.volr!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.voly != null &&
+              socketElement.latest!.tIMESERIES!.voly!.value != null &&
+              socketElement.latest!.tIMESERIES!.voly!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.voly!.value!) >
+                  0) {
+            vy = socketElement.latest!.tIMESERIES!.voly!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.volb != null &&
+              socketElement.latest!.tIMESERIES!.volb!.value != null &&
+              socketElement.latest!.tIMESERIES!.volb!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.volb!.value!) >
+                  0) {
+            vb = socketElement.latest!.tIMESERIES!.volb!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curb != null &&
+              socketElement.latest!.tIMESERIES!.curb!.value != null &&
+              socketElement.latest!.tIMESERIES!.curb!.value!.isNotEmpty) {
+            cb = socketElement.latest!.tIMESERIES!.curb!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.cury != null &&
+              socketElement.latest!.tIMESERIES!.cury!.value != null &&
+              socketElement.latest!.tIMESERIES!.cury!.value!.isNotEmpty) {
+            cy = socketElement.latest!.tIMESERIES!.cury!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curr != null &&
+              socketElement.latest!.tIMESERIES!.curr!.value != null &&
+              socketElement.latest!.tIMESERIES!.curr!.value!.isNotEmpty) {
+              cr = socketElement.latest!.tIMESERIES!.curr!.value!;
+          }
+
+          if (((socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value! == "1") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value! ==
+                          "1")) &&
+              !deviceRunning) {
+
+            if (mounted) {
+              widget.setDeviceRunningStatus(true);
+              setState(() {
+                deviceRunning = true;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+              player.play(AssetSource("audio/double_beep.mp3"));
+            }
+          }
+
+          if (((socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value! == "0") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value! ==
+                          "0")) &&
+              deviceRunning) {
+            player.play(AssetSource("audio/long_beep.mp3"));
+            if (mounted) {
+              widget.setDeviceRunningStatus(false);
+
+              setState(() {
+                deviceRunning = false;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+            }
+          }
+
+          // BlocProvider.of<DeviceBloc>(
+          //   context,
+          // ).add(DeviceDetailsEvent(socketElement));
+        }
+      }
+    }
+
+    voltage = Voltage(
+      r: vr,
+      y: vy,
+      b: vb,
+      highVoltage: deviceData!.voltage!.highVoltage!,
+      lowVoltage: deviceData!.voltage!.lowVoltage!,
+    );
+
+    current = Current(b: cb, y: cy, r: cr);
+
+    deviceData = DeviceDetailsListModel(
+      id: deviceData!.id,
+      priority: deviceData!.priority,
+      name: deviceData!.name,
+      template: deviceData!.template,
+      fwVersion: deviceData!.fwVersion,
+      iPaddress: deviceData!.iPaddress,
+      mac: deviceData!.mac,
+      rssi: deviceData!.rssi,
+      wifiNetwork: deviceData!.wifiNetwork,
+      dcron: deviceData!.dcron,
+      status: deviceData!.status,
+      lastConnected: deviceData!.lastConnected,
+      lastDisconnected: deviceData!.lastDisconnected,
+      voltage: voltage,
+      current: current,
+      appliances: deviceData!.appliances,
+    );
+    if (mounted) {
+      setState(() {
+        deviceData;
+        widget.setDeviceDetails(deviceData);
+      });
+    }
+  }
+
+  BuildContext? deviceBlocContext;
+
+  @override
+  Widget build(BuildContext context) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        _listenOnOff(context, state);
+      },
+      builder: (context, DeviceState state) {
+        deviceBlocContext = context;
+        return deviceControl();
+      },
+    );
+  }
+
+  _listenOnOff(context, state) async {
+    if (state is GetDeviceONOFFErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+  }
+
+  Widget deviceControl() {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10, right: 10, top: 0),
+        child: Padding(
+          padding: const EdgeInsets.all(4.0),
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              devicesVoltage(),
+              const SizedBox(height: 20),
+              motorDetails(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Voltage
+  // Widget devicesVoltage() {
+  //   return BlocBuilder<DeviceBloc, DeviceState>(
+  //     builder: (context, DeviceState state) {
+  //       Update? res;
+  //       if (state is DeviceDetailsLoadedState) {
+  //         res = state.socketResponse;
+  //         log(res.toJson().toString());
+  //       }
+  //       return Container(
+  //         decoration: BoxDecoration(
+  //           borderRadius: BorderRadius.circular(10),
+  //           border: Border.all(color: Colors.grey.shade200, width: 1),
+  //         ),
+  //         padding: EdgeInsets.symmetric(horizontal: 15, vertical: 40),
+  //         child: Column(
+  //           children: [
+  //             Row(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               mainAxisAlignment: MainAxisAlignment.spaceAround,
+  //               children: [
+  //                 Expanded(
+  //                   flex: 1,
+  //                   child: deviceVoltageBuilder(
+  //                     bgColor: Colors.red,
+  //                     voltage:
+  //                         res != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest!.tIMESERIES != null &&
+  //                                 res.latest!.tIMESERIES!.volr != null &&
+  //                                 res.latest!.tIMESERIES!.volr != null
+  //                             ? res.latest!.tIMESERIES!.volr!.value.toString()
+  //                             : "0",
+  //                   ),
+  //                 ),
+  //                 const SizedBox(width: 15),
+  //                 Expanded(
+  //                   flex: 1,
+  //                   child: deviceVoltageBuilder(
+  //                     bgColor: Color(0xFFFFAA32),
+  //                     voltage:
+  //                         res != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest!.tIMESERIES != null &&
+  //                                 res.latest!.tIMESERIES!.volr != null &&
+  //                                 res.latest!.tIMESERIES!.voly != null
+  //                             ? res.latest!.tIMESERIES!.voly!.value.toString()
+  //                             : "0",
+  //                   ),
+  //                 ),
+  //                 const SizedBox(width: 15),
+  //                 Expanded(
+  //                   flex: 1,
+  //                   child: deviceVoltageBuilder(
+  //                     bgColor: Colors.blue,
+  //                     voltage:
+  //                         res != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest != null &&
+  //                                 res.latest!.tIMESERIES != null &&
+  //                                 res.latest!.tIMESERIES!.volr != null &&
+  //                                 res.latest!.tIMESERIES!.volb != null
+  //                             ? res.latest!.tIMESERIES!.volb!.value.toString()
+  //                             : "0",
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //             deviceCurrentBuilder(bgColor: Colors.pink, current: "25.0"),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  Widget devicesVoltage() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        // border: Border.all(color: isDark! ? Colors.transparent : Colors.grey, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: isDark! ? Colors.transparent : Colors.grey,
+            blurRadius: 2,
+          ),
+        ],
+        color: isDark! ? CustomColors.darkPrimaryColor : Colors.white,
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Expanded(
+                flex: 1,
+                child: deviceVoltageBuilder(
+                  bgColor: Colors.red,
+                  voltage:
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.r != null &&
+                              deviceData!.voltage!.r!.isNotEmpty
+                          ? deviceData!.voltage!.r.toString()
+                          : "0",
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                flex: 1,
+                child: deviceVoltageBuilder(
+                  bgColor: Color(0xFFFFAA32),
+                  voltage:
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.y != null &&
+                              deviceData!.voltage!.y!.isNotEmpty
+                          ? deviceData!.voltage!.y.toString()
+                          : "0",
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                flex: 1,
+                child: deviceVoltageBuilder(
+                  bgColor: Colors.blue,
+                  voltage:
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.b != null &&
+                              deviceData!.voltage!.b!.isNotEmpty
+                          ? deviceData!.voltage!.b.toString()
+                          : "0",
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              // Expanded(
+              //   flex: 1,
+              //   child: deviceCurrentBuilder(
+              //     bgColor: Colors.red,
+              //     current:
+              //     deviceData != null &&
+              //         deviceData!.current != null &&
+              //         deviceData!.current!.r != null &&
+              //         deviceData!.current!.r!.isNotEmpty
+              //         ? deviceData!.current!.r.toString()
+              //         : "0",
+              //   ),
+              // ),
+              // const SizedBox(width: 15),
+              Expanded(
+                flex: 1,
+                child: deviceCurrentBuilder(
+                  bgColor: Color(0xFFFFAA32),
+                  current: deviceRunning &&
+                      deviceData != null &&
+                              deviceData!.current != null &&
+                              deviceData!.current!.b != null &&
+                              deviceData!.current!.b!.isNotEmpty
+                          ? deviceData!.current!.b.toString()
+                          : "0",
+                ),
+              ),
+              // const SizedBox(width: 15),
+              // Expanded(
+              //   flex: 1,
+              //   child: deviceCurrentBuilder(
+              //     bgColor: Colors.blue,
+              //     current:
+              //     deviceData != null &&
+              //         deviceData!.current != null &&
+              //         deviceData!.current!.b != null &&
+              //         deviceData!.current!.b!.isNotEmpty
+              //         ? deviceData!.current!.b.toString()
+              //         : "0",
+              //   ),
+              // ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget deviceVoltageBuilder({Color? bgColor, String? voltage}) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 15),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  '${double.parse(voltage!).ceilToDouble().toInt()}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppConstants.poppinsFamily,
+                    color: Colors.black,
+                    fontSize: 25,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 3.0),
+                  child: Text(
+                    ' V',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppConstants.poppinsFamily,
+                      color: Colors.black,
+                      fontSize: 17,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.electric_bolt_outlined, color: bgColor, size: 30),
+        ],
+      ),
+    );
+  }
+
+  Widget deviceCurrentBuilder({Color? bgColor, String? current}) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 5, horizontal: 20),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        border: Border.all(color: Colors.grey.shade200, width: 1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            current.toString(),
+            style: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontFamily: AppConstants.poppinsFamily,
+              color: Colors.black,
+              fontSize: 25,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 3.0),
+            child: Text(
+              ' A',
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.grey.shade700,
+                fontSize: 17,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ON ,OFF
+  Widget motorDetails() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        //border: Border.all(color: isDark! ? Colors.transparent : Colors.grey, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: isDark! ? Colors.transparent : Colors.grey,
+            blurRadius: 2,
+          ),
+        ],
+        color: isDark! ? CustomColors.darkPrimaryColor : Colors.white,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          deviceRunningText(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              InkWell(
+                onTap: () async {
+                  if (deviceRunning == false) {
+                    DeviceONOFF request = DeviceONOFF(
+                      method: "a1On",
+                      params: true,
+                      persistent: false,
+                      timeout: 5000,
+                    );
+
+                    _showTurnOnDialog(context, request);
+                  }
+                },
+                child: Column(
+                  children: [
+                    SizedBox(height: 140, child: onSwitch()),
+                    deviceRunning ? motorStatusText() : greyColorText("ON"),
+                  ],
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  if (deviceRunning == true) {
+                    DeviceONOFF request = DeviceONOFF(
+                      method: "a1On",
+                      params: false,
+                      persistent: false,
+                      timeout: 5000,
+                    );
+                    _showTurnOffDialog(context, request);
+                  }
+                },
+                child: Column(
+                  children: [
+                    SizedBox(height: 140, child: offSwitch()),
+                    deviceRunning == false
+                        ? motorStatusText()
+                        : greyColorText("OFF"),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 15),
+          issues(),
+        ],
+      ),
+    );
+  }
+
+  Widget motorStatusText() {
+    return Container(
+      decoration: BoxDecoration(),
+      child: Text(
+        deviceRunning ? "ON" : "OFF",
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          color: deviceRunning ? Colors.green : Colors.red,
+          fontSize: 16,
+        ),
+      ),
+    );
+  }
+
+  Widget greyColorText(String status) {
+    return Text(
+      status.toUpperCase(),
+      style: TextStyle(
+        fontWeight: FontWeight.w800,
+        color: Colors.grey,
+        fontSize: 16,
+      ),
+    );
+  }
+
+  Widget onSwitch() {
+    return deviceRunning == true
+        ? SvgPicture.asset(
+          height: 140,
+          width: 140,
+          "assets/images/green_button.svg",
+          fit: BoxFit.contain,
+        )
+        : SvgPicture.asset(
+          height: 105,
+          width: 105,
+          "assets/images/white_button.svg",
+          fit: BoxFit.contain,
+        );
+  }
+
+  Widget offSwitch() {
+    return Container(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(100)),
+      ),
+      child:
+          deviceRunning == false
+              ? SvgPicture.asset(
+                height: 140,
+                width: 140,
+                "assets/images/red_button.svg",
+                fit: BoxFit.fill,
+              )
+              : SvgPicture.asset(
+                height: 105,
+                width: 105,
+                "assets/images/white_button.svg",
+                fit: BoxFit.contain,
+              ),
+
+      // const Icon(
+      //   Icons.power_settings_new_rounded,
+      //   size: 85,
+      //   color: Colors.white,
+      // ),
+    );
+  }
+
+  //ISSUES
+
+  Widget issues() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        issueBuilder(false, "assets/images/water.svg", 'Dry run'),
+        issueBuilder(false, "assets/images/thunder.svg", 'Voltage'),
+        issueBuilder(false, "assets/images/overloaded.svg", 'Low Power'),
+      ],
+    );
+  }
+
+  Widget issueBuilder(isWarning, icon, issueType) {
+    return Column(
+      children: [
+        Container(
+          width: 55,
+          height: 55,
+          decoration: BoxDecoration(
+            color: isWarning ? Colors.red : Colors.transparent,
+            borderRadius: BorderRadius.all(Radius.circular(100)),
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              icon,
+              colorFilter: ColorFilter.mode(
+                isWarning ? Colors.red : Colors.grey,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          issueType.toUpperCase(),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: isWarning ? Colors.red : Colors.grey,
+            fontSize: 9,
+          ),
+        ),
+        SizedBox(height: 10),
+      ],
+    );
+  }
+
+  void _showTurnOffDialog(BuildContext context, request) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => buildDialog(
+            context,
+            icon: Icons.power_settings_new,
+            iconColor: Colors.redAccent,
+            title: 'Are you sure?',
+            message: 'Do you want to turn OFF the motor?',
+            confirmText: 'Yes',
+            cancelText: 'Keep On',
+            onConfirm: () async {
+              BlocProvider.of<DeviceBloc>(
+                deviceBlocContext!,
+              ).add(ShowDeviceAuthLoaderEvent(true));
+              Navigator.of(context).pop();
+              await Future.delayed(Duration(seconds: 5), () {});
+              BlocProvider.of<DeviceBloc>(
+                deviceBlocContext!,
+              ).add(DeviceONOFFEvent(request, widget.deviceData.id!));
+            },
+            onCancel: () {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('Motor remains ON')));
+            },
+          ),
+    );
+  }
+
+  void _showTurnOnDialog(BuildContext context, request) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => buildDialog(
+            context,
+            icon: Icons.flash_on,
+            iconColor: Colors.green,
+            title: 'Start Motor?',
+            message: 'Are you sure you want to turn ON the motor?',
+            confirmText: 'Start',
+            cancelText: 'Cancel',
+            onConfirm: () async {
+              BlocProvider.of<DeviceBloc>(
+                deviceBlocContext!,
+              ).add(ShowDeviceAuthLoaderEvent(true));
+              Navigator.of(context).pop();
+
+              await Future.delayed(Duration(seconds: 5), () {});
+
+              BlocProvider.of<DeviceBloc>(
+                deviceBlocContext!,
+              ).add(DeviceONOFFEvent(request, widget.deviceData.id!));
+            },
+            onCancel: () {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('Motor remains OFF')));
+            },
+          ),
+    );
+  }
+
+  AlertDialog buildDialog(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmText,
+    required String cancelText,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titlePadding: EdgeInsets.only(top: 20),
+      contentPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      title: Column(
+        children: [
+          Icon(icon, color: iconColor, size: 40),
+          SizedBox(height: 10),
+          Text(
+            title,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          ),
+        ],
+      ),
+      content: Text(message, textAlign: TextAlign.center),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
+      actionsPadding: EdgeInsets.only(bottom: 15),
+      actions: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: iconColor,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: onConfirm,
+          child: Text(confirmText),
+        ),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: onCancel,
+          child: Text(cancelText),
+        ),
+      ],
+    );
+  }
+
+  Widget deviceRunningText() {
+    return Container(
+      margin: EdgeInsets.only(top: 8),
+      padding: EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: deviceRunning ? Colors.green.shade50 : Colors.red.shade50,
+      ),
+      child: Text(
+        deviceRunning ? "Device Running" : "Device Stopped",
+        style: TextStyle(
+          fontFamily: AppConstants.poppinsFamily,
+          fontWeight: FontWeight.w500,
+          fontSize: 15,
+          color: deviceRunning ? Colors.green : Colors.red,
+        ),
+      ),
+    );
+  }
+}
+
+class DeviceScheduleTab extends StatefulWidget {
+  const DeviceScheduleTab({super.key});
+
+  @override
+  State<DeviceScheduleTab> createState() => _DeviceScheduleTabState();
+}
+
+class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
+  int selectedAMPM = 2;
+  int selectedMin = 45;
+  int selectedHours = 5;
+  List daysName = ["S", "M", "T", "W", "T", "F", "S"];
+  bool isDark = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(child: pickTime());
+  }
+
+  Widget pickTime() {
+    return Column(
+      children: [
+        Container(
+          height: 150,
+          margin: EdgeInsets.only(left: 16, right: 16, top: 16),
+          decoration: BoxDecoration(
+            color: Colors.green,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.only(top: 12),
+                height: 120,
+                width: 80,
+                child: hours(),
+              ),
+              Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.only(top: 0),
+                height: 60,
+                width: 5,
+                child: Text(
+                  ":",
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.only(top: 12),
+                height: 120,
+                width: 80,
+                child: minutes(),
+              ),
+              Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.only(top: 12),
+                height: 120,
+                width: 80,
+                child: dayOrNight(),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 20),
+        selectedDevices(),
+      ],
+    );
+  }
+
+  Widget hours() {
+    return ListWheelScrollView.useDelegate(
+      itemExtent: 45,
+      perspective: 0.005,
+      diameterRatio: 1.25,
+      useMagnifier: true,
+      controller: FixedExtentScrollController(initialItem: 5),
+      onSelectedItemChanged: (value) {
+        setState(() {
+          selectedHours = value;
+        });
+      },
+      magnification: 1.5,
+      physics: FixedExtentScrollPhysics(),
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: 12,
+
+        builder:
+            (context, index) => Column(
+              children: [
+                Text(
+                  "${index + 1}",
+                  style: TextStyle(
+                    fontSize: selectedHours == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color:
+                        selectedHours == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  Widget minutes() {
+    return ListWheelScrollView.useDelegate(
+      itemExtent: 45,
+      perspective: 0.005,
+      diameterRatio: 1.25,
+      useMagnifier: true,
+      magnification: 1.5,
+      controller: FixedExtentScrollController(initialItem: 45),
+      onSelectedItemChanged: (value) {
+        setState(() {
+          selectedMin = value;
+        });
+      },
+      physics: FixedExtentScrollPhysics(),
+
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: 60,
+        builder:
+            (context, index) => Column(
+              children: [
+                Text(
+                  index < 10 ? "0$index" : "$index",
+                  style: TextStyle(
+                    fontSize: selectedMin == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color: selectedMin == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  Widget dayOrNight() {
+    return ListWheelScrollView.useDelegate(
+      itemExtent: 45,
+      perspective: 0.005,
+      diameterRatio: 1.25,
+      useMagnifier: true,
+      controller: FixedExtentScrollController(initialItem: 02),
+      magnification: 1.5,
+      onSelectedItemChanged: (value) {
+        setState(() {
+          selectedAMPM = value;
+        });
+      },
+      physics: FixedExtentScrollPhysics(),
+
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: 2,
+        builder:
+            (context, index) => Column(
+              children: [
+                Text(
+                  index == 0 ? "Am" : "Pm",
+                  style: TextStyle(
+                    fontSize: selectedAMPM == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color:
+                        selectedAMPM == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  Widget selectedDevices() {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.25,
+      padding: EdgeInsets.all(10),
+      margin: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(width: 1, color: Colors.grey.shade200),
+      ),
+      child: Column(
+        children: [
+          Text(
+            "Select days to use smart mode",
+            style: TextStyle(
+              fontFamily: AppConstants.poppinsFamily,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+              color: isDark ? Colors.white : Colors.grey.shade500,
+            ),
+          ),
+          SizedBox(height: 15),
+          selectDays(),
+          SizedBox(height: 25),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+            children: [
+              Row(
+                children: [
+                  Text(
+                    "Motor 1",
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 18,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.all(3),
+                    margin: EdgeInsets.only(left: 4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      color: Colors.green.shade50,
+                    ),
+                    child: Text(
+                      "Running",
+                      style: TextStyle(
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                        color: isDark ? Colors.white : Colors.green.shade800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "OFF",
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 15,
+                      color: Colors.red,
+                    ),
+                  ),
+                  Icon(
+                    Icons.keyboard_arrow_right_outlined,
+                    size: 20,
+                    color: Colors.red,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget selectDays() {
+    return Wrap(
+      runSpacing: 10,
+      spacing: 20,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: weekDays(),
+    );
+  }
+
+  List<Widget> weekDays() {
+    List<Widget> days = [
+      for (int i = 0; i < 7; i++)
+        Container(
+          height: 31,
+          width: 31,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.grey.shade50,
+            border: Border.all(color: Colors.grey.shade200, width: 0.5),
+          ),
+          child: Text(
+            daysName[i],
+            style: TextStyle(
+              fontFamily: AppConstants.poppinsFamily,
+              fontWeight: FontWeight.w500,
+              fontSize: 16,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+          ),
+        ),
+    ];
+    return days;
+  }
+}
+
+class DeviceSettingTab extends StatefulWidget {
+  final DeviceDetailsListModel details;
+
+  const DeviceSettingTab({super.key, required this.details});
+
+  @override
+  State<DeviceSettingTab> createState() => _DeviceSettingTabState();
+}
+
+class _DeviceSettingTabState extends State<DeviceSettingTab> {
+  DeviceDetailsListModel? deviceDetails;
+  bool isDark = false;
+  String themeChangeModeData = "3";
+
+  @override
+  void initState() {
+    getThemeData();
+    deviceDetails = widget.details;
+    super.initState();
+  }
+
+  getThemeData() async {
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
+    themeChangeModeData = themeMode ?? "3";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
+    return settingDetails();
+  }
+
+  Widget settingDetails() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 10, right: 10),
+      child: SingleChildScrollView(
+        child: Column(
+          // crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 20),
+
+            // Profile Card
+            Container(
+              decoration: BoxDecoration(
+                color:
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.lightPrimaryColor,
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+
+                // boxShadow: [
+                //   BoxShadow(
+                //     color: CustomColors.primaryColor,
+                //     blurRadius: 1.9,
+                //   ),
+                // ]
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            deviceDetails?.wifiNetwork ?? 'Connected SSID',
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          // Text(
+                          //   vm.device?.name?? 'Horizongrid',
+                          //   textAlign: TextAlign.center,
+                          //   overflow: TextOverflow.ellipsis,
+                          //   maxLines: 1,
+                          //   style: TextStyle(
+                          //     fontFamily: AppConstants.poppinsFamily,
+                          //     fontWeight: FontWeight.w700,
+                          //     fontSize: 15,
+                          //       color:  isDark? Colors.white : Colors.black
+                          //   ),
+                          // ),
+                          SizedBox(height: 4),
+                          Text(
+                            deviceDetails?.iPaddress ?? '192.232.23.23',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Last Active',
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w600,
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            deviceDetails!.lastDisconnected.toString(),
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w400,
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 12,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Last Running Duration',
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w600,
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            "sss",
+                            style: TextStyle(
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w400,
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Stack(
+                            children: [
+                              SizedBox(
+                                width: 150,
+                                height: 140,
+                                child: SleekCircularSlider(
+                                  min: 0,
+                                  max: 100,
+                                  initialValue:
+                                      double.tryParse(
+                                        "${deviceDetails!.rssi}",
+                                      ) ??
+                                      66,
+                                  appearance: CircularSliderAppearance(
+                                    customColors: CustomSliderColors(
+                                      dotColor: Colors.transparent,
+                                      trackColor:
+                                          isDark
+                                              ? Colors.white
+                                              : CustomColors.deviceError,
+                                      hideShadow: true,
+                                      progressBarColors: [
+                                        isDark
+                                            ? CustomColors.darkPrimaryBG
+                                            : CustomColors.primaryTwo,
+                                        CustomColors.primaryColor,
+                                      ],
+                                    ),
+                                    customWidths: CustomSliderWidths(
+                                      handlerSize: 13 / 5,
+                                      progressBarWidth: 13,
+                                      trackWidth: 7,
+                                    ),
+                                    infoProperties: InfoProperties(
+                                      mainLabelStyle: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 30,
+                                        color:
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
+                                        fontFamily: AppConstants.poppinsFamily,
+                                      ),
+                                    ),
+                                  ),
+                                  // onChange: (double value) {
+                                  //   // callback providing a value while its being changed (with a pan gesture)
+                                  // },
+                                  // onChangeStart: (double startValue) {
+                                  //   // callback providing a starting value (when a pan gesture starts)
+                                  // },
+                                  // onChangeEnd: (double endValue) {
+                                  //   // ucallback providing an ending value (when a pan gesture ends)
+                                  // },
+                                ),
+                              ),
+                              Positioned(
+                                left: 15,
+                                bottom: 0,
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      '0',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 15,
+                                        color:
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
+                                      ),
+                                    ),
+                                    SizedBox(width: 90),
+                                    Text(
+                                      '100',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 15,
+                                        color:
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            settings(
+              title: 'Current Firmware',
+              subTitle: deviceDetails?.fwVersion ?? 'Io-8s-v6.3',
+              btnTxt: 'Check Update',
+              onTab: () {
+                setState(() {
+                  // vm.isAutoOn=true;
+                });
+              },
+            ),
+            const SizedBox(height: 20),
+            settings(
+              title: 'Hardware Name',
+              subTitle: deviceDetails?.name ?? 'Assest Name',
+              btnTxt: 'Rename Device',
+              onTab: () {
+                setState(() {
+                  // vm.isAutoOn=false;
+                });
+              },
+            ),
+            const SizedBox(height: 20),
+            settings(
+              title: 'Warranty',
+              subTitle: 'Register your product',
+              btnTxt: 'Register',
+              onTab: () {
+                setState(() {
+                  // vm.isAutoOn=true;
+                });
+              },
+            ),
+
+            const SizedBox(height: 25),
+
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Auto  On/Off',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : CustomColors.primaryColor,
+                      fontSize: 18,
+                    ),
+                  ),
+                  Container(
+                    width: 130,
+                    height: 45,
+                    decoration: BoxDecoration(
+                      color:
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.containerBG,
+                      borderRadius: const BorderRadius.all(Radius.circular(50)),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.grey, blurRadius: 2),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          1 == 1
+                              ? InkWell(
+                                onTap: () {
+                                  // vm.isAutoOnChange();
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'off',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                              : const SizedBox(width: 20),
+                          1 == 0
+                              ? InkWell(
+                                onTap: () {
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: const BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'on',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                              : const SizedBox(width: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget settings({title, subTitle, onTab, btnTxt}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+        borderRadius: BorderRadius.all(Radius.circular(15)),
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? Colors.transparent : CustomColors.containerBG,
+            blurRadius: 1,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 21,
+          bottom: 21,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    subTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  onTab!();
+                },
+                child: Container(
+                  width: 130,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.transparent : Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(50)),
+                    border: Border.all(
+                      color:
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.primaryColor,
+                      width: 1,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      right: 20,
+                      top: 5,
+                      bottom: 5,
+                    ),
+                    child: Center(
+                      child: Text(
+                        btnTxt,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w600,
+                          color:
+                              isDark
+                                  ? CustomColors.darkPrimaryBG
+                                  : CustomColors.primaryColor,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,37 @@
+
+
+class AppConstants{
+  static String appVersion= "1.5";
+  static String dummyBaseURL= 'https://fakestoreapi.com/';
+  static String baseURL= 'http://qkarthi.asuscomm.com:8873/api/';
+  static String baseSecondURL = 'http://qkarthi.asuscomm.com:8085/';
+  static String token= '';
+
+  static bool isDeviceScreen= false;
+
+  static int drawerCount= 0;
+
+
+
+//device
+  static const deviceOnOff = "plugins/rpc/oneway/";
+  static const deviceOffline = "rpc/twoway/";
+
+
+
+
+  // thingsboard
+  static const loginApi = "auth/login";
+  static const getUserDetails = "auth/user";
+  static const getDevices= "tenant/deviceInfos?page=0&pageSize=100";
+  static const getDeviceList = "getData";
+  static const logOut = "auth/logout";
+
+
+
+
+  //font family
+  static const poppinsFamily = "Poppins";
+
+
+}

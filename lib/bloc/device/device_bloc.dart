@@ -1,0 +1,108 @@
+import 'dart:developer';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../repo/device_repo.dart';
+import '../../service/http_service.dart';
+import '../../service/response/base_response.dart';
+import 'device_event.dart';
+import 'device_state.dart';
+
+class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
+  DeviceBloc() : super(GetDeviceListInitialState()) {
+    on<GetDeviceListEvent>(getDevice);
+    on<ShowDeviceAuthLoaderEvent>(getDeviceLoaderStatus);
+    on<DeviceDetailsEvent>(deviceDetails);
+    on<DeviceThemeModeLoaderEvent>(deviceThemeMode);
+    on<DeviceONOFFEvent>(getDeviceONOFFStatus);
+    on<DeviceOfflineCheckEvent>(getDeviceOfflineCheck);
+    on<SocketConnectionEvent>(socketConnectionStatus);
+  }
+}
+
+void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
+  try {
+    emit(GetDeviceListLoadingState());
+    final data = await APIWeb().getDeviceList(DeviceRepo.getDeviceList());
+    if (data is ErrorModel) {
+      emit(GetDeviceListErrorState(data.message!));
+    } else {
+      emit(GetDeviceListLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetDeviceListErrorState(ex.toString()));
+  }
+}
+
+void getDeviceONOFFStatus(
+  DeviceONOFFEvent event,
+  Emitter<DeviceState> emit,
+) async {
+  try {
+    emit(GetDeviceONOFFLoadingState());
+    final data = await APIWeb().post(DeviceRepo.deviceOnOff(event.deviceId,event.request.toJson()));
+    if (data is ErrorModel) {
+      emit(GetDeviceONOFFErrorState(data.message!));
+    } else {
+      emit(GetDeviceONOFFLoadedState());
+    }
+  } catch (ex) {
+    emit(GetDeviceONOFFErrorState(ex.toString()));
+  }
+}
+
+void getDeviceOfflineCheck(
+    DeviceOfflineCheckEvent event,
+    Emitter<DeviceState> emit,
+    ) async {
+  try {
+    emit(GetDeviceOfflineCheckLoadingState());
+    final data = await APIWeb().post(DeviceRepo.deviceOffCheck(event.deviceId,event.offlineCheck.toJson()));
+    if (data is ErrorModel) {
+      emit(GetDeviceOfflineCheckErrorState(data.message!));
+    } else {
+      emit(GetDeviceOfflineCheckLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetDeviceOfflineCheckErrorState(ex.toString()));
+  }
+}
+
+void deviceDetails(
+    DeviceDetailsEvent event,
+    Emitter<DeviceState> emit,
+    )  {
+  try {
+    emit(DeviceDetailsLoadedState(event.socketResponse));
+  } catch (ex) {
+
+  }
+}
+
+
+void getDeviceLoaderStatus(
+  ShowDeviceAuthLoaderEvent event,
+  Emitter<DeviceState> emit,
+)  {
+  try {
+    emit(ShowDeviceLoaderLoadedState(event.showLoader));
+  } catch (ex) {}
+}
+
+void deviceThemeMode(
+  DeviceThemeModeLoaderEvent event,
+  Emitter<DeviceState> emit,
+)  {
+  try {
+    emit(DeviceThemeModeLoadedState(event.isDark));
+  } catch (ex) {}
+}
+
+void socketConnectionStatus(
+  SocketConnectionEvent event,
+  Emitter<DeviceState> emit,
+)  {
+  try {
+    emit(SocketConnectionLoadedState(event.isConnected));
+  } catch (ex) {}
+}

@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../bloc/auth/auth_bloc.dart';
+import '../../../bloc/auth/auth_state.dart';
+import '../../../components/responsive/orientation_layout.dart';
+import '../../../components/responsive/screen_type_layouts.dart';
+import '../../../components/text_scale_factor_clamper.dart';
+import '../../../utils/custom_colors.dart';
+import '../../../utils/enums.dart';
+import '../../../utils/shared_preference.dart';
+import '../../../utils/shared_utility.dart';
+import 'login_screen_layouts.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+  final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
+  bool showLoading = false;
+  String themeChangeModeData = "3";
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat();
+    getThemeData();
+
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  getThemeData() async {
+
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(PreferenceHelper.CHANGE_THEME_MODE);
+    setState(() {
+
+
+      themeChangeModeData = themeMode ?? "3";
+
+    });
+
+
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextScaleFactorClamper(
+      child: MultiBlocProvider(
+        providers: [BlocProvider<AuthBloc>(create: (context) => AuthBloc())],
+        child: BlocConsumer<AuthBloc, AuthState>(
+          buildWhen: (context, state) {
+            return (state is GetAuthTokenInitialState);
+          },
+          listener: (context, state) {
+            setState(() {
+              showLoading = false;
+            });
+            if (state is ShowLoaderLoadedState) {
+              setState(() {
+                showLoading = state.showLoader;
+              });
+            }
+
+            if (state is ThemeModeLoadedState) {
+              setState(() {
+                themeChangeModeData = state.isDark;
+              });
+            }
+          },
+          builder: (context, AuthState state) {
+            return buildScreenTypeLayout();
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget buildScreenTypeLayout() {
+    return ScreenTypeLayout(
+      mobile: OrientationLayout(
+        portrait: buildContent(ScreenTypeEnum.sm.index),
+        landscape: buildContent(ScreenTypeEnum.md.index),
+      ),
+      tablet: OrientationLayout(
+        portrait: buildContent(ScreenTypeEnum.md.index),
+        landscape: buildContent(ScreenTypeEnum.lg.index),
+      ),
+      desktop: OrientationLayout(
+        portrait: buildContent(ScreenTypeEnum.lg.index),
+        landscape: buildContent(ScreenTypeEnum.lg.index),
+      ),
+    );
+  }
+
+  Widget buildContent(screenType) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+
+   bool isDark = themeChangeModeData == "1" ? false : themeChangeModeData == "2" ? true : brightness == Brightness.dark;
+    return WillPopScope(
+      onWillPop: () async {
+        willPopScope();
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+        key: _scaffoldState,
+        resizeToAvoidBottomInset: true,
+        //   backgroundColor: Colors.grey,
+        body: Stack(
+          children: [
+            screenType == ScreenTypeEnum.sm.index
+                ? buildContentSmall()
+                : (screenType == ScreenTypeEnum.md.index
+                    ? buildContentMedium()
+                    : buildContentLarge()),
+            buildCircleProgressLoader(showLoading, _controller, isDark),
+          ],
+        ),
+      ),
+    );
+  }
+}
