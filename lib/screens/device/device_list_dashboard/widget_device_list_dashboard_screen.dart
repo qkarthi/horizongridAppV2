@@ -244,7 +244,7 @@ class _WidgetDeviceListDashboardScreenState
             ),
           ],
         ),
-        Text("Sort",style: TextStyle(fontSize: 16,color: Colors.grey),),
+        Text("Sort by",style: TextStyle(fontSize: 16,color: Colors.grey),),
       ],
     );
   }
