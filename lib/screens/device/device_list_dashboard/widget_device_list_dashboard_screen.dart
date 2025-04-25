@@ -196,49 +196,56 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   Widget loginDetails() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          deviceList!.userDetails != null &&
-                  deviceList!.userDetails!.fname != null
-              ? deviceList!.userDetails!.fname.toString()
-              : "",
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            color: switchTextColor(),
-            fontSize: 20,
-          ),
-        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              deviceList!.userDetails != null &&
+                      deviceList!.userDetails!.fname != null
+                  ? deviceList!.userDetails!.fname.toString()
+                  : "",
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: switchTextColor(),
+                fontSize: 20,
+              ),
+            ),
 
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Last Login On : ",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontFamily: AppConstants.poppinsFamily,
-                  fontSize: 15,
-                ),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Last Login On : ",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontSize: 15,
+                    ),
+                  ),
+                  TextSpan(
+                    text:
+                        deviceList!.userDetails != null &&
+                                deviceList!.userDetails!.lastLogin != null &&
+                                deviceList!.userDetails!.lastLogin! > 0
+                            ? formatTimestamp(deviceList!.userDetails!.lastLogin)
+                            : "-",
+                    style: TextStyle(
+                      color: switchTextColor(),
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
               ),
-              TextSpan(
-                text:
-                    deviceList!.userDetails != null &&
-                            deviceList!.userDetails!.lastLogin != null &&
-                            deviceList!.userDetails!.lastLogin! > 0
-                        ? formatTimestamp(deviceList!.userDetails!.lastLogin)
-                        : "-",
-                style: TextStyle(
-                  color: switchTextColor(),
-                  fontFamily: AppConstants.poppinsFamily,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-          textAlign: TextAlign.left,
+              textAlign: TextAlign.left,
+            ),
+          ],
         ),
+        Text("Sort",style: TextStyle(fontSize: 16,color: Colors.grey),),
+        Text("Sort1",style: TextStyle(fontSize: 16,color: Colors.grey),)
       ],
     );
   }
