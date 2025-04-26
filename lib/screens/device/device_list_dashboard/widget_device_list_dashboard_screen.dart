@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
 import 'package:intl/intl.dart';
+
 import '../../../bloc/device/device_bloc.dart';
 import '../../../bloc/device/device_event.dart';
 import '../../../bloc/device/device_state.dart';
@@ -15,6 +18,7 @@ import '../../../model/device/device_list_response.dart';
 import '../../../service/app_constants.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/route_path.dart';
+import '../../../utils/search_dropdown.dart';
 import '../../../utils/shared_preference.dart';
 import '../../../utils/shared_utility.dart';
 import '../../../utils/web_socket/check_connectivity.dart';
@@ -40,24 +44,37 @@ class _WidgetDeviceListDashboardScreenState
   bool internetConnected = false;
   bool isDark = false;
 
+  // Socket
   WebsocketSingleton? websocketSingleton;
   ConnectionStatusSingleton connectivity =
       ConnectionStatusSingleton.getInstance();
-
+  Map<String, dynamic> data = {};
   List<ManageDevices> devicesStatus = [];
 
-  // JSON message to send as the first message
-  Map<String, dynamic> data = {};
-
+  // Theme
   String themeChangeModeData = "3";
   String token = "";
 
+  // Priority DropDown
+  List<DeviceEditRequest> devicePriority = [];
+  List<DropDownValueModelParent> parentDropDown = [];
+  List<DropDownValueModel> firstDropDown = [];
+  List<DropDownValueModel> secondDropDown = [];
+  List<DropDownValueModel> thirdDropDown = [];
+
+  SingleValueDropDownController dropDownController1 =
+      SingleValueDropDownController();
+  SingleValueDropDownController dropDownController2 =
+      SingleValueDropDownController();
+  SingleValueDropDownController dropDownController3 =
+      SingleValueDropDownController();
+
+  BuildContext? deviceBlocContext;
+
   @override
   void initState() {
-    // TODO: implement initState
     getThemeData();
     checkNetwork();
-
     super.initState();
   }
 
@@ -76,6 +93,7 @@ class _WidgetDeviceListDashboardScreenState
   Widget build(BuildContext context) {
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
+        deviceBlocContext = context;
         _listenerDeviceBloc(context, state);
       },
       builder: (context, DeviceState state) {
@@ -102,7 +120,15 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
+        parentDropDown.clear();
         for (var devicesElement in deviceList!.deviceDetails!) {
+          parentDropDown.add(
+            DropDownValueModelParent(
+              name: devicesElement.name.toString(),
+              value: devicesElement.id.toString(),
+            ),
+          );
+
           List<String> appliance = [];
 
           if (devicesElement.appliances != null &&
@@ -130,11 +156,18 @@ class _WidgetDeviceListDashboardScreenState
 
             data.addEntries(
               {
-                devicesElement.id.toString(): {"TIME_SERIES":
-                devicesElement.appliances!.length ==1 ?
-                ["a1sta", "volr", "voly", "volb", "curb"]:
-                ["a1sta","a2sta" "volr", "voly", "volb", "curb"]
-
+                devicesElement.id.toString(): {
+                  "TIME_SERIES":
+                      devicesElement.appliances!.length == 1
+                          ? ["a1sta", "volr", "voly", "volb", "curb"]
+                          : [
+                            "a1sta",
+                            "a2sta"
+                                "volr",
+                            "voly",
+                            "volb",
+                            "curb",
+                          ],
                 },
               }.entries,
             );
@@ -151,12 +184,16 @@ class _WidgetDeviceListDashboardScreenState
           }
           listenWebSocket();
         }
+        firstDropDown = parentList();
+        secondDropDown = parentList();
+        thirdDropDown = parentList();
       }
 
       if (deviceList?.userDetails?.fname == "NA") {
         GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
-        Fluttertoast.showToast(msg: "Session expired, Please login again to continue.");
-
+        Fluttertoast.showToast(
+          msg: "Session expired, Please login again to continue.",
+        );
       }
     }
 
@@ -164,6 +201,35 @@ class _WidgetDeviceListDashboardScreenState
       setState(() {
         themeChangeModeData = state.isDark;
       });
+    }
+
+    if (state is DeviceEditLoadingState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is DeviceEditErrorState) {
+      log(state.error.toString() + "sssssssssEEEE");
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is DeviceEditLoadedState) {
+      int index = state.index + 1;
+
+      if (index < devicePriority.length) {
+        BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+          DeviceEditEvent(
+            devicePriority[index],
+            devicePriority[index].deviceId!,
+            index,
+          ),
+        );
+      } else {
+        BlocProvider.of<DeviceBloc>(
+          context,
+        ).add(ShowDeviceAuthLoaderEvent(false));
+      }
     }
   }
 
@@ -185,7 +251,7 @@ class _WidgetDeviceListDashboardScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 20),
-                      loginDetails(),
+                      listHeader(),
                       SizedBox(height: 20),
                       devicesListBuilder(),
                     ],
@@ -195,7 +261,7 @@ class _WidgetDeviceListDashboardScreenState
         : internetConnectError();
   }
 
-  Widget loginDetails() {
+  Widget listHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -230,7 +296,9 @@ class _WidgetDeviceListDashboardScreenState
                         deviceList!.userDetails != null &&
                                 deviceList!.userDetails!.lastLogin != null &&
                                 deviceList!.userDetails!.lastLogin! > 0
-                            ? formatTimestamp(deviceList!.userDetails!.lastLogin)
+                            ? formatTimestamp(
+                              deviceList!.userDetails!.lastLogin,
+                            )
                             : "-",
                     style: TextStyle(
                       color: switchTextColor(),
@@ -244,7 +312,19 @@ class _WidgetDeviceListDashboardScreenState
             ),
           ],
         ),
-        Text("Sort by",style: TextStyle(fontSize: 16,color: Colors.grey),),
+        deviceList != null &&
+                deviceList!.deviceDetails != null &&
+                deviceList!.deviceDetails!.length > 2
+            ? GestureDetector(
+              onTap: () {
+                _showPriorityDialog(parentDropDown);
+              },
+              child: Text(
+                "Sort",
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+            )
+            : Container(),
       ],
     );
   }
@@ -289,7 +369,8 @@ class _WidgetDeviceListDashboardScreenState
                 )
                 : deviceOffStatusBuilder(
                   deviceList!.deviceDetails![devicesIndex].lastDisconnected,
-                  deviceList!.deviceDetails![devicesIndex].template=="generic",
+                  deviceList!.deviceDetails![devicesIndex].template ==
+                      "generic",
                 ),
           ],
         ),
@@ -322,7 +403,7 @@ class _WidgetDeviceListDashboardScreenState
     ) {
       widgetList = widgetDevicesAppliancesList(devicesIndex, appliancesIndex);
     }
-    ;
+
     return widgetList;
   }
 
@@ -377,10 +458,10 @@ class _WidgetDeviceListDashboardScreenState
                   ),
             ),
           ).then((value) {
-            if(value != null && value==true){
+            if (value != null && value == true) {
               BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
             }
-          },);
+          });
         },
         child: Container(
           padding: EdgeInsets.all(8),
@@ -423,12 +504,15 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   //Offline Status Widgets
-  Widget deviceOffStatusBuilder(timeStamp,isGenericDevice) {
+  Widget deviceOffStatusBuilder(timeStamp, isGenericDevice) {
     return GestureDetector(
-      onTap: (){
-        if(isGenericDevice){
-          Fluttertoast.showToast(msg: "Currently services are "
-              "unavailable, Please try refreshing the page");
+      onTap: () {
+        if (isGenericDevice) {
+          Fluttertoast.showToast(
+            msg:
+                "Currently services are "
+                "unavailable, Please try refreshing the page",
+          );
         }
       },
       child: Container(
@@ -482,101 +566,341 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  String formatTimestamp(int? timestamp) {
-    if (timestamp != null) {
-      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-      return DateFormat('dd MMM yyyy hh:mm a').format(date);
-    }
-    return '-';
+  void _showPriorityDialog(parentListData) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return StatefulBuilder(
+          builder:
+              (statefulContext, setState) => Dialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 20,
+                    children: [
+                      Text(
+                        'Sort Devices',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: AppConstants.poppinsFamily,
+                          color: CustomColors.primaryColor,
+                        ),
+                      ),
+                      dropdownSearch(
+                        1,
+                        dropDownController1,
+                        setState,
+                        statefulContext,
+                      ),
+                      dropdownSearch(
+                        2,
+                        dropDownController2,
+                        setState,
+                        statefulContext,
+                      ),
+                      dropdownSearch(
+                        3,
+                        dropDownController3,
+                        setState,
+                        statefulContext,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 19.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 0.5,
+                                  ),
+                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                ),
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: Text(
+                                  'CANCEL',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: AppConstants.poppinsFamily,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: CustomColors.primaryColor,
+                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  if (dropDownController1.dropDownValue !=
+                                          null &&
+                                      dropDownController2.dropDownValue !=
+                                          null &&
+                                      dropDownController3.dropDownValue !=
+                                          null) {
+                                    for (var element in parentDropDown) {
+                                      int prior =
+                                          dropDownController1
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 1
+                                              : dropDownController2
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 2
+                                              : dropDownController3
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 3
+                                              : 10;
+                                      devicePriority.add(
+                                        DeviceEditRequest(
+                                          prior: prior,
+                                          deviceId: element.value,
+                                        ),
+                                      );
+                                    }
+
+                                    BlocProvider.of<DeviceBloc>(
+                                      deviceBlocContext!,
+                                    ).add(
+                                      DeviceEditEvent(
+                                        devicePriority[0],
+                                        devicePriority[0].deviceId!,
+                                        0,
+                                      ),
+                                    );
+                                    // Save logic
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Fluttertoast.showToast(msg: "Select Motor for all boxes");
+                                  }
+                                },
+                                child: Text(
+                                  'Update',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: AppConstants.poppinsFamily,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        );
+      },
+    );
   }
 
-  // Future<dynamic> get<T>() async {
-  //   try {
-  //     var request = http.Request(
-  //         'GET',
-  //         Uri.parse("http://qkarthi.asuscomm.com:8085/getData"),
-  //       )
-  //       ..headers.addAll({
-  //         "Authorization": "Bearer $token",
-  //         HttpHeaders.contentTypeHeader: "application/json",
-  //         "callMethod": "DOCTOR_AVAILABILITY",
-  //       });
-  //     var params = {};
-  //     request.body = jsonEncode(params);
-  //
-  //     final response = await request.send().timeout(
-  //       const Duration(seconds: 100),
-  //     );
-  //     dynamic body = await response.stream.bytesToString();
-  //     if (response.statusCode == 200) {
-  //       var responseJson = jsonDecode(body);
-  //       deviceList = ListDetails.fromJson(responseJson);
-  //       if (deviceList != null &&
-  //           deviceList!.deviceDetails != null &&
-  //           deviceList!.deviceDetails!.isNotEmpty) {
-  //         for (var devicesElement in deviceList!.deviceDetails!) {
-  //           List<String> appliance = [];
-  //
-  //           if (devicesElement.appliances != null &&
-  //               devicesElement.appliances!.isNotEmpty) {
-  //             for (var appliancesElement in devicesElement.appliances!) {
-  //               for (
-  //                 int index = 0;
-  //                 index < appliancesElement.a1!.length;
-  //                 index++
-  //               ) {
-  //                 appliance.add("a${index + 1}sta");
-  //                 devicesStatus.add(
-  //                   ManageDevices(
-  //                     id: devicesElement.id.toString(),
-  //                     appliancesStatus: [
-  //                       ManageDeviceApplianceStatus(
-  //                         devicesStatus:
-  //                             appliancesElement.a1![index].status == "1",
-  //                         id: "a${index + 1}sta",
-  //                       ),
-  //                     ],
-  //                   ),
-  //                 );
-  //               }
-  //             }
-  //
-  //             data.addEntries(
-  //               {
-  //                 devicesElement.id.toString(): {"TIME_SERIES": appliance},
-  //               }.entries,
-  //             );
-  //           } else {
-  //             appliance.add("0");
-  //             devicesStatus.add(
-  //               ManageDevices(
-  //                 id: "0",
-  //                 appliancesStatus: [
-  //                   ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
-  //                 ],
-  //               ),
-  //             );
-  //           }
-  //         }
-  //         listenWebSocket();
-  //       }
-  //     }
-  //   } catch (ex) {}
-  // }
+  Widget dropdownSearch(index, controller, setState, context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Device $index",
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            fontFamily: AppConstants.poppinsFamily,
+            color: Colors.grey.shade600,
+          ),
+        ),
+        SizedBox(height: 8),
+        DropDownTextField(
+          controller: controller,
+          clearOption: true,
 
-  void checkNetwork() async {
-    connectivity.initialize();
+          readOnly: true,
+          dropdownRadius: 16,
+          listPadding: ListPadding(top: 10, bottom: 10),
+          enableSearch: true,
+          dropDownItemCount: 5,
+          listTextStyle: TextStyle(
+            color: Colors.black,
+            fontSize: 16,
+            fontFamily: AppConstants.poppinsFamily,
+          ),
+          textStyle: TextStyle(color: Colors.black87, fontSize: 16),
+          textFieldDecoration: InputDecoration(
+            hintText: "Choose a motor",
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: EdgeInsets.symmetric(
+              vertical: 14.0,
+              horizontal: 18.0,
+            ),
+            hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Colors.grey.shade200, width: 1),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: Colors.red.shade300, width: 1.5),
+            ),
+          ),
 
-    connectivity.connectionChange.listen((event) {
-      if (mounted) {
-        setState(() {
-          internetConnected = event;
-        });
-        if (event) {
-          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        }
-      }
-    });
+          clearIconProperty: IconProperty(color: Colors.red.shade400, size: 22),
+          dropDownIconProperty: IconProperty(
+            color: Colors.blueAccent,
+            size: 24,
+          ),
+
+          searchTextStyle: TextStyle(color: Colors.black87, fontSize: 16),
+          searchDecoration: InputDecoration(
+            fillColor: Colors.white,
+            contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            hintText: "Search motor...",
+            hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+          ),
+
+          validator: (value) {
+            if (value == null) {
+              return "Motor selection is required";
+            }
+            return null;
+          },
+
+          dropDownList:
+              index == 1
+                  ? firstDropDown
+                  : index == 2
+                  ? secondDropDown
+                  : thirdDropDown,
+          onChanged: (val) {
+            setState(() {
+              //Dropdown 1 Function
+              if (dropDownController2.dropDownValue != null ||
+                  dropDownController3.dropDownValue != null) {
+                firstDropDown = parentList();
+
+                if (dropDownController2.dropDownValue != null &&
+                    dropDownController2.dropDownValue!.value != null &&
+                    dropDownController2.dropDownValue!.value != "") {
+                  firstDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController2.dropDownValue?.value,
+                  );
+                }
+
+                if (dropDownController3.dropDownValue != null &&
+                    dropDownController3.dropDownValue!.value != null &&
+                    dropDownController3.dropDownValue!.value != "") {
+                  firstDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController3.dropDownValue?.value,
+                  );
+                }
+              } else {
+                firstDropDown.clear();
+                firstDropDown = parentList();
+              }
+
+              //Dropdown 2 Function
+
+              if (dropDownController1.dropDownValue != null ||
+                  dropDownController3.dropDownValue != null) {
+                secondDropDown = parentList();
+                if (dropDownController1.dropDownValue != null &&
+                    dropDownController1.dropDownValue!.value != null &&
+                    dropDownController1.dropDownValue!.value != "") {
+                  secondDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController1.dropDownValue?.value,
+                  );
+                }
+
+                if (dropDownController3.dropDownValue != null &&
+                    dropDownController3.dropDownValue!.value != null &&
+                    dropDownController3.dropDownValue!.value != "") {
+                  secondDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController3.dropDownValue?.value,
+                  );
+                }
+              } else {
+                secondDropDown.clear();
+                secondDropDown = parentList();
+              }
+
+              //Dropdown 3 Function
+              if (dropDownController1.dropDownValue != null ||
+                  dropDownController2.dropDownValue != null) {
+                thirdDropDown = parentList();
+
+                if (dropDownController1.dropDownValue != null &&
+                    dropDownController1.dropDownValue!.value != null &&
+                    dropDownController1.dropDownValue!.value != "") {
+                  thirdDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController1.dropDownValue?.value,
+                  );
+                }
+
+                if (dropDownController2.dropDownValue != null &&
+                    dropDownController2.dropDownValue!.value != null &&
+                    dropDownController2.dropDownValue!.value != "") {
+                  thirdDropDown.removeWhere(
+                    (element) =>
+                        element.value ==
+                        dropDownController2.dropDownValue?.value,
+                  );
+                }
+              } else {
+                thirdDropDown.clear();
+                thirdDropDown = parentList();
+              }
+            });
+          },
+        ),
+      ],
+    );
   }
 
   Widget internetConnectError() {
@@ -607,6 +931,30 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
+  // Functions
+  String formatTimestamp(int? timestamp) {
+    if (timestamp != null) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd MMM yyyy hh:mm a').format(date);
+    }
+    return '-';
+  }
+
+  void checkNetwork() async {
+    connectivity.initialize();
+
+    connectivity.connectionChange.listen((event) {
+      if (mounted) {
+        setState(() {
+          internetConnected = event;
+        });
+        if (event) {
+          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+        }
+      }
+    });
+  }
+
   void listenWebSocket() {
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
@@ -614,7 +962,7 @@ class _WidgetDeviceListDashboardScreenState
       websocketSingleton = WebsocketSingleton(token, data);
       websocketSingleton!.initialize();
       websocketSingleton!.webSocketStream.listen((event) {
-        List<WebSocketResponse> socketResponse=[];
+        List<WebSocketResponse> socketResponse = [];
         if (websocketSingleton!.checkConnection()) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
@@ -649,14 +997,14 @@ class _WidgetDeviceListDashboardScreenState
   handleWebSocketResponse(List<WebSocketResponse> response) {
     if (devicesStatus.isNotEmpty && response.isNotEmpty) {
       int i = 0;
-      for(WebSocketResponse res in response) {
+      for (WebSocketResponse res in response) {
         if (res.update != null && res.update!.isNotEmpty) {
           for (var socketElement in res.update!) {
             if (socketElement.latest != null &&
                 socketElement.latest!.tIMESERIES != null &&
                 socketElement.latest!.tIMESERIES!.a1sta != null) {
               int deviceIndex = devicesStatus.indexWhere(
-                    (element) => element.id == socketElement.entityId!.id,
+                (element) => element.id == socketElement.entityId!.id,
               );
               devicesStatus[deviceIndex].appliancesStatus![i].devicesStatus =
                   socketElement.latest!.tIMESERIES!.a1sta!.value == "1";
@@ -678,5 +1026,11 @@ class _WidgetDeviceListDashboardScreenState
       return Colors.white;
     }
     return Colors.black;
+  }
+
+  List<DropDownValueModel> parentList() {
+    return parentDropDown
+        .map((e) => DropDownValueModel(name: e.name, value: e.value))
+        .toList();
   }
 }

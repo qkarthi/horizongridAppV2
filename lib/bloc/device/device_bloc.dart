@@ -12,10 +12,10 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
   DeviceBloc() : super(GetDeviceListInitialState()) {
     on<GetDeviceListEvent>(getDevice);
     on<ShowDeviceAuthLoaderEvent>(getDeviceLoaderStatus);
-    on<DeviceDetailsEvent>(deviceDetails);
     on<DeviceThemeModeLoaderEvent>(deviceThemeMode);
     on<DeviceONOFFEvent>(getDeviceONOFFStatus);
     on<DeviceOfflineCheckEvent>(getDeviceOfflineCheck);
+    on<DeviceEditEvent>(deviceEdit);
     on<SocketConnectionEvent>(socketConnectionStatus);
   }
 }
@@ -51,6 +51,24 @@ void getDeviceONOFFStatus(
   }
 }
 
+void deviceEdit(
+    DeviceEditEvent event,
+    Emitter<DeviceState> emit,
+    ) async {
+  try {
+    emit(DeviceEditLoadingState());
+    final data = await APIWeb().post(DeviceRepo.deviceEdit(event.deviceId,event.deviceEdit.toJson()));
+    if (data is ErrorModel) {
+      emit(DeviceEditErrorState(data.message!));
+    } else {
+      log("deviceEdit");
+      emit(DeviceEditLoadedState(data,event.index!));
+    }
+  } catch (ex) {
+    emit(DeviceEditErrorState(ex.toString()));
+  }
+}
+
 void getDeviceOfflineCheck(
     DeviceOfflineCheckEvent event,
     Emitter<DeviceState> emit,
@@ -68,16 +86,7 @@ void getDeviceOfflineCheck(
   }
 }
 
-void deviceDetails(
-    DeviceDetailsEvent event,
-    Emitter<DeviceState> emit,
-    )  {
-  try {
-    emit(DeviceDetailsLoadedState(event.socketResponse));
-  } catch (ex) {
 
-  }
-}
 
 
 void getDeviceLoaderStatus(

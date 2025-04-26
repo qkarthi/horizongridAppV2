@@ -16,6 +16,7 @@ class AppConstants{
 //device
   static const deviceOnOff = "plugins/rpc/oneway/";
   static const deviceOffline = "rpc/twoway/";
+  static const deviceEdit = "plugins/telemetry/DEVICE/";
 
 
 

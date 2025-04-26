@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 
@@ -21,16 +22,6 @@ class DeviceONOFFEvent extends DeviceEvent {
   List<Object?> get props => [request];
 }
 
-class DeviceDetailsEvent extends DeviceEvent{
-  final Update socketResponse;
-
-  DeviceDetailsEvent(this.socketResponse);
-
-  @override
-  // TODO: implement props
-  List<Object?> get props => [socketResponse];
-
-}
 
 class DeviceOfflineCheckEvent extends DeviceEvent{
   final DeviceONOFF offlineCheck;
@@ -41,6 +32,19 @@ class DeviceOfflineCheckEvent extends DeviceEvent{
   @override
   // TODO: implement props
   List<Object?> get props => [offlineCheck];
+
+}
+
+class DeviceEditEvent extends DeviceEvent{
+  final DeviceEditRequest deviceEdit;
+  final String deviceId;
+  final int? index;
+
+  DeviceEditEvent(this.deviceEdit,this.deviceId,this.index);
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [deviceEdit];
 
 }
 

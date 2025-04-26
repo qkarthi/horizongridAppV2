@@ -2,7 +2,9 @@
 
 import 'package:equatable/equatable.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
+import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:http/http.dart';
 
 import '../../model/device/device_list_response.dart';
 
@@ -84,17 +86,30 @@ class GetDeviceOfflineCheckErrorState extends DeviceState {
 }
 
 
-// Using Only for the Websocket Response for Volt and Current
+// Device Name, Priority
 
-class DeviceDetailsLoadedState extends DeviceState{
-  final Update socketResponse;
+class DeviceEditLoadingState extends DeviceState {
+  @override
+  List<Object?> get props => [];
+}
 
-  DeviceDetailsLoadedState(this.socketResponse);
+class DeviceEditLoadedState extends DeviceState {
+  final BaseResponseModel response ;
+  final int index ;
+
+  DeviceEditLoadedState(this.response,this.index);
 
   @override
-  // TODO: implement props
-  List<Object?> get props => [socketResponse];
+  List<Object?> get props => [response];
+}
 
+class DeviceEditErrorState extends DeviceState {
+  final String error;
+
+  DeviceEditErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
 }
 
 

@@ -18,6 +18,7 @@ class WebsocketSingleton {
 
   String token;
   WebSocket? _socket;
+  bool? socketConnected;
 
   final StreamController<dynamic> _websocketController =
   StreamController<dynamic>.broadcast();
@@ -57,12 +58,16 @@ class WebsocketSingleton {
     try {
       _socket!.listen(
             (event) {
+              socketConnected=true;
           _websocketController.add(event);
         },
-        onDone: () {
+        onDone: (){
+          socketConnected=false;
+
           _handleError("WebSocket Error: Web Socket Disconnected");
         },
         onError: (error) {
+          socketConnected=false;
           _handleError("WebSocket Error: $error");
         },
       );
@@ -168,8 +173,9 @@ class WebsocketSingleton {
     try {
       if (_socket != null && _socket!.readyState == WebSocket.open) {
         await _socket!.close(1000, "Disconnected");
+        socketConnected=false;
       }
-      return _socket == null || _socket!.readyState == WebSocket.closed;
+      return socketConnected! || _socket!.readyState == WebSocket.closed;
     } catch (ex) {
       return false;
     }
