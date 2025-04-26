@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -13,102 +14,105 @@ class IconProperty {
 }
 
 class DropDownTextField extends StatefulWidget {
-  const DropDownTextField(
-      {Key? key,
-      this.controller,
-      this.initialValue,
-      required this.dropDownList,
-      this.padding,
-      this.textStyle,
-      this.onChanged,
-      this.validator,
-      this.isEnabled = true,
-      this.enableSearch = false,
-      this.readOnly = true,
-      this.dropdownRadius = 12,
-      this.textFieldDecoration,
-      this.dropDownIconProperty,
-      this.dropDownItemCount = 6,
-      this.searchTextStyle,
-      this.searchFocusNode,
-      this.textFieldFocusNode,
-      this.searchAutofocus = false,
-      this.searchDecoration,
-      this.searchShowCursor,
-      this.searchKeyboardType,
-      this.listSpace = 0,
-      this.clearOption = true,
-      this.clearIconProperty,
-      this.listPadding,
-      this.listTextStyle,
-      this.keyboardType,
-      this.autovalidateMode})
-      : assert(
-          !(initialValue != null && controller != null),
-          "you cannot add both initialValue and singleController,\nset initial value using controller \n\tEg: SingleValueDropDownController(data:initial value) ",
-        ),
-        assert(!(!readOnly && enableSearch),
-            "readOnly!=true or enableSearch=true both condition does not work"),
-        assert(
-          !(controller != null &&
-              !(controller is SingleValueDropDownController)),
-          "controller must be type of SingleValueDropDownController",
-        ),
-        isMultiSelection = false,
-        singleController = controller,
-        multiController = null,
-        displayCompleteItem = false,
-        submitButtonColor = null,
-        submitButtonText = null,
-        submitButtonTextStyle = null,
-        super(key: key);
+  const DropDownTextField({
+    Key? key,
+    this.controller,
+    this.initialValue,
+    required this.dropDownList,
+    this.padding,
+    this.textStyle,
+    this.onChanged,
+    this.validator,
+    this.isEnabled = true,
+    this.enableSearch = false,
+    this.readOnly = true,
+    this.dropdownRadius = 12,
+    this.textFieldDecoration,
+    this.dropDownIconProperty,
+    this.dropDownItemCount = 6,
+    this.searchTextStyle,
+    this.searchFocusNode,
+    this.textFieldFocusNode,
+    this.searchAutofocus = false,
+    this.searchDecoration,
+    this.searchShowCursor,
+    this.searchKeyboardType,
+    this.listSpace = 0,
+    this.clearOption = true,
+    this.clearIconProperty,
+    this.listPadding,
+    this.listTextStyle,
+    this.keyboardType,
+    this.autovalidateMode,
+  }) : assert(
+         !(initialValue != null && controller != null),
+         "you cannot add both initialValue and singleController,\nset initial value using controller \n\tEg: SingleValueDropDownController(data:initial value) ",
+       ),
+       assert(
+         !(!readOnly && enableSearch),
+         "readOnly!=true or enableSearch=true both condition does not work",
+       ),
+       assert(
+         !(controller != null &&
+             !(controller is SingleValueDropDownController)),
+         "controller must be type of SingleValueDropDownController",
+       ),
+       isMultiSelection = false,
+       singleController = controller,
+       multiController = null,
+       displayCompleteItem = false,
+       submitButtonColor = null,
+       submitButtonText = null,
+       submitButtonTextStyle = null,
+       super(key: key);
 
-  const DropDownTextField.multiSelection(
-      {Key? key,
-      this.controller,
-      this.displayCompleteItem = false,
-      this.initialValue,
-      required this.dropDownList,
-      this.padding,
-      this.textStyle,
-      this.onChanged,
-      this.validator,
-      this.isEnabled = true,
-      this.dropdownRadius = 12,
-      this.dropDownIconProperty,
-      this.textFieldDecoration,
-      this.dropDownItemCount = 6,
-      this.searchFocusNode,
-      this.textFieldFocusNode,
-      this.listSpace = 0,
-      this.clearOption = true,
-      this.clearIconProperty,
-      this.submitButtonColor,
-      this.submitButtonText,
-      this.submitButtonTextStyle,
-      this.listPadding,
-      this.listTextStyle,
-      this.autovalidateMode})
-      : assert(initialValue == null || controller == null,
-            "you cannot add both initialValue and multiController\nset initial value using controller\n\tMultiValueDropDownController(data:initial value)"),
-        assert(
-          !(controller != null &&
-              !(controller is MultiValueDropDownController)),
-          "controller must be type of MultiValueDropDownController",
-        ),
-        multiController = controller,
-        isMultiSelection = false,
-        enableSearch = false,
-        readOnly = true,
-        searchTextStyle = null,
-        searchAutofocus = false,
-        searchKeyboardType = null,
-        searchShowCursor = null,
-        singleController = null,
-        searchDecoration = null,
-        keyboardType = null,
-        // keyboardHeight = 0,
-        super(key: key);
+  const DropDownTextField.multiSelection({
+    Key? key,
+    this.controller,
+    this.displayCompleteItem = false,
+    this.initialValue,
+    required this.dropDownList,
+    this.padding,
+    this.textStyle,
+    this.onChanged,
+    this.validator,
+    this.isEnabled = true,
+    this.dropdownRadius = 12,
+    this.dropDownIconProperty,
+    this.textFieldDecoration,
+    this.dropDownItemCount = 6,
+    this.searchFocusNode,
+    this.textFieldFocusNode,
+    this.listSpace = 0,
+    this.clearOption = true,
+    this.clearIconProperty,
+    this.submitButtonColor,
+    this.submitButtonText,
+    this.submitButtonTextStyle,
+    this.listPadding,
+    this.listTextStyle,
+    this.autovalidateMode,
+  }) : assert(
+         initialValue == null || controller == null,
+         "you cannot add both initialValue and multiController\nset initial value using controller\n\tMultiValueDropDownController(data:initial value)",
+       ),
+       assert(
+         !(controller != null && !(controller is MultiValueDropDownController)),
+         "controller must be type of MultiValueDropDownController",
+       ),
+       multiController = controller,
+       isMultiSelection = false,
+       enableSearch = false,
+       readOnly = true,
+       searchTextStyle = null,
+       searchAutofocus = false,
+       searchKeyboardType = null,
+       searchShowCursor = null,
+       singleController = null,
+       searchDecoration = null,
+       keyboardType = null,
+       // keyboardHeight = 0,
+       super(key: key);
 
   ///single and multiple dropdown controller.
   ///It must be type of SingleValueDropDownController or MultiValueDropDownController.
@@ -207,7 +211,6 @@ class DropDownTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final AutovalidateMode? autovalidateMode;
 
-
   ///customize checkbox property
 
   @override
@@ -216,8 +219,9 @@ class DropDownTextField extends StatefulWidget {
 
 class _DropDownTextFieldState extends State<DropDownTextField>
     with TickerProviderStateMixin {
-  static final Animatable<double> _easeInTween =
-      CurveTween(curve: Curves.easeIn);
+  static final Animatable<double> _easeInTween = CurveTween(
+    curve: Curves.easeIn,
+  );
 
   late TextEditingController _cnt;
   late String _hintText;
@@ -254,6 +258,9 @@ class _DropDownTextFieldState extends State<DropDownTextField>
   @override
   void initState() {
     _cnt = TextEditingController();
+    if (widget.singleController?.dropDownValue != null) {
+      _cnt.text = widget.singleController!.dropDownValue!.name.toString();
+    }
     _keyboardHeight = 450;
     _searchAutofocus = false;
     _isScrollPadding = false;
@@ -310,8 +317,9 @@ class _DropDownTextFieldState extends State<DropDownTextField>
       _dropDownList = List.from(widget.dropDownList);
       if (widget.isMultiSelection) {
         for (int i = 0; i < widget.initialValue.length; i++) {
-          var index = _dropDownList.indexWhere((element) =>
-              element.name.trim() == widget.initialValue[i].trim());
+          var index = _dropDownList.indexWhere(
+            (element) => element.name.trim() == widget.initialValue[i].trim(),
+          );
           if (index != -1) {
             _multiSelectionValue[index] = true;
           }
@@ -319,14 +327,16 @@ class _DropDownTextFieldState extends State<DropDownTextField>
         int count =
             _multiSelectionValue.where((element) => element).toList().length;
 
-        _cnt.text = (count == 0
-            ? ""
-            : widget.displayCompleteItem
+        _cnt.text =
+            (count == 0
+                ? ""
+                : widget.displayCompleteItem
                 ? (widget.initialValue ?? []).join(",")
                 : "$count item selected");
       } else {
         var index = _dropDownList.indexWhere(
-            (element) => element.name.trim() == widget.initialValue.trim());
+          (element) => element.name.trim() == widget.initialValue.trim(),
+        );
 
         if (index != -1) {
           _cnt.text = widget.initialValue;
@@ -340,10 +350,10 @@ class _DropDownTextFieldState extends State<DropDownTextField>
 
   Size _textWidgetSize(String text, TextStyle style) {
     final TextPainter textPainter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        maxLines: 1,
-        textDirection: TextDirection.ltr)
-      ..layout(minWidth: 0, maxWidth: double.infinity);
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+    )..layout(minWidth: 0, maxWidth: double.infinity);
     return textPainter.size;
   }
 
@@ -368,11 +378,15 @@ class _DropDownTextFieldState extends State<DropDownTextField>
             for (int i = 0; i < _dropDownList.length; i++) {
               _multiSelectionValue.add(false);
             }
-            for (int i = 0;
-                i < widget.multiController!.dropDownValueList!.length;
-                i++) {
-              var index = _dropDownList.indexWhere((element) =>
-                  element == widget.multiController!.dropDownValueList![i]);
+            for (
+              int i = 0;
+              i < widget.multiController!.dropDownValueList!.length;
+              i++
+            ) {
+              var index = _dropDownList.indexWhere(
+                (element) =>
+                    element == widget.multiController!.dropDownValueList![i],
+              );
               if (index != -1) {
                 _multiSelectionValue[index] = true;
               }
@@ -384,13 +398,15 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                       .map((dataModel) => dataModel.name)
                       .toList();
 
-              int count = _multiSelectionValue
-                  .where((element) => element)
-                  .toList()
-                  .length;
-              _cnt.text = (count == 0
-                  ? ""
-                  : widget.displayCompleteItem
+              int count =
+                  _multiSelectionValue
+                      .where((element) => element)
+                      .toList()
+                      .length;
+              _cnt.text =
+                  (count == 0
+                      ? ""
+                      : widget.displayCompleteItem
                       ? names.join(",")
                       : "$count item selected");
             }
@@ -416,17 +432,18 @@ class _DropDownTextFieldState extends State<DropDownTextField>
           (widget.listTextStyle ?? Theme.of(context).textTheme.titleMedium)!;
       _listTileHeight =
           _textWidgetSize("dummy Text", _listTileTextStyle).height +
-              _listPadding.top +
-              _listPadding.bottom;
+          _listPadding.top +
+          _listPadding.bottom;
       _maxListItem = widget.dropDownItemCount;
 
-      _height = (!widget.isMultiSelection
+      _height =
+          (!widget.isMultiSelection
               ? (_dropDownList.length < _maxListItem
                   ? _dropDownList.length * _listTileHeight
                   : _listTileHeight * _maxListItem.toDouble())
               : _dropDownList.length < _maxListItem
-                  ? _dropDownList.length * _listTileHeight
-                  : _listTileHeight * _maxListItem.toDouble()) +
+              ? _dropDownList.length * _listTileHeight
+              : _listTileHeight * _maxListItem.toDouble()) +
           10;
     });
   }
@@ -470,7 +487,6 @@ class _DropDownTextFieldState extends State<DropDownTextField>
         _multiSelectionValue.add(false);
       }
     } else {
-      log("ssss");
       if (widget.singleController != null) {
         widget.singleController!.clearDropDown();
       }
@@ -507,7 +523,8 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                   overlayKey.currentContext?.findRenderObject() as RenderBox;
               final overlayPosition = renderBox.localToGlobal(Offset.zero);
               final overlaySize = renderBox.size;
-              bool isOverlayTap = (overlayPosition.dx <= event.position.dx &&
+              bool isOverlayTap =
+                  (overlayPosition.dx <= event.position.dx &&
                       event.position.dx <=
                           overlayPosition.dx + overlaySize.width) &&
                   (overlayPosition.dy <= event.position.dy &&
@@ -528,19 +545,22 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                 if (widget.readOnly) hideOverlay();
               }
             },
-            validator: (value) =>
-                widget.validator != null ? widget.validator!(value) : null,
-            decoration: widget.textFieldDecoration != null
-                ? widget.textFieldDecoration!.copyWith(
-                    suffixIcon: (_cnt.text.isEmpty || !widget.clearOption)
-                        ? Icon(
-                            widget.dropDownIconProperty?.icon ??
-                                Icons.arrow_drop_down_outlined,
-                            size: widget.dropDownIconProperty?.size,
-                            color: widget.dropDownIconProperty?.color,
-                          )
-                        : widget.clearOption
-                            ? InkWell(
+            validator:
+                (value) =>
+                    widget.validator != null ? widget.validator!(value) : null,
+            decoration:
+                widget.textFieldDecoration != null
+                    ? widget.textFieldDecoration!.copyWith(
+                      suffixIcon:
+                          (_cnt.text.isEmpty || !widget.clearOption)
+                              ? Icon(
+                                widget.dropDownIconProperty?.icon ??
+                                    Icons.arrow_drop_down_outlined,
+                                size: widget.dropDownIconProperty?.size,
+                                color: widget.dropDownIconProperty?.color,
+                              )
+                              : widget.clearOption
+                              ? InkWell(
                                 onTap: clearFun,
                                 child: Icon(
                                   widget.clearIconProperty?.icon ?? Icons.clear,
@@ -548,21 +568,22 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                                   color: widget.clearIconProperty?.color,
                                 ),
                               )
-                            : null,
-                  )
-                : InputDecoration(
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                    hintText: _hintText,
-                    hintStyle: const TextStyle(fontWeight: FontWeight.normal),
-                    suffixIcon: (_cnt.text.isEmpty || !widget.clearOption)
-                        ? Icon(
-                            widget.dropDownIconProperty?.icon ??
-                                Icons.arrow_drop_down_outlined,
-                            size: widget.dropDownIconProperty?.size,
-                            color: widget.dropDownIconProperty?.color,
-                          )
-                        : widget.clearOption
-                            ? InkWell(
+                              : null,
+                    )
+                    : InputDecoration(
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      hintText: _hintText,
+                      hintStyle: const TextStyle(fontWeight: FontWeight.normal),
+                      suffixIcon:
+                          (_cnt.text.isEmpty || !widget.clearOption)
+                              ? Icon(
+                                widget.dropDownIconProperty?.icon ??
+                                    Icons.arrow_drop_down_outlined,
+                                size: widget.dropDownIconProperty?.size,
+                                color: widget.dropDownIconProperty?.color,
+                              )
+                              : widget.clearOption
+                              ? InkWell(
                                 onTap: clearFun,
                                 child: Icon(
                                   widget.clearIconProperty?.icon ?? Icons.clear,
@@ -570,8 +591,8 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                                   color: widget.clearIconProperty?.color,
                                 ),
                               )
-                            : null,
-                  ),
+                              : null,
+                    ),
           ),
         );
       },
@@ -588,7 +609,8 @@ class _DropDownTextFieldState extends State<DropDownTextField>
     double posFromTop = _offset.dy;
     double posFromBot = MediaQuery.of(context).size.height - posFromTop;
 
-    double dropdownListHeight = _height +
+    double dropdownListHeight =
+        _height +
         (widget.enableSearch ? _searchWidgetHeight : 0) +
         widget.listSpace;
     double ht = dropdownListHeight + 120;
@@ -599,34 +621,40 @@ class _DropDownTextFieldState extends State<DropDownTextField>
         _isPortrait) {
       _isScrollPadding = true;
     }
-    _isOutsideClickOverlay = _isScrollPadding ||
+    _isOutsideClickOverlay =
+        _isScrollPadding ||
         (widget.readOnly &&
             dropdownListHeight >
                 (posFromTop - MediaQuery.of(context).padding.top - 15) &&
             posFromBot < ht);
-    final double topPaddingHeight = _isOutsideClickOverlay
-        ? (dropdownListHeight -
-            (posFromTop - MediaQuery.of(context).padding.top - 15))
-        : 0;
+    final double topPaddingHeight =
+        _isOutsideClickOverlay
+            ? (dropdownListHeight -
+                (posFromTop - MediaQuery.of(context).padding.top - 15))
+            : 0;
 
-    final double htPos = posFromBot < ht
-        ? size.height - 100 + topPaddingHeight
-        : _isScrollPadding
+    final double htPos =
+        posFromBot < ht
+            ? size.height - 100 + topPaddingHeight
+            : _isScrollPadding
             ? size.height - (_keyboardHeight - posFromBot)
             : size.height;
     if (_isOutsideClickOverlay) {
       _openOutSideClickOverlay(context);
     }
     _entry = OverlayEntry(
-      builder: (context) => Positioned(
-          width: size.width,
-          child: CompositedTransformFollower(
-              targetAnchor: posFromBot < ht
-                  ? Alignment.bottomCenter
-                  : Alignment.topCenter,
-              followerAnchor: posFromBot < ht
-                  ? Alignment.bottomCenter
-                  : Alignment.topCenter,
+      builder:
+          (context) => Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
+              targetAnchor:
+                  posFromBot < ht
+                      ? Alignment.bottomCenter
+                      : Alignment.topCenter,
+              followerAnchor:
+                  posFromBot < ht
+                      ? Alignment.bottomCenter
+                      : Alignment.topCenter,
               link: _layerLink,
               showWhenUnlinked: false,
               offset: Offset(
@@ -638,43 +666,47 @@ class _DropDownTextFieldState extends State<DropDownTextField>
               child: AnimatedBuilder(
                 animation: _controller.view,
                 builder: buildOverlay,
-              ))),
+              ),
+            ),
+          ),
     );
     _entry2 = OverlayEntry(
-      builder: (context) => Positioned(
-          width: size.width,
-          child: CompositedTransformFollower(
+      builder:
+          (context) => Positioned(
+            width: size.width,
+            child: CompositedTransformFollower(
               targetAnchor: Alignment.bottomCenter,
               followerAnchor: Alignment.bottomCenter,
               link: _layerLink,
               showWhenUnlinked: false,
-              offset: Offset(
-                0,
-                htPos,
-              ),
+              offset: Offset(0, htPos),
               child: AnimatedBuilder(
                 animation: _controller.view,
                 builder: buildOverlay,
-              ))),
+              ),
+            ),
+          ),
     );
     overlay.insert(_isScrollPadding ? _entry2! : _entry!);
   }
 
   _openOutSideClickOverlay(BuildContext context) {
     final overlay2 = Overlay.of(context);
-    _barrierOverlay = OverlayEntry(builder: (context) {
-      final size = MediaQuery.of(context).size;
-      return GestureDetector(
-        onTap: () {
-          hideOverlay();
-        },
-        child: Container(
-          width: size.width,
-          height: size.height,
-          color: Colors.transparent,
-        ),
-      );
-    });
+    _barrierOverlay = OverlayEntry(
+      builder: (context) {
+        final size = MediaQuery.of(context).size;
+        return GestureDetector(
+          onTap: () {
+            hideOverlay();
+          },
+          child: Container(
+            width: size.width,
+            height: size.height,
+            color: Colors.transparent,
+          ),
+        );
+      },
+    );
     overlay2.insert(_barrierOverlay!);
   }
 
@@ -750,10 +782,7 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                   color: Colors.white,
                   borderRadius: BorderRadius.all(Radius.circular(20)),
                   boxShadow: const [
-                    BoxShadow(
-                      color: Colors.grey,
-                      blurRadius: 2,
-                    ),
+                    BoxShadow(color: Colors.grey, blurRadius: 2),
                   ],
                 ),
                 child: SingleSelection(
@@ -820,8 +849,11 @@ class DropDownValueModel extends Equatable {
   ///as of now only added for multiselection dropdown
   final String? toolTipMsg;
 
-  const DropDownValueModel(
-      {required this.name, required this.value, this.toolTipMsg});
+  const DropDownValueModel({
+    required this.name,
+    required this.value,
+    this.toolTipMsg,
+  });
 
   factory DropDownValueModel.fromJson(Map<String, dynamic> json) =>
       DropDownValueModel(
@@ -831,10 +863,10 @@ class DropDownValueModel extends Equatable {
       );
 
   Map<String, dynamic> toJson() => {
-        "name": name,
-        "value": value,
-        "toolTipMsg": toolTipMsg,
-      };
+    "name": name,
+    "value": value,
+    "toolTipMsg": toolTipMsg,
+  };
 
   @override
   List<Object> get props => [name, value];
@@ -858,8 +890,11 @@ class DropDownValueModelParent extends Equatable {
   ///as of now only added for multiselection dropdown
   final String? toolTipMsg;
 
-  const DropDownValueModelParent(
-      {required this.name, required this.value, this.toolTipMsg});
+  const DropDownValueModelParent({
+    required this.name,
+    required this.value,
+    this.toolTipMsg,
+  });
 
   factory DropDownValueModelParent.fromJson(Map<String, dynamic> json) =>
       DropDownValueModelParent(
@@ -869,10 +904,10 @@ class DropDownValueModelParent extends Equatable {
       );
 
   Map<String, dynamic> toJson() => {
-        "name": name,
-        "value": value,
-        "toolTipMsg": toolTipMsg,
-      };
+    "name": name,
+    "value": value,
+    "toolTipMsg": toolTipMsg,
+  };
 
   @override
   List<Object> get props => [name, value];
@@ -953,15 +988,10 @@ class ListPadding {
 }
 
 class KeyboardVisibilityBuilder extends StatefulWidget {
-  final Widget Function(
-    BuildContext context,
-    bool isKeyboardVisible,
-  ) builder;
+  final Widget Function(BuildContext context, bool isKeyboardVisible) builder;
 
-  const KeyboardVisibilityBuilder({
-    Key? key,
-    required this.builder,
-  }) : super(key: key);
+  const KeyboardVisibilityBuilder({Key? key, required this.builder})
+    : super(key: key);
 
   @override
   _KeyboardVisibilityBuilderState createState() =>
@@ -996,36 +1026,34 @@ class _KeyboardVisibilityBuilderState extends State<KeyboardVisibilityBuilder>
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-        context,
-        _isKeyboardVisible,
-      );
+  Widget build(BuildContext context) =>
+      widget.builder(context, _isKeyboardVisible);
 }
 
 class SingleSelection extends StatefulWidget {
-  const SingleSelection(
-      {Key? key,
-      required this.dropDownList,
-      required this.onChanged,
-      required this.height,
-      required this.enableSearch,
-      required this.searchHeight,
-      this.searchTextStyle,
-      required this.searchFocusNode,
-      required this.mainFocusNode,
-      this.searchKeyboardType,
-      required this.searchAutofocus,
-      this.searchShowCursor,
-      required this.mainController,
-      required this.autoSort,
-      required this.listTileHeight,
-      this.onSearchTap,
-      this.onSearchSubmit,
-      this.listTextStyle,
-      this.searchDecoration,
-      required this.listPadding,
-      this.clearIconProperty})
-      : super(key: key);
+  const SingleSelection({
+    Key? key,
+    required this.dropDownList,
+    required this.onChanged,
+    required this.height,
+    required this.enableSearch,
+    required this.searchHeight,
+    this.searchTextStyle,
+    required this.searchFocusNode,
+    required this.mainFocusNode,
+    this.searchKeyboardType,
+    required this.searchAutofocus,
+    this.searchShowCursor,
+    required this.mainController,
+    required this.autoSort,
+    required this.listTileHeight,
+    this.onSearchTap,
+    this.onSearchSubmit,
+    this.listTextStyle,
+    this.searchDecoration,
+    required this.listPadding,
+    this.clearIconProperty,
+  }) : super(key: key);
   final List<DropDownValueModel> dropDownList;
   final ValueSetter onChanged;
   final double height;
@@ -1063,14 +1091,16 @@ class _SingleSelectionState extends State<SingleSelection> {
       if (value.isEmpty) {
         newDropDownList = List.from(widget.dropDownList);
       } else {
-        newDropDownList = widget.dropDownList
-            .where(
-                (item) => item.name.toLowerCase().contains(value.toLowerCase()))
-            .toList();
+        newDropDownList =
+            widget.dropDownList
+                .where(
+                  (item) =>
+                      item.name.toLowerCase().contains(value.toLowerCase()),
+                )
+                .toList();
       }
     });
   }
-
 
   @override
   void initState() {
@@ -1103,8 +1133,9 @@ class _SingleSelectionState extends State<SingleSelection> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-          color:Colors.white,
-          borderRadius: BorderRadius.circular(20)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1132,15 +1163,16 @@ class _SingleSelectionState extends State<SingleSelection> {
                         _searchCnt.clear();
                         onItemChanged("");
                       },
-                      child: widget.searchFocusNode.hasFocus
-                          ? InkWell(
-                              child: Icon(
-                                widget.clearIconProperty?.icon ?? Icons.close,
-                                size: widget.clearIconProperty?.size,
-                                color: widget.clearIconProperty?.color,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
+                      child:
+                          widget.searchFocusNode.hasFocus
+                              ? InkWell(
+                                child: Icon(
+                                  widget.clearIconProperty?.icon ?? Icons.close,
+                                  size: widget.clearIconProperty?.size,
+                                  color: widget.clearIconProperty?.color,
+                                ),
+                              )
+                              : const SizedBox.shrink(),
                     ),
                   ),
                   onChanged: onItemChanged,
@@ -1159,35 +1191,49 @@ class _SingleSelectionState extends State<SingleSelection> {
               controller: scrollController,
               thumbVisibility: true,
               radius: Radius.circular(20),
-              child: newDropDownList.isNotEmpty
-                  ? ListView.builder(
-                      controller: scrollController,
-                      padding: EdgeInsets.zero,
-                      itemCount: newDropDownList.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
-                          decoration: BoxDecoration(
+              child:
+                  newDropDownList.isNotEmpty
+                      ? ListView.builder(
+                        controller: scrollController,
+                        padding: EdgeInsets.zero,
+                        itemCount: newDropDownList.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          return Container(
+                            decoration: BoxDecoration(
                               color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(10)
-                          ),
-                          padding: EdgeInsets.only(
-                              right: 8, left: 8, bottom: 10, top: 10),
-                          margin: EdgeInsets.only(
-                              right: 10, left: 10, bottom: index == newDropDownList.length-1 ?16:3, top: 3),
-                          child: GestureDetector(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: EdgeInsets.only(
+                              right: 8,
+                              left: 8,
+                              bottom: 10,
+                              top: 10,
+                            ),
+                            margin: EdgeInsets.only(
+                              right: 10,
+                              left: 10,
+                              bottom:
+                                  index == newDropDownList.length - 1 ? 16 : 3,
+                              top: 3,
+                            ),
+                            child: GestureDetector(
                               onTap: () {
                                 widget.onChanged(newDropDownList[index]);
                               },
-                              child: Text(newDropDownList[index].name,
-                                  style: widget.listTextStyle)),
-                        );
-                      },
-                    )
-                  : Center(
-                      child: Text(
+                              child: Text(
+                                newDropDownList[index].name,
+                                style: widget.listTextStyle,
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                      : Center(
+                        child: Text(
                           "Currently, there are no item based on search",
-                          style: widget.listTextStyle),
-                    ),
+                          style: widget.listTextStyle,
+                        ),
+                      ),
             ),
           ),
         ],
