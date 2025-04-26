@@ -176,7 +176,6 @@ class _WidgetDeviceListDashboardScreenState
           }
           listenWebSocket();
         }
-        setDropDownValuesFunction();
       }
 
       if (deviceList?.userDetails?.fname == "NA") {
@@ -308,6 +307,7 @@ class _WidgetDeviceListDashboardScreenState
             ? GestureDetector(
           behavior: HitTestBehavior.opaque,
               onTap: () {
+                setDropDownValuesFunction();
                 _showPriorityDialog(parentDropDown);
               },
               child: Text(
@@ -624,7 +624,6 @@ class _WidgetDeviceListDashboardScreenState
                                   ),
                                 ),
                                 onPressed: () {
-                                  setDropDownValuesFunction();
                                   Navigator.of(context).pop();},
                                 child: Text(
                                   'CANCEL',
@@ -922,15 +921,25 @@ class _WidgetDeviceListDashboardScreenState
     firstDropDown = parentList();
     secondDropDown = parentList();
     thirdDropDown = parentList();
-    //Dropdown 1 Function
-    if (dropDownController2.dropDownValue != null && dropDownController2.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      firstDropDown = parentList();
 
+
+
+    if (dropDownController1.dropDownValue != null  || dropDownController2.dropDownValue != null ||
+        dropDownController3.dropDownValue != null) {
       if (dropDownController1.dropDownValue != null &&
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
+              (element) =>
+          element.value ==
+              dropDownController1.dropDownValue?.value,
+        );
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value ==
+              dropDownController1.dropDownValue?.value,
+        );
+        thirdDropDown.removeWhere(
               (element) =>
           element.value ==
               dropDownController1.dropDownValue?.value,
@@ -940,6 +949,16 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController2.dropDownValue!.value != null &&
           dropDownController2.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
+              (element) =>
+          element.value ==
+              dropDownController2.dropDownValue?.value,
+        );
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value ==
+              dropDownController2.dropDownValue?.value,
+        );
+        thirdDropDown.removeWhere(
               (element) =>
           element.value ==
               dropDownController2.dropDownValue?.value,
@@ -954,86 +973,17 @@ class _WidgetDeviceListDashboardScreenState
           element.value ==
               dropDownController3.dropDownValue?.value,
         );
-      }
-    } else {
-      firstDropDown.clear();
-      firstDropDown = parentList();
-    }
-
-    //Dropdown 2 Function
-
-    if (dropDownController1.dropDownValue != null  && dropDownController2.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      secondDropDown = parentList();
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
-        );
-      }
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController3.dropDownValue != null &&
-          dropDownController3.dropDownValue!.value != null &&
-          dropDownController3.dropDownValue!.value != "") {
         secondDropDown.removeWhere(
               (element) =>
           element.value ==
               dropDownController3.dropDownValue?.value,
         );
-      }
-    } else {
-      secondDropDown.clear();
-      secondDropDown = parentList();
-    }
-
-    //Dropdown 3 Function
-    if (dropDownController1.dropDownValue != null  && dropDownController2.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      thirdDropDown = parentList();
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
         thirdDropDown.removeWhere(
               (element) =>
           element.value ==
-              dropDownController1.dropDownValue?.value,
+              dropDownController3.dropDownValue?.value,
         );
       }
-
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController2.dropDownValue != null &&
-          dropDownController2.dropDownValue!.value != null &&
-          dropDownController2.dropDownValue!.value != "") {
-        thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
-        );
-      }
-    } else {
-      thirdDropDown.clear();
-      thirdDropDown = parentList();
     }
   }
 
