@@ -1058,9 +1058,10 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        issueBuilder(false, "assets/images/water.svg", 'Dry run'),
-        issueBuilder(false, "assets/images/thunder.svg", 'Voltage'),
-        issueBuilder(false, "assets/images/overloaded.svg", 'Low Power'),
+        issueBuilder(deviceData!.appliances![0].a1![0].dryrun == "1", "assets/images/water.svg", 'Dry run'),
+        issueBuilder(widget.deviceData.voltage?.highVoltage == '1' ||
+            widget.deviceData.voltage?.lowVoltage == '1', "assets/images/thunder.svg", 'Voltage'),
+        issueBuilder(deviceData!.appliances![0].a1![0].overload == "1", "assets/images/overloaded.svg", 'Low Power'),
       ],
     );
   }
