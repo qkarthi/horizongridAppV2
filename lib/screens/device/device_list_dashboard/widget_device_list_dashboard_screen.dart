@@ -767,7 +767,7 @@ class _WidgetDeviceListDashboardScreenState
                                     Navigator.of(context).pop();
                                   } else {
                                     Fluttertoast.showToast(
-                                      msg: "Select Motor for all boxes",
+                                      msg: "Please select an option for all dropdown",
                                     );
                                   }
                                 },
