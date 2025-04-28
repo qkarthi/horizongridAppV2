@@ -3,20 +3,22 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import '../shared_preference.dart';
+
 class WebsocketSingleton {
   static WebsocketSingleton? _singleton;
   Map<String, dynamic> firstMsg;
 
-  factory WebsocketSingleton(String token, Map<String, dynamic> firstMsg) {
-    _singleton = WebsocketSingleton._internal(token, firstMsg);
+  factory WebsocketSingleton(Map<String, dynamic> firstMsg) {
+    _singleton = WebsocketSingleton._internal(firstMsg);
     return _singleton!;
   }
 
-  WebsocketSingleton._internal(this.token, this.firstMsg);
+  WebsocketSingleton._internal(this.firstMsg);
 
   static WebsocketSingleton getInstance() => _singleton!;
 
-  String token;
+  String? token;
   WebSocket? _socket;
   bool? socketConnected;
 
@@ -33,10 +35,12 @@ class WebsocketSingleton {
   // Initialize WebSocket connection
   void initialize() async {
     _socket = null;
+    final preferenceHelper = PreferenceHelper();
 
+     token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
     String url = 'ws://horizongrid.in:8873/api/ws';
     _socket = await WebSocket.connect(url);
-    if (firstMsg.isNotEmpty && token.isNotEmpty) {
+    if (firstMsg.isNotEmpty && token != null && token != null && token!.isNotEmpty) {
       _connectToWebSocket();
     } else {
       _handleError("Token or first message is missing");

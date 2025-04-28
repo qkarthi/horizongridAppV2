@@ -55,7 +55,6 @@ class _WidgetDeviceListDashboardScreenState
 
   // Theme
   String themeChangeModeData = "3";
-  String token = "";
   var session = PreferenceHelper();
 
   // Priority DropDown
@@ -87,9 +86,6 @@ class _WidgetDeviceListDashboardScreenState
     final themeMode = await preferenceHelper.getString(
       PreferenceHelper.CHANGE_THEME_MODE,
     );
-    final getToken = await preferenceHelper.getString(PreferenceHelper.TOKEN);
-    token = getToken ?? "";
-
     themeChangeModeData = themeMode ?? "3";
   }
 
@@ -192,8 +188,6 @@ class _WidgetDeviceListDashboardScreenState
       }
 
       if (deviceList?.userDetails?.fname == "NA") {
-
-
 
         final preferenceHelper = PreferenceHelper();
         final data = await preferenceHelper.getString(PreferenceHelper.USER_DETAILS);
@@ -829,6 +823,7 @@ class _WidgetDeviceListDashboardScreenState
             fontFamily: AppConstants.poppinsFamily,
           ),
           textStyle: TextStyle(color: Colors.black87, fontSize: 16),
+
           textFieldDecoration: InputDecoration(
             hintText: "Choose a motor",
             filled: true,
@@ -1052,10 +1047,10 @@ class _WidgetDeviceListDashboardScreenState
       if (dropDownController1.dropDownValue != null &&
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-              (element) =>
-          element.value == dropDownController1.dropDownValue?.value,
-        );
+        // firstDropDown.removeWhere(
+        //       (element) =>
+        //   element.value == dropDownController1.dropDownValue?.value,
+        // );
         secondDropDown.removeWhere(
               (element) =>
           element.value == dropDownController1.dropDownValue?.value,
@@ -1072,10 +1067,10 @@ class _WidgetDeviceListDashboardScreenState
               (element) =>
           element.value == dropDownController2.dropDownValue?.value,
         );
-        secondDropDown.removeWhere(
-              (element) =>
-          element.value == dropDownController2.dropDownValue?.value,
-        );
+        // secondDropDown.removeWhere(
+        //       (element) =>
+        //   element.value == dropDownController2.dropDownValue?.value,
+        // );
         thirdDropDown.removeWhere(
               (element) =>
           element.value == dropDownController2.dropDownValue?.value,
@@ -1093,10 +1088,10 @@ class _WidgetDeviceListDashboardScreenState
               (element) =>
           element.value == dropDownController3.dropDownValue?.value,
         );
-        thirdDropDown.removeWhere(
-              (element) =>
-          element.value == dropDownController3.dropDownValue?.value,
-        );
+        // thirdDropDown.removeWhere(
+        //       (element) =>
+        //   element.value == dropDownController3.dropDownValue?.value,
+        // );
       }
     }
   }
@@ -1120,7 +1115,7 @@ class _WidgetDeviceListDashboardScreenState
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
         deviceList!.deviceDetails!.isNotEmpty) {
-      websocketSingleton = WebsocketSingleton(token, data);
+      websocketSingleton = WebsocketSingleton(data);
       websocketSingleton!.initialize();
       websocketSingleton!.webSocketStream.listen((event) {
         List<WebSocketResponse> socketResponse = [];
