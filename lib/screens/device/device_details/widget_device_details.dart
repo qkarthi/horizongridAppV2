@@ -14,7 +14,9 @@ import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
+import '../../../model/device/device_edit_request.dart';
 import '../../../model/device/device_list_response.dart';
 
 class WidgetDeviceDetails extends StatefulWidget {
@@ -139,16 +141,21 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
-            child: Text(
-              widget.deviceData!.name.toString(),
-              style: TextStyle(
-                fontFamily: AppConstants.poppinsFamily,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                color: isDark ? Colors.white : Colors.black,
+            child: Center(
+              child: Text(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                widget.deviceData!.name.toString(),
+                style: TextStyle(
+                  fontFamily: AppConstants.poppinsFamily,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
               ),
             ),
           ),
+          SizedBox(height: 10,),
           Padding(
             padding: const EdgeInsets.only(left: 10, right: 10),
             child: Container(
@@ -1537,6 +1544,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
   DeviceDetailsListModel? deviceDetails;
   bool isDark = false;
   String themeChangeModeData = "3";
+  final TextEditingController deviceNameController = TextEditingController();
+
 
   @override
   void initState() {
@@ -1553,6 +1562,27 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     themeChangeModeData = themeMode ?? "3";
   }
 
+  String formatTimestamp(int? timestamp) {
+    if (timestamp != null) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd MMM yyyy hh:mm a').format(date);
+    }
+    return '14 Jan 2024 12:30 PM';
+  }
+
+  String formatDuration(Duration duration) {
+    int hours = duration.inHours;
+    int minutes = duration.inMinutes % 60;
+    int seconds = duration.inSeconds % 60;
+
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    String twoDigitMinutes = twoDigits(minutes);
+    String twoDigitSeconds = twoDigits(seconds);
+
+    return '$hours:$twoDigitMinutes:$twoDigitSeconds';
+  }
+  BuildContext? deviceBlocContext;
+
   @override
   Widget build(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
@@ -1562,10 +1592,58 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
             : themeChangeModeData == "2"
             ? true
             : brightness == Brightness.dark;
-    return settingDetails();
+
+
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        _listenDevice(context, state);
+      },
+      builder: (context, DeviceState state) {
+        deviceBlocContext = context;
+        return settingDetails();
+      },
+    );
+
+
+  }
+
+
+  _listenDevice(context, state) {
+    if (state is DeviceEditLoadingState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is DeviceEditErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is DeviceEditLoadedState) {
+
+      Fluttertoast.showToast(msg: "Device Name Updated Successfully",);
+
+
+    }
+
   }
 
   Widget settingDetails() {
+
+    int firstTime = 0;
+    int secondTime = 0;
+
+    try {
+       firstTime = int.tryParse("${deviceDetails?.lastConnected}") ?? 0;
+       secondTime = int.tryParse("${deviceDetails?.lastDisconnected}") ?? 0;
+    } catch (e) {
+      print("Error parsing times: $e");
+    }
+
+    var totalDuration = (secondTime - firstTime).abs();
+    var duration = Duration(milliseconds: totalDuration);
+
+
     return Padding(
       padding: const EdgeInsets.only(left: 10, right: 10),
       child: SingleChildScrollView(
@@ -1652,7 +1730,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            deviceDetails!.lastDisconnected.toString(),
+                              formatTimestamp(deviceDetails!.lastDisconnected),
                             style: TextStyle(
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w400,
@@ -1675,7 +1753,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "sss",
+                            formatDuration(duration),
                             style: TextStyle(
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w400,
@@ -1808,7 +1886,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               btnTxt: 'Rename Device',
               onTab: () {
                 setState(() {
-                  // vm.isAutoOn=false;
+                  deviceNameController.text = deviceDetails?.name ?? "";
+                  _showDeviceRenameDialog(deviceDetails?.name);
                 });
               },
             ),
@@ -1930,6 +2009,195 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
           ],
         ),
       ),
+    );
+  }
+
+  void _showDeviceRenameDialog(deviceName) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return StatefulBuilder(
+          builder:
+              (statefulContext, setState) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Container(
+              width: MediaQuery.of(context).size.width * 0.85,
+              padding: EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 20,
+                children: [
+                  Text(
+                    'Rename Device',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppConstants.poppinsFamily,
+                      color:isDark ? Colors.white: CustomColors.primaryColor,
+                    ),
+                  ),
+                  SizedBox(height: 5,),
+
+                  TextField(
+                    maxLength: 30,
+                    controller: deviceNameController,
+                    style: TextStyle(
+                        color: isDark
+                            ? Colors.white
+                            : CustomColors.primaryColor),
+                    cursorColor: isDark
+                        ? Colors.white
+                        : CustomColors.primaryColor,
+                    decoration: InputDecoration(
+                      labelText: 'Device Name',
+                      labelStyle: TextStyle(
+                          color: isDark
+                              ? Colors.white
+                              : CustomColors.primaryColor,
+                          fontSize: 16),
+                      hintText: 'Device Name',
+                      hintStyle: TextStyle(
+                          color: isDark
+                              ? Colors.white
+                              : CustomColors.primaryColor,
+                          fontSize: 10),
+                      focusColor: isDark
+                          ? Colors.white
+                          : CustomColors.primaryColor,
+                      enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
+                            width: 1.5,
+                          ),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(10))),
+                      disabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
+                            width: 2,
+                          ),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(10))),
+                      focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: isDark
+                                ? CustomColors.darkPrimaryBG
+                                : CustomColors.primaryColor,
+                            width: 2,
+                          ),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(10))),
+                      fillColor: isDark
+                          ? Colors.white
+                          : CustomColors.primaryColor,
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(
+                            color: isDark
+                                ? CustomColors.darkPrimaryBG
+                                : CustomColors.primaryColor),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+
+
+                  Padding(
+                    padding: const EdgeInsets.only(top: 19.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: Colors.redAccent,
+                                width: 0.5,
+                              ),
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Text(
+                              'CANCEL',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: AppConstants.poppinsFamily,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 16),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: CustomColors.primaryColor,
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                            onPressed: () {
+
+                              if(deviceNameController.text.isEmpty)
+                                {
+                                  Fluttertoast.showToast(msg: "Device Name is required",);
+                                  return;
+                                }
+
+                              Navigator.of(context).pop();
+
+
+                              DeviceEditRequest editRequest = DeviceEditRequest(
+                                dname: deviceNameController.text,
+                                prior: 0,
+                                deviceId: deviceDetails!.id,
+                              );
+
+                              BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                                DeviceEditEvent(
+                                  editRequest,
+                                  deviceDetails!.id!,
+                                  0,
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'Update',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: AppConstants.poppinsFamily,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

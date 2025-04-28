@@ -11,9 +11,13 @@ import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
 import 'package:intl/intl.dart';
 
+import '../../../bloc/auth/auth_bloc.dart';
+import '../../../bloc/auth/auth_event.dart';
+import '../../../bloc/auth/auth_state.dart';
 import '../../../bloc/device/device_bloc.dart';
 import '../../../bloc/device/device_event.dart';
 import '../../../bloc/device/device_state.dart';
+import '../../../model/account/login_response_model.dart';
 import '../../../model/device/device_list_response.dart';
 import '../../../service/app_constants.dart';
 import '../../../utils/custom_colors.dart';
@@ -54,6 +58,7 @@ class _WidgetDeviceListDashboardScreenState
   // Theme
   String themeChangeModeData = "3";
   String token = "";
+  var session = PreferenceHelper();
 
   // Priority DropDown
   List<DeviceEditRequest> devicePriority = [];
@@ -70,6 +75,7 @@ class _WidgetDeviceListDashboardScreenState
       SingleValueDropDownController();
 
   BuildContext? deviceBlocContext;
+  BuildContext? authBlocContext;
 
   @override
   void initState() {
@@ -93,16 +99,24 @@ class _WidgetDeviceListDashboardScreenState
   Widget build(BuildContext context) {
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
-        deviceBlocContext = context;
         _listenerDeviceBloc(context, state);
       },
       builder: (context, DeviceState state) {
-        return buildDeviceList(context);
+        deviceBlocContext = context;
+        return BlocConsumer<AuthBloc, AuthState>(
+          listener: (context, state) {
+            _listenerAuthBloc(context, state);
+          },
+          builder: (context, AuthState state) {
+            authBlocContext = context;
+            return buildDeviceList(context);
+          },
+        );
       },
     );
   }
 
-  _listenerDeviceBloc(context, state) {
+  _listenerDeviceBloc(context, state) async {
     if (state is GetDeviceListLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     } else if (state is GetDeviceListErrorState) {
@@ -179,10 +193,42 @@ class _WidgetDeviceListDashboardScreenState
       }
 
       if (deviceList?.userDetails?.fname == "NA") {
-        GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
-        Fluttertoast.showToast(
-          msg: "Session expired, Please login again to continue.",
-        );
+
+
+
+        final preferenceHelper = PreferenceHelper();
+        final data = await preferenceHelper.getString(PreferenceHelper.USER_DETAILS);
+
+        if(data!.isNotEmpty == true)
+          {
+
+            final correctedData = data
+                .replaceAllMapped(RegExp(r'(\w+):'), (match) => '"${match[1]}":') // Add quotes to keys
+                .replaceAllMapped(RegExp(r':\s*([^,"\{\}\[\]]+)'), (match) => ': "${match[1]}"'); // Add quotes to string values
+
+            print("Corrected JSON string: $correctedData");
+
+            final Map<String, dynamic> user = jsonDecode(correctedData);
+
+
+            LoginRequest loginRequest =
+            LoginRequest(
+              username: user['username'],
+              password: user['password'],
+            );
+
+            BlocProvider.of<AuthBloc>(authBlocContext!).add(GetAuthTokenEvent(loginRequest));
+          }
+        else
+          {
+            GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
+            Fluttertoast.showToast(
+             msg: "Session expired, Please login again to continue.",
+            );
+          }
+
+
+
       }
     }
 
@@ -218,6 +264,28 @@ class _WidgetDeviceListDashboardScreenState
           context,
         ).add(ShowDeviceAuthLoaderEvent(false));
         BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+      }
+    }
+  }
+
+  _listenerAuthBloc(context, state) {
+    if (state is GetAuthTokenLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    } else if (state is GetAuthTokenErrorState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
+      toastMessage(state.error, CustomColors.darkPrimaryColor,
+          CustomColors.containerBG);
+      GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
+
+    } else if (state is GetAuthTokenLoadedState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
+      if (state.resp.token!.isNotEmpty) {
+        session.saveString(PreferenceHelper.TOKEN,"${state.resp.token}");
+        checkNetwork();
+      } else {
+        toastMessage("Auth token is empty",CustomColors.darkPrimaryColor,
+            CustomColors.containerBG);
+        GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
       }
     }
   }
@@ -305,7 +373,7 @@ class _WidgetDeviceListDashboardScreenState
                 deviceList!.deviceDetails != null &&
                 deviceList!.deviceDetails!.length > 2
             ? GestureDetector(
-          behavior: HitTestBehavior.opaque,
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 setDropDownValuesFunction();
                 _showPriorityDialog(parentDropDown);
@@ -370,16 +438,18 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   Widget deviceNameBuilder(index) {
-    return Text(
-      deviceList!.deviceDetails![index].name != null &&
-              deviceList!.deviceDetails![index].name!.isNotEmpty
-          ? deviceList!.deviceDetails![index].name.toString()
-          : "-",
-      style: TextStyle(
-        color: switchTextColor(),
-        fontFamily: AppConstants.poppinsFamily,
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
+    return Center(
+      child: Text(
+        deviceList!.deviceDetails![index].name != null &&
+                deviceList!.deviceDetails![index].name!.isNotEmpty
+            ? deviceList!.deviceDetails![index].name.toString()
+            : "-",
+        style: TextStyle(
+          color: switchTextColor(),
+          fontFamily: AppConstants.poppinsFamily,
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -624,7 +694,8 @@ class _WidgetDeviceListDashboardScreenState
                                   ),
                                 ),
                                 onPressed: () {
-                                  Navigator.of(context).pop();},
+                                  Navigator.of(context).pop();
+                                },
                                 child: Text(
                                   'CANCEL',
                                   style: TextStyle(
@@ -691,7 +762,9 @@ class _WidgetDeviceListDashboardScreenState
                                     // Save logic
                                     Navigator.of(context).pop();
                                   } else {
-                                    Fluttertoast.showToast(msg: "Select Motor for all boxes");
+                                    Fluttertoast.showToast(
+                                      msg: "Select Motor for all boxes",
+                                    );
                                   }
                                 },
                                 child: Text(
@@ -810,7 +883,7 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  dropDownFunction(){
+  dropDownFunction() {
     //Dropdown 1 Function
     if (dropDownController2.dropDownValue != null ||
         dropDownController3.dropDownValue != null) {
@@ -820,9 +893,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController2.dropDownValue!.value != null &&
           dropDownController2.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController2.dropDownValue?.value,
         );
       }
 
@@ -830,9 +902,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController3.dropDownValue!.value != null &&
           dropDownController3.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController3.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController3.dropDownValue?.value,
         );
       }
     } else {
@@ -849,9 +920,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
         secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController1.dropDownValue?.value,
         );
       }
 
@@ -859,9 +929,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController3.dropDownValue!.value != null &&
           dropDownController3.dropDownValue!.value != "") {
         secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController3.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController3.dropDownValue?.value,
         );
       }
     } else {
@@ -878,9 +947,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
         thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController1.dropDownValue?.value,
         );
       }
 
@@ -888,9 +956,8 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController2.dropDownValue!.value != null &&
           dropDownController2.dropDownValue!.value != "") {
         thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController2.dropDownValue?.value,
         );
       }
     } else {
@@ -899,17 +966,32 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
-  setDropDownValuesFunction(){
+  setDropDownValuesFunction() {
     parentDropDown.clear();
     for (var devicesElement in deviceList!.deviceDetails!) {
-      if(devicesElement.priority == 1){
-        dropDownController1.setDropDown(DropDownValueModel(name: devicesElement.name!, value: devicesElement.id));
+      if (devicesElement.priority == 1) {
+        dropDownController1.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!,
+            value: devicesElement.id,
+          ),
+        );
       }
-      if(devicesElement.priority == 2){
-        dropDownController2.setDropDown(DropDownValueModel(name: devicesElement.name!, value: devicesElement.id));
+      if (devicesElement.priority == 2) {
+        dropDownController2.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!,
+            value: devicesElement.id,
+          ),
+        );
       }
-      if(devicesElement.priority == 3){
-        dropDownController3.setDropDown(DropDownValueModel(name: devicesElement.name!, value: devicesElement.id));
+      if (devicesElement.priority == 3) {
+        dropDownController3.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!,
+            value: devicesElement.id,
+          ),
+        );
       }
       parentDropDown.add(
         DropDownValueModelParent(
@@ -922,46 +1004,39 @@ class _WidgetDeviceListDashboardScreenState
     secondDropDown = parentList();
     thirdDropDown = parentList();
 
-
-
-    if (dropDownController1.dropDownValue != null  || dropDownController2.dropDownValue != null ||
+    if (dropDownController1.dropDownValue != null ||
+        dropDownController2.dropDownValue != null ||
         dropDownController3.dropDownValue != null) {
       if (dropDownController1.dropDownValue != null &&
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController1.dropDownValue?.value,
         );
         secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController1.dropDownValue?.value,
         );
         thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController1.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController1.dropDownValue?.value,
         );
       }
       if (dropDownController2.dropDownValue != null &&
           dropDownController2.dropDownValue!.value != null &&
           dropDownController2.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController2.dropDownValue?.value,
         );
         secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController2.dropDownValue?.value,
         );
         thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController2.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController2.dropDownValue?.value,
         );
       }
 
@@ -969,19 +1044,16 @@ class _WidgetDeviceListDashboardScreenState
           dropDownController3.dropDownValue!.value != null &&
           dropDownController3.dropDownValue!.value != "") {
         firstDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController3.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController3.dropDownValue?.value,
         );
         secondDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController3.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController3.dropDownValue?.value,
         );
         thirdDropDown.removeWhere(
-              (element) =>
-          element.value ==
-              dropDownController3.dropDownValue?.value,
+          (element) =>
+              element.value == dropDownController3.dropDownValue?.value,
         );
       }
     }
