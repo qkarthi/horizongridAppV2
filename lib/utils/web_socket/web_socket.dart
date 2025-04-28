@@ -63,8 +63,7 @@ class WebsocketSingleton {
         },
         onDone: (){
           socketConnected=false;
-
-          _handleError("WebSocket Error: Web Socket Disconnected");
+          _handleError("WebSocket Error: ${_socket!.closeReason.toString()}");
         },
         onError: (error) {
           socketConnected=false;

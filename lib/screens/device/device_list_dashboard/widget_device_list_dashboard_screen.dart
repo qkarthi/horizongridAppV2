@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
 import 'package:intl/intl.dart';
-
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../bloc/auth/auth_event.dart';
 import '../../../bloc/auth/auth_state.dart';
@@ -61,8 +59,8 @@ class _WidgetDeviceListDashboardScreenState
   var session = PreferenceHelper();
 
   // Priority DropDown
-  List<DeviceEditRequest> devicePriority = [];
-  List<DropDownValueModelParent> parentDropDown = [];
+  List<DeviceEditRequest> devicePriority = []; // To Stored Selected Priority Device Data
+  List<DropDownValueModelParent> parentDropDown = []; // Parent List which share data to dropdowns list when priority changes
   List<DropDownValueModel> firstDropDown = [];
   List<DropDownValueModel> secondDropDown = [];
   List<DropDownValueModel> thirdDropDown = [];
@@ -134,9 +132,10 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
+        deviceList!.deviceDetails!.sort((a, b) => (a!.priority ?? 9999).compareTo(b!.priority ?? 9999));
+
         for (var devicesElement in deviceList!.deviceDetails!) {
           List<String> appliance = [];
-
           if (devicesElement.appliances != null &&
               devicesElement.appliances!.isNotEmpty) {
             for (var appliancesElement in devicesElement.appliances!) {
@@ -318,6 +317,8 @@ class _WidgetDeviceListDashboardScreenState
         : internetConnectError();
   }
 
+
+  // List Widgets
   Widget listHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -326,13 +327,13 @@ class _WidgetDeviceListDashboardScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              deviceList!.userDetails != null &&
+              "${deviceList!.userDetails != null &&
                       deviceList!.userDetails!.fname != null
-                  ? deviceList!.userDetails!.fname.toString()
-                  : "",
+                  ? deviceList!.userDetails!.fname.toString().capitalize() :""} ${deviceList!.userDetails!.lname != null
+    ? deviceList!.userDetails!.lname.toString().capitalize():""}",
               style: TextStyle(
                 fontWeight: FontWeight.w500,
-                color: switchTextColor(),
+                color: switchThemeColorDarkToWhite(),
                 fontSize: 20,
               ),
             ),
@@ -358,7 +359,7 @@ class _WidgetDeviceListDashboardScreenState
                             )
                             : "-",
                     style: TextStyle(
-                      color: switchTextColor(),
+                      color: switchThemeColorDarkToWhite(),
                       fontFamily: AppConstants.poppinsFamily,
                       fontSize: 16,
                     ),
@@ -378,9 +379,17 @@ class _WidgetDeviceListDashboardScreenState
                 setDropDownValuesFunction();
                 _showPriorityDialog(parentDropDown);
               },
-              child: Text(
-                "Sort",
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 6,horizontal: 10),
+                decoration: BoxDecoration(
+                  color: switchThemeColorDarkToWhite(),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300,width: 1)
+                ),
+                child: Text(
+                  "Sort",
+                  style: TextStyle(fontSize: 16, color: switchThemeColorWhiteToDark()),
+                ),
               ),
             )
             : Container(),
@@ -442,10 +451,10 @@ class _WidgetDeviceListDashboardScreenState
       child: Text(
         deviceList!.deviceDetails![index].name != null &&
                 deviceList!.deviceDetails![index].name!.isNotEmpty
-            ? deviceList!.deviceDetails![index].name.toString()
+            ? deviceList!.deviceDetails![index].name.toString().capitalize()
             : "-",
         style: TextStyle(
-          color: switchTextColor(),
+          color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,
           fontSize: 16,
           fontWeight: FontWeight.w500,
@@ -627,6 +636,7 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
+  // Priority
   void _showPriorityDialog(parentListData) {
     showDialog(
       context: context,
@@ -642,7 +652,7 @@ class _WidgetDeviceListDashboardScreenState
                   width: MediaQuery.of(context).size.width * 0.85,
                   padding: EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: switchThemeColorWhiteToDark(),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
@@ -655,22 +665,22 @@ class _WidgetDeviceListDashboardScreenState
                           fontSize: 23,
                           fontWeight: FontWeight.w500,
                           fontFamily: AppConstants.poppinsFamily,
-                          color: CustomColors.primaryColor,
+                          color: isDark? Colors.white: CustomColors.primaryColor,
                         ),
                       ),
-                      dropdownSearch(
+                      priorityDropdownSearch(
                         1,
                         dropDownController1,
                         setState,
                         statefulContext,
                       ),
-                      dropdownSearch(
+                      priorityDropdownSearch(
                         2,
                         dropDownController2,
                         setState,
                         statefulContext,
                       ),
-                      dropdownSearch(
+                      priorityDropdownSearch(
                         3,
                         dropDownController3,
                         setState,
@@ -790,7 +800,7 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  Widget dropdownSearch(index, controller, setState, context) {
+  Widget priorityDropdownSearch(index, controller, setState, context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -800,7 +810,7 @@ class _WidgetDeviceListDashboardScreenState
             fontSize: 15,
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
-            color: Colors.grey.shade600,
+            color:isDark?Colors.white: Colors.grey.shade600,
           ),
         ),
         SizedBox(height: 8),
@@ -883,182 +893,6 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  dropDownFunction() {
-    //Dropdown 1 Function
-    if (dropDownController2.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      firstDropDown = parentList();
-
-      if (dropDownController2.dropDownValue != null &&
-          dropDownController2.dropDownValue!.value != null &&
-          dropDownController2.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController2.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController3.dropDownValue != null &&
-          dropDownController3.dropDownValue!.value != null &&
-          dropDownController3.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController3.dropDownValue?.value,
-        );
-      }
-    } else {
-      firstDropDown.clear();
-      firstDropDown = parentList();
-    }
-
-    //Dropdown 2 Function
-
-    if (dropDownController1.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      secondDropDown = parentList();
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        secondDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController1.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController3.dropDownValue != null &&
-          dropDownController3.dropDownValue!.value != null &&
-          dropDownController3.dropDownValue!.value != "") {
-        secondDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController3.dropDownValue?.value,
-        );
-      }
-    } else {
-      secondDropDown.clear();
-      secondDropDown = parentList();
-    }
-
-    //Dropdown 3 Function
-    if (dropDownController1.dropDownValue != null ||
-        dropDownController2.dropDownValue != null) {
-      thirdDropDown = parentList();
-
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        thirdDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController1.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController2.dropDownValue != null &&
-          dropDownController2.dropDownValue!.value != null &&
-          dropDownController2.dropDownValue!.value != "") {
-        thirdDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController2.dropDownValue?.value,
-        );
-      }
-    } else {
-      thirdDropDown.clear();
-      thirdDropDown = parentList();
-    }
-  }
-
-  setDropDownValuesFunction() {
-    parentDropDown.clear();
-    for (var devicesElement in deviceList!.deviceDetails!) {
-      if (devicesElement.priority == 1) {
-        dropDownController1.setDropDown(
-          DropDownValueModel(
-            name: devicesElement.name!,
-            value: devicesElement.id,
-          ),
-        );
-      }
-      if (devicesElement.priority == 2) {
-        dropDownController2.setDropDown(
-          DropDownValueModel(
-            name: devicesElement.name!,
-            value: devicesElement.id,
-          ),
-        );
-      }
-      if (devicesElement.priority == 3) {
-        dropDownController3.setDropDown(
-          DropDownValueModel(
-            name: devicesElement.name!,
-            value: devicesElement.id,
-          ),
-        );
-      }
-      parentDropDown.add(
-        DropDownValueModelParent(
-          name: devicesElement.name.toString(),
-          value: devicesElement.id.toString(),
-        ),
-      );
-    }
-    firstDropDown = parentList();
-    secondDropDown = parentList();
-    thirdDropDown = parentList();
-
-    if (dropDownController1.dropDownValue != null ||
-        dropDownController2.dropDownValue != null ||
-        dropDownController3.dropDownValue != null) {
-      if (dropDownController1.dropDownValue != null &&
-          dropDownController1.dropDownValue!.value != null &&
-          dropDownController1.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController1.dropDownValue?.value,
-        );
-        secondDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController1.dropDownValue?.value,
-        );
-        thirdDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController1.dropDownValue?.value,
-        );
-      }
-      if (dropDownController2.dropDownValue != null &&
-          dropDownController2.dropDownValue!.value != null &&
-          dropDownController2.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController2.dropDownValue?.value,
-        );
-        secondDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController2.dropDownValue?.value,
-        );
-        thirdDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController2.dropDownValue?.value,
-        );
-      }
-
-      if (dropDownController3.dropDownValue != null &&
-          dropDownController3.dropDownValue!.value != null &&
-          dropDownController3.dropDownValue!.value != "") {
-        firstDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController3.dropDownValue?.value,
-        );
-        secondDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController3.dropDownValue?.value,
-        );
-        thirdDropDown.removeWhere(
-          (element) =>
-              element.value == dropDownController3.dropDownValue?.value,
-        );
-      }
-    }
-  }
-
   Widget internetConnectError() {
     return Container(
       alignment: Alignment.center,
@@ -1088,17 +922,188 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   // Functions
-  String formatTimestamp(int? timestamp) {
-    if (timestamp != null) {
-      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-      return DateFormat('dd MMM yyyy hh:mm a').format(date);
+
+  dropDownFunction() {
+    //Dropdown 1 Function
+    if (dropDownController2.dropDownValue != null ||
+        dropDownController3.dropDownValue != null) {
+      firstDropDown = parentList();
+
+      if (dropDownController2.dropDownValue != null &&
+          dropDownController2.dropDownValue!.value != null &&
+          dropDownController2.dropDownValue!.value != "") {
+        firstDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController2.dropDownValue?.value,
+        );
+      }
+
+      if (dropDownController3.dropDownValue != null &&
+          dropDownController3.dropDownValue!.value != null &&
+          dropDownController3.dropDownValue!.value != "") {
+        firstDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController3.dropDownValue?.value,
+        );
+      }
+    } else {
+      firstDropDown.clear();
+      firstDropDown = parentList();
     }
-    return '-';
+
+    //Dropdown 2 Function
+
+    if (dropDownController1.dropDownValue != null ||
+        dropDownController3.dropDownValue != null) {
+      secondDropDown = parentList();
+      if (dropDownController1.dropDownValue != null &&
+          dropDownController1.dropDownValue!.value != null &&
+          dropDownController1.dropDownValue!.value != "") {
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController1.dropDownValue?.value,
+        );
+      }
+
+      if (dropDownController3.dropDownValue != null &&
+          dropDownController3.dropDownValue!.value != null &&
+          dropDownController3.dropDownValue!.value != "") {
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController3.dropDownValue?.value,
+        );
+      }
+    } else {
+      secondDropDown.clear();
+      secondDropDown = parentList();
+    }
+
+    //Dropdown 3 Function
+    if (dropDownController1.dropDownValue != null ||
+        dropDownController2.dropDownValue != null) {
+      thirdDropDown = parentList();
+
+      if (dropDownController1.dropDownValue != null &&
+          dropDownController1.dropDownValue!.value != null &&
+          dropDownController1.dropDownValue!.value != "") {
+        thirdDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController1.dropDownValue?.value,
+        );
+      }
+
+      if (dropDownController2.dropDownValue != null &&
+          dropDownController2.dropDownValue!.value != null &&
+          dropDownController2.dropDownValue!.value != "") {
+        thirdDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController2.dropDownValue?.value,
+        );
+      }
+    } else {
+      thirdDropDown.clear();
+      thirdDropDown = parentList();
+    }
   }
+
+  setDropDownValuesFunction() {
+    parentDropDown.clear();
+    for (var devicesElement in deviceList!.deviceDetails!) {
+      if (devicesElement.priority != null && devicesElement.priority ==1 ) {
+        dropDownController1.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!.capitalize(),
+            value: devicesElement.id,
+          ),
+        );
+      }
+      if (devicesElement.priority != null && devicesElement.priority == 2) {
+        dropDownController2.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!.capitalize(),
+            value: devicesElement.id,
+          ),
+        );
+      }
+      if (devicesElement.priority != null && devicesElement.priority == 3) {
+        dropDownController3.setDropDown(
+          DropDownValueModel(
+            name: devicesElement.name!.capitalize(),
+            value: devicesElement.id,
+          ),
+        );
+      }
+      if (devicesElement.priority != null) {
+        parentDropDown.add(
+          DropDownValueModelParent(
+            name: devicesElement.name.toString().capitalize(),
+            value: devicesElement.id.toString(),
+          ),
+        );
+      }
+    }
+    firstDropDown = parentList();
+    secondDropDown = parentList();
+    thirdDropDown = parentList();
+
+    if (dropDownController1.dropDownValue != null ||
+        dropDownController2.dropDownValue != null ||
+        dropDownController3.dropDownValue != null) {
+      if (dropDownController1.dropDownValue != null &&
+          dropDownController1.dropDownValue!.value != null &&
+          dropDownController1.dropDownValue!.value != "") {
+        firstDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController1.dropDownValue?.value,
+        );
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController1.dropDownValue?.value,
+        );
+        thirdDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController1.dropDownValue?.value,
+        );
+      }
+      if (dropDownController2.dropDownValue != null &&
+          dropDownController2.dropDownValue!.value != null &&
+          dropDownController2.dropDownValue!.value != "") {
+        firstDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController2.dropDownValue?.value,
+        );
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController2.dropDownValue?.value,
+        );
+        thirdDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController2.dropDownValue?.value,
+        );
+      }
+
+      if (dropDownController3.dropDownValue != null &&
+          dropDownController3.dropDownValue!.value != null &&
+          dropDownController3.dropDownValue!.value != "") {
+        firstDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController3.dropDownValue?.value,
+        );
+        secondDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController3.dropDownValue?.value,
+        );
+        thirdDropDown.removeWhere(
+              (element) =>
+          element.value == dropDownController3.dropDownValue?.value,
+        );
+      }
+    }
+  }
+
 
   void checkNetwork() async {
     connectivity.initialize();
-
     connectivity.connectionChange.listen((event) {
       if (mounted) {
         setState(() {
@@ -1177,16 +1182,23 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
-  Color switchTextColor() {
+  Color switchThemeColorDarkToWhite() {
     if (isDark) {
       return Colors.white;
     }
     return Colors.black;
   }
 
+  Color switchThemeColorWhiteToDark() {
+    if (isDark) {
+      return Colors.black;
+    }
+    return Colors.white;
+  }
+
   List<DropDownValueModel> parentList() {
     return parentDropDown
-        .map((e) => DropDownValueModel(name: e.name, value: e.value))
+        .map((e) => DropDownValueModel(name: e.name.capitalize(), value: e.value))
         .toList();
   }
 }

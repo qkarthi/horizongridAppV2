@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 // import 'package:move_to_background/move_to_background.dart';
 
 import '../components/app_minimize.dart';
@@ -55,6 +56,20 @@ toastMessage(message, textColor, bgColor) {
 //     ),
 //   );
 // }
+
+@override
+extension StringExtension on String {
+  String capitalize() {
+    return "${this[0].toUpperCase()}${this.substring(1)}";
+  }
+}
+String formatTimestamp(int? timestamp) {
+  if (timestamp != null) {
+    DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    return DateFormat('dd MMM yyyy hh:mm a').format(date);
+  }
+  return '-';
+}
 
 Widget buildCircleProgressLoader(showLoading, controller, isDark) {
 
