@@ -12,6 +12,7 @@ import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
@@ -48,11 +49,13 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
   bool deviceOnline = true;
   bool deviceRunning = false;
   DeviceDetailsListModel? deviceData ;
+  String? deviceName;
 
   @override
   void initState() {
     deviceRunning = widget.deviceRunning;
     deviceData = widget.deviceData;
+    deviceName = widget.deviceData!.name.toString();
     getThemeData();
 
     super.initState();
@@ -68,6 +71,13 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
     setState(() {
       deviceData=details;
     });
+  }
+
+  updateDeviceName(dName) {
+    setState(() {
+      deviceName = dName;
+    });
+
   }
 
   getThemeData() async {
@@ -145,11 +155,11 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
               child: Text(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                widget.deviceData!.name.toString(),
+                deviceName!.capitalize(),
                 style: TextStyle(
                   fontFamily: AppConstants.poppinsFamily,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  fontSize: 17,
                   color: isDark ? Colors.white : Colors.black,
                 ),
               ),
@@ -273,7 +283,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
   }
 
   Widget buildTabSettings() {
-    return DeviceSettingTab(details: widget.deviceData!);
+    return DeviceSettingTab(details: widget.deviceData!, updateDeviceName : updateDeviceName);
   }
 
   void tabChange(int value) {
@@ -1533,8 +1543,9 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
 
 class DeviceSettingTab extends StatefulWidget {
   final DeviceDetailsListModel details;
+  final Function updateDeviceName;
 
-  const DeviceSettingTab({super.key, required this.details});
+  const DeviceSettingTab({super.key, required this.details, required this.updateDeviceName});
 
   @override
   State<DeviceSettingTab> createState() => _DeviceSettingTabState();
@@ -1621,6 +1632,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     }
     if (state is DeviceEditLoadedState) {
 
+      widget.updateDeviceName(deviceNameController.text);
       Fluttertoast.showToast(msg: "Device Name Updated Successfully",);
 
 
@@ -2166,7 +2178,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
 
                               DeviceEditRequest editRequest = DeviceEditRequest(
                                 dname: deviceNameController.text,
-                                prior: 0,
+                                prior: widget.details.priority,
                                 deviceId: deviceDetails!.id,
                               );
 

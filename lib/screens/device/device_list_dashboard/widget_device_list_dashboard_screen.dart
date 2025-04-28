@@ -457,7 +457,7 @@ class _WidgetDeviceListDashboardScreenState
           color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,
           fontSize: 16,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -1186,12 +1186,12 @@ class _WidgetDeviceListDashboardScreenState
     if (isDark) {
       return Colors.white;
     }
-    return Colors.black;
+    return CustomColors.darkPrimaryColor;
   }
 
   Color switchThemeColorWhiteToDark() {
     if (isDark) {
-      return Colors.black;
+      return CustomColors.darkPrimaryColor;
     }
     return Colors.white;
   }
