@@ -2,53 +2,52 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:rxdart/rxdart.dart';
 
 class ConnectionStatusSingleton {
   static final ConnectionStatusSingleton _singleton =
   ConnectionStatusSingleton._internal();
 
+  // Private constructor
   ConnectionStatusSingleton._internal();
 
+  // Singleton access
   static ConnectionStatusSingleton getInstance() => _singleton;
 
   bool hasConnection = false;
 
-  final StreamController<bool> _connectionChangeController =
-  StreamController<bool>.broadcast();
+  final BehaviorSubject<bool> connectionChangeSubject = BehaviorSubject<bool>();
 
   final Connectivity _connectivity = Connectivity();
 
-  Stream<bool> get connectionChange => _connectionChangeController.stream;
 
-    // Initialize the listener
+  // Initialize the listener
   void initialize() {
-
-    // Check if internet is on page open
+    // Check if the internet is available when the page is loaded
     checkConnection();
 
-    // Check if internet changed after page open
-    _connectivity.onConnectivityChanged.listen((event) {
-      checkConnection();
-    },);
+    _connectivity.onConnectivityChanged
+        .switchMap((event) async* {
+      yield await checkConnection();
+    }).listen((isConnected) {
+      // Emit the updated connection status
+      connectionChangeSubject.add(hasConnection);
+    });
   }
 
   void dispose() {
-    _connectionChangeController.close();
+    connectionChangeSubject.close();
   }
 
   // Check actual internet connectivity
   Future<bool> checkConnection() async {
     try {
       final result = await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        hasConnection = true;
-      } else {
-        hasConnection = false;
-      }
+      hasConnection = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } on Exception catch (_) {
       hasConnection = false;
     }
-      _connectionChangeController.add(hasConnection);
-       return hasConnection;
+
+    return hasConnection;
   }
 }

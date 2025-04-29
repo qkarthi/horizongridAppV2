@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:developer';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,23 +18,21 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
+
 import '../../../model/device/device_edit_request.dart';
 import '../../../model/device/device_list_response.dart';
 
 class WidgetDeviceDetails extends StatefulWidget {
   final int screenType;
   final bool deviceRunning;
-  final WebsocketSingleton? websocketSingleton;
   final DeviceDetailsListModel? deviceData;
-  final ConnectionStatusSingleton connectivity;
 
   const WidgetDeviceDetails({
     super.key,
 
     required this.deviceRunning,
     required this.screenType,
-    this.websocketSingleton,
-    this.deviceData, required this.connectivity,
+    this.deviceData,
   });
 
   @override
@@ -43,8 +41,7 @@ class WidgetDeviceDetails extends StatefulWidget {
 
 class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
     with TickerProviderStateMixin {
-  PageController _controller = PageController();
-  ConnectionStatusSingleton? connectivity;
+  final PageController _controller = PageController();
   int selected_index = 0;
   String themeChangeModeData = "3";
   bool isDark = false;
@@ -52,6 +49,8 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
   bool deviceRunning = false;
   bool internetConnected = true;
   DeviceDetailsListModel? deviceData;
+  ConnectionStatusSingleton connectivity =
+      ConnectionStatusSingleton.getInstance();
 
   @override
   void initState() {
@@ -63,7 +62,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
   }
 
   void checkNetwork() async {
-    widget.connectivity.connectionChange.listen((event) {
+    connectivity.connectionChangeSubject.listen((event) {
       if (mounted) {
         setState(() {
           internetConnected = event;
@@ -115,21 +114,23 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
 
   @override
   Widget build(BuildContext context) {
-    var brightness = MediaQuery
-        .of(context)
-        .platformBrightness;
+    var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
         listenerDevice(context, state);
       },
       builder: (context, DeviceState state) {
-        return internetConnected? deviceOnline ? buildDeviceDetailsTab() : deviceOfflineMsg():internetConnectError(context);
+        return internetConnected
+            ? deviceOnline
+                ? buildDeviceDetailsTab()
+                : deviceOfflineMsg()
+            : internetConnectError(context);
       },
     );
   }
@@ -170,7 +171,9 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
               child: Text(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                  deviceData != null && deviceData!.name != null ?  deviceData!.name!.capitalize():"-",
+                deviceData != null && deviceData!.name != null
+                    ? deviceData!.name!.capitalize()
+                    : "-",
                 style: TextStyle(
                   fontFamily: AppConstants.poppinsFamily,
                   fontWeight: FontWeight.w600,
@@ -180,16 +183,16 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
               ),
             ),
           ),
-          SizedBox(height: 10,),
+          SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10, right: 10),
             child: Container(
               height: 50,
               decoration: BoxDecoration(
                 color:
-                isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.containerBG,
                 borderRadius: const BorderRadius.all(Radius.circular(50)),
                 boxShadow: [
                   BoxShadow(
@@ -251,13 +254,13 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
           height: 40,
           decoration: BoxDecoration(
             color:
-            selected_index == index
-                ? isDark
-                ? CustomColors.darkPrimaryBG
-                : CustomColors.primaryColor
-                : isDark
-                ? CustomColors.darkPrimaryColor
-                : CustomColors.containerBG,
+                selected_index == index
+                    ? isDark
+                        ? CustomColors.darkPrimaryBG
+                        : CustomColors.primaryColor
+                    : isDark
+                    ? CustomColors.darkPrimaryColor
+                    : CustomColors.containerBG,
             borderRadius: BorderRadius.all(Radius.circular(50)),
           ),
           child: Center(
@@ -267,13 +270,13 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color:
-                selected_index == index
-                    ? isDark
-                    ? CustomColors.primaryColor
-                    : CustomColors.containerBG
-                    : isDark
-                    ? Colors.white
-                    : Colors.black,
+                    selected_index == index
+                        ? isDark
+                            ? CustomColors.primaryColor
+                            : CustomColors.containerBG
+                        : isDark
+                        ? Colors.white
+                        : Colors.black,
                 fontSize: 15,
               ),
             ),
@@ -287,7 +290,6 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
     return DeviceControlTab(
       deviceData: deviceData!,
       deviceRunning: deviceRunning,
-      websocketSingleton: widget.websocketSingleton!,
       setDeviceRunningStatus: setDeviceRunningStatus,
       setDeviceDetails: setDeviceDetails,
     );
@@ -299,7 +301,9 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
 
   Widget buildTabSettings() {
     return DeviceSettingTab(
-        details: widget.deviceData!, updateDeviceName: updateDeviceName);
+      details: widget.deviceData!,
+      updateDeviceName: updateDeviceName,
+    );
   }
 
   void tabChange(int value) {
@@ -316,10 +320,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
 
   Widget deviceOfflineMsg() {
     return SizedBox(
-      width: MediaQuery
-          .of(context)
-          .size
-          .width,
+      width: MediaQuery.of(context).size.width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -348,7 +349,6 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
 class DeviceControlTab extends StatefulWidget {
   final DeviceDetailsListModel deviceData;
   final bool deviceRunning;
-  final WebsocketSingleton websocketSingleton;
   final Function setDeviceRunningStatus;
   final Function setDeviceDetails;
 
@@ -356,7 +356,6 @@ class DeviceControlTab extends StatefulWidget {
     super.key,
     required this.deviceData,
     required this.deviceRunning,
-    required this.websocketSingleton,
     required this.setDeviceRunningStatus,
     required this.setDeviceDetails,
   });
@@ -393,8 +392,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     super.initState();
   }
 
-  audioInitialize() async {
-  }
+  audioInitialize() async {}
 
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
@@ -409,7 +407,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     themeChangeModeData = themeMode ?? "3";
   }
 
-  WebsocketSingleton? websocketSingleton;
+  WebsocketSingleton? websocketSingleton = WebsocketSingleton.getInstance();
   Map<String, dynamic> data = {};
 
   void listenWebSocket() async {
@@ -418,30 +416,37 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     vy = deviceData!.voltage!.y;
 
     cy = deviceRunning ? deviceData!.current!.y : "0";
-    websocketSingleton = widget.websocketSingleton;
-    websocketSingleton!.webSocketStream.listen((event) async {
-      socketConnected = true;
-      if (
-      websocketSingleton!.checkConnection() != null && websocketSingleton!
-          .checkConnection()!
-
-      ) {
-        WebSocketResponse response = WebSocketResponse.fromJson(
-          jsonDecode(event),
-        );
-        if (response.update != null && response.update!.isNotEmpty) {
-          if (response.update![0].entityId!.id == widget.deviceData.id) {
-            handleWebSocketResponse(response);
+    websocketSingleton!.websocketSubject.listen((event) {
+      if (mounted) {
+        socketConnected = true;
+        BlocProvider.of<DeviceBloc>(
+          context,
+        ).add(SocketConnectionEvent(socketConnected));
+        if (websocketSingleton!.checkConnection() != null &&
+            websocketSingleton!.checkConnection()!) {
+          WebSocketResponse response = WebSocketResponse.fromJson(
+            jsonDecode(event),
+          );
+          if (response.update != null && response.update!.isNotEmpty) {
+            if (response.update![0].entityId!.id == widget.deviceData.id) {
+              handleWebSocketResponse(response);
+            }
           }
         }
       }
     });
 
-    websocketSingleton!.webSocketErrorStream.listen((event) {
-      socketConnected =
-      websocketSingleton!.checkConnection() != null ? websocketSingleton!
-          .checkConnection()! : false;
-      Fluttertoast.showToast(msg: event.toString(),);
+    websocketSingleton!.websocketErrorSubject.listen((event) {
+      if(mounted) {
+        socketConnected =
+        websocketSingleton!.checkConnection() != null
+            ? websocketSingleton!.checkConnection()!
+            : false;
+        BlocProvider.of<DeviceBloc>(
+          context,
+        ).add(SocketConnectionEvent(socketConnected));
+        Fluttertoast.showToast(msg: event.toString());
+      }
     });
   }
 
@@ -498,26 +503,26 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           }
 
           if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1sta != null &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1sta!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value! == "1") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2sta!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value! ==
-                      "1")) &&
+                      socketElement.latest!.tIMESERIES!.a1sta != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value! == "1") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value! ==
+                          "1")) &&
               !deviceRunning) {
             if (mounted) {
               widget.setDeviceRunningStatus(true);
@@ -532,26 +537,26 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           }
 
           if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1sta != null &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1sta!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value! == "0") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2sta!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value! ==
-                      "0")) &&
+                      socketElement.latest!.tIMESERIES!.a1sta != null &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1sta!.value! == "0") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta != null &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2sta!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2sta!.value! ==
+                          "0")) &&
               deviceRunning) {
             player.play(AssetSource("audio/long_beep.mp3"));
             if (mounted) {
@@ -613,15 +618,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
   @override
   Widget build(BuildContext context) {
-    var brightness = MediaQuery
-        .of(context)
-        .platformBrightness;
+    var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
         _listenOnOff(context, state);
@@ -763,12 +766,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                 child: deviceVoltageBuilder(
                   bgColor: Colors.red,
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.r != null &&
-                      deviceData!.voltage!.r!.isNotEmpty
-                      ? deviceData!.voltage!.r.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.r != null &&
+                              deviceData!.voltage!.r!.isNotEmpty
+                          ? deviceData!.voltage!.r.toString()
+                          : "0",
                 ),
               ),
               const SizedBox(width: 15),
@@ -777,12 +780,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                 child: deviceVoltageBuilder(
                   bgColor: Color(0xFFFFAA32),
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.y != null &&
-                      deviceData!.voltage!.y!.isNotEmpty
-                      ? deviceData!.voltage!.y.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.y != null &&
+                              deviceData!.voltage!.y!.isNotEmpty
+                          ? deviceData!.voltage!.y.toString()
+                          : "0",
                 ),
               ),
               const SizedBox(width: 15),
@@ -791,12 +794,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                 child: deviceVoltageBuilder(
                   bgColor: Colors.blue,
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.b != null &&
-                      deviceData!.voltage!.b!.isNotEmpty
-                      ? deviceData!.voltage!.b.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.b != null &&
+                              deviceData!.voltage!.b!.isNotEmpty
+                          ? deviceData!.voltage!.b.toString()
+                          : "0",
                 ),
               ),
             ],
@@ -824,13 +827,14 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                 flex: 1,
                 child: deviceCurrentBuilder(
                   bgColor: Color(0xFFFFAA32),
-                  current: deviceRunning &&
-                      deviceData != null &&
-                      deviceData!.current != null &&
-                      deviceData!.current!.b != null &&
-                      deviceData!.current!.b!.isNotEmpty
-                      ? deviceData!.current!.b.toString()
-                      : "0",
+                  current:
+                      deviceRunning &&
+                              deviceData != null &&
+                              deviceData!.current != null &&
+                              deviceData!.current!.b != null &&
+                              deviceData!.current!.b!.isNotEmpty
+                          ? deviceData!.current!.b.toString()
+                          : "0",
                 ),
               ),
               // const SizedBox(width: 15),
@@ -961,15 +965,21 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
             children: [
               InkWell(
                 onTap: () async {
-                  if (deviceRunning == false) {
-                    DeviceONOFF request = DeviceONOFF(
-                      method: "a1On",
-                      params: true,
-                      persistent: false,
-                      timeout: 5000,
-                    );
+                  if (socketConnected) {
+                    if (deviceRunning == false) {
+                      DeviceONOFF request = DeviceONOFF(
+                        method: "a1On",
+                        params: true,
+                        persistent: false,
+                        timeout: 5000,
+                      );
 
-                    _showTurnOnDialog(context, request);
+                      _showTurnOnDialog(context, request);
+                    }
+                  } else {
+                    Fluttertoast.showToast(
+                      msg: "Something went wrong, please try again later",
+                    );
                   }
                 },
                 child: Column(
@@ -981,14 +991,20 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               ),
               InkWell(
                 onTap: () {
-                  if (deviceRunning == true) {
-                    DeviceONOFF request = DeviceONOFF(
-                      method: "a1On",
-                      params: false,
-                      persistent: false,
-                      timeout: 5000,
+                  if (socketConnected) {
+                    if (deviceRunning == true) {
+                      DeviceONOFF request = DeviceONOFF(
+                        method: "a1On",
+                        params: false,
+                        persistent: false,
+                        timeout: 5000,
+                      );
+                      _showTurnOffDialog(context, request);
+                    }
+                  } else {
+                    Fluttertoast.showToast(
+                      msg: "Something went wrong, please try again later",
                     );
-                    _showTurnOffDialog(context, request);
                   }
                 },
                 child: Column(
@@ -1037,17 +1053,17 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget onSwitch() {
     return deviceRunning == true
         ? SvgPicture.asset(
-      height: 140,
-      width: 140,
-      "assets/images/green_button.svg",
-      fit: BoxFit.contain,
-    )
+          height: 140,
+          width: 140,
+          "assets/images/green_button.svg",
+          fit: BoxFit.contain,
+        )
         : SvgPicture.asset(
-      height: 105,
-      width: 105,
-      "assets/images/white_button.svg",
-      fit: BoxFit.contain,
-    );
+          height: 105,
+          width: 105,
+          "assets/images/white_button.svg",
+          fit: BoxFit.contain,
+        );
   }
 
   Widget offSwitch() {
@@ -1056,19 +1072,19 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         borderRadius: BorderRadius.all(Radius.circular(100)),
       ),
       child:
-      deviceRunning == false
-          ? SvgPicture.asset(
-        height: 140,
-        width: 140,
-        "assets/images/red_button.svg",
-        fit: BoxFit.fill,
-      )
-          : SvgPicture.asset(
-        height: 105,
-        width: 105,
-        "assets/images/white_button.svg",
-        fit: BoxFit.contain,
-      ),
+          deviceRunning == false
+              ? SvgPicture.asset(
+                height: 140,
+                width: 140,
+                "assets/images/red_button.svg",
+                fit: BoxFit.fill,
+              )
+              : SvgPicture.asset(
+                height: 105,
+                width: 105,
+                "assets/images/white_button.svg",
+                fit: BoxFit.contain,
+              ),
 
       // const Icon(
       //   Icons.power_settings_new_rounded,
@@ -1085,13 +1101,22 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        issueBuilder(deviceData!.appliances![0].a1![0].dryrun == "1",
-            "assets/images/water.svg", 'Dry run'),
-        issueBuilder(widget.deviceData.voltage?.highVoltage == '1' ||
-            widget.deviceData.voltage?.lowVoltage == '1',
-            "assets/images/thunder.svg", 'Voltage'),
-        issueBuilder(deviceData!.appliances![0].a1![0].overload == "1",
-            "assets/images/overloaded.svg", 'Low Power'),
+        issueBuilder(
+          deviceData!.appliances![0].a1![0].dryrun == "1",
+          "assets/images/water.svg",
+          'Dry run',
+        ),
+        issueBuilder(
+          widget.deviceData.voltage?.highVoltage == '1' ||
+              widget.deviceData.voltage?.lowVoltage == '1',
+          "assets/images/thunder.svg",
+          'Voltage',
+        ),
+        issueBuilder(
+          deviceData!.appliances![0].a1![0].overload == "1",
+          "assets/images/overloaded.svg",
+          'Low Power',
+        ),
       ],
     );
   }
@@ -1135,8 +1160,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       context: context,
       barrierDismissible: false,
       builder:
-          (context) =>
-          buildDialog(
+          (context) => buildDialog(
             context,
             icon: Icons.power_settings_new,
             iconColor: Colors.redAccent,
@@ -1169,8 +1193,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       context: context,
       barrierDismissible: false,
       builder:
-          (context) =>
-          buildDialog(
+          (context) => buildDialog(
             context,
             icon: Icons.flash_on,
             iconColor: Colors.green,
@@ -1200,7 +1223,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  AlertDialog buildDialog(BuildContext context, {
+  AlertDialog buildDialog(
+    BuildContext context, {
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -1368,8 +1392,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
         childCount: 12,
 
         builder:
-            (context, index) =>
-            Column(
+            (context, index) => Column(
               children: [
                 Text(
                   "${index + 1}",
@@ -1377,7 +1400,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
                     fontSize: selectedHours == index ? 25 : 22,
                     fontWeight: FontWeight.w500,
                     color:
-                    selectedHours == index ? Colors.white : Colors.white12,
+                        selectedHours == index ? Colors.white : Colors.white12,
                   ),
                 ),
               ],
@@ -1404,8 +1427,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
       childDelegate: ListWheelChildBuilderDelegate(
         childCount: 60,
         builder:
-            (context, index) =>
-            Column(
+            (context, index) => Column(
               children: [
                 Text(
                   index < 10 ? "0$index" : "$index",
@@ -1439,8 +1461,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
       childDelegate: ListWheelChildBuilderDelegate(
         childCount: 2,
         builder:
-            (context, index) =>
-            Column(
+            (context, index) => Column(
               children: [
                 Text(
                   index == 0 ? "Am" : "Pm",
@@ -1448,7 +1469,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
                     fontSize: selectedAMPM == index ? 25 : 22,
                     fontWeight: FontWeight.w500,
                     color:
-                    selectedAMPM == index ? Colors.white : Colors.white12,
+                        selectedAMPM == index ? Colors.white : Colors.white12,
                   ),
                 ),
               ],
@@ -1459,10 +1480,7 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
 
   Widget selectedDevices() {
     return Container(
-      height: MediaQuery
-          .of(context)
-          .size
-          .height * 0.25,
+      height: MediaQuery.of(context).size.height * 0.25,
       padding: EdgeInsets.all(10),
       margin: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1583,8 +1601,11 @@ class DeviceSettingTab extends StatefulWidget {
   final DeviceDetailsListModel details;
   final Function updateDeviceName;
 
-  const DeviceSettingTab(
-      {super.key, required this.details, required this.updateDeviceName});
+  const DeviceSettingTab({
+    super.key,
+    required this.details,
+    required this.updateDeviceName,
+  });
 
   @override
   State<DeviceSettingTab> createState() => _DeviceSettingTabState();
@@ -1595,7 +1616,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
   bool isDark = false;
   String themeChangeModeData = "3";
   final TextEditingController deviceNameController = TextEditingController();
-
 
   @override
   void initState() {
@@ -1636,16 +1656,13 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
 
   @override
   Widget build(BuildContext context) {
-    var brightness = MediaQuery
-        .of(context)
-        .platformBrightness;
+    var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
-
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
 
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
@@ -1657,7 +1674,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       },
     );
   }
-
 
   _listenDevice(context, state) {
     if (state is DeviceEditLoadingState) {
@@ -1672,8 +1688,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     }
     if (state is DeviceEditLoadedState) {
       widget.updateDeviceName(deviceNameController.text);
-      deviceDetails!.name=deviceNameController.text;
-      Fluttertoast.showToast(msg: "Device Name Updated Successfully",);
+      deviceDetails!.name = deviceNameController.text;
+      Fluttertoast.showToast(msg: "Device Name Updated Successfully");
     }
   }
 
@@ -1691,7 +1707,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     var totalDuration = (secondTime - firstTime).abs();
     var duration = Duration(milliseconds: totalDuration);
 
-
     return Padding(
       padding: const EdgeInsets.only(left: 10, right: 10),
       child: SingleChildScrollView(
@@ -1704,9 +1719,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
             Container(
               decoration: BoxDecoration(
                 color:
-                isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.lightPrimaryColor,
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.lightPrimaryColor,
                 borderRadius: BorderRadius.all(Radius.circular(15)),
 
                 // boxShadow: [
@@ -1770,9 +1785,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w600,
                               color:
-                              isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                               fontSize: 12,
                             ),
                           ),
@@ -1793,9 +1808,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w600,
                               color:
-                              isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                               fontSize: 12,
                             ),
                           ),
@@ -1824,17 +1839,17 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                   min: 0,
                                   max: 100,
                                   initialValue:
-                                  double.tryParse(
-                                    "${deviceDetails!.rssi}",
-                                  ) ??
+                                      double.tryParse(
+                                        "${deviceDetails!.rssi}",
+                                      ) ??
                                       66,
                                   appearance: CircularSliderAppearance(
                                     customColors: CustomSliderColors(
                                       dotColor: Colors.transparent,
                                       trackColor:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.deviceError,
+                                          isDark
+                                              ? Colors.white
+                                              : CustomColors.deviceError,
                                       hideShadow: true,
                                       progressBarColors: [
                                         isDark
@@ -1853,9 +1868,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w600,
                                         fontSize: 30,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                         fontFamily: AppConstants.poppinsFamily,
                                       ),
                                     ),
@@ -1884,9 +1899,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w500,
                                         fontSize: 15,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                       ),
                                     ),
                                     SizedBox(width: 90),
@@ -1898,9 +1913,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w500,
                                         fontSize: 15,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                       ),
                                     ),
                                   ],
@@ -1973,9 +1988,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     height: 45,
                     decoration: BoxDecoration(
                       color:
-                      isDark
-                          ? CustomColors.darkPrimaryBG
-                          : CustomColors.containerBG,
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.containerBG,
                       borderRadius: const BorderRadius.all(Radius.circular(50)),
                       boxShadow: const [
                         BoxShadow(color: Colors.grey, blurRadius: 2),
@@ -1988,62 +2003,62 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                         children: [
                           1 == 1
                               ? InkWell(
-                            onTap: () {
-                              // vm.isAutoOnChange();
-                              setState(() {});
-                            },
-                            child: Container(
-                              width: 55,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: CustomColors.primaryColor,
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(50),
-                                ),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'off',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    fontWeight: FontWeight.w600,
-                                    color: CustomColors.deviceError,
-                                    fontSize: 15,
+                                onTap: () {
+                                  // vm.isAutoOnChange();
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'off',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          )
+                              )
                               : const SizedBox(width: 20),
                           1 == 0
                               ? InkWell(
-                            onTap: () {
-                              setState(() {});
-                            },
-                            child: Container(
-                              width: 55,
-                              height: 40,
-                              decoration: const BoxDecoration(
-                                color: CustomColors.primaryColor,
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(50),
-                                ),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'on',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    fontWeight: FontWeight.w600,
-                                    color: CustomColors.deviceError,
-                                    fontSize: 15,
+                                onTap: () {
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: const BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'on',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          )
+                              )
                               : const SizedBox(width: 20),
                         ],
                       ),
@@ -2067,20 +2082,16 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       builder: (context) {
         return StatefulBuilder(
           builder:
-              (statefulContext, setState) =>
-              Dialog(
+              (statefulContext, setState) => Dialog(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Container(
-                  width: MediaQuery
-                      .of(context)
-                      .size
-                      .width * 0.85,
+                  width: MediaQuery.of(context).size.width * 0.85,
                   padding: EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: isDark ? CustomColors.darkPrimaryColor : Colors
-                        .white,
+                    color:
+                        isDark ? CustomColors.darkPrimaryColor : Colors.white,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
@@ -2093,78 +2104,83 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           fontSize: 22,
                           fontWeight: FontWeight.w500,
                           fontFamily: AppConstants.poppinsFamily,
-                          color: isDark ? Colors.white : CustomColors
-                              .primaryColor,
+                          color:
+                              isDark ? Colors.white : CustomColors.primaryColor,
                         ),
                       ),
-                      SizedBox(height: 5,),
+                      SizedBox(height: 5),
 
                       TextField(
                         maxLength: 30,
                         controller: deviceNameController,
                         style: TextStyle(
-                            color: isDark
-                                ? Colors.white
-                                : CustomColors.primaryColor),
-                        cursorColor: isDark
-                            ? Colors.white
-                            : CustomColors.primaryColor,
+                          color:
+                              isDark ? Colors.white : CustomColors.primaryColor,
+                        ),
+                        cursorColor:
+                            isDark ? Colors.white : CustomColors.primaryColor,
                         decoration: InputDecoration(
                           labelText: 'Device Name',
                           labelStyle: TextStyle(
-                              color: isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
-                              fontSize: 16),
+                            color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                            fontSize: 16,
+                          ),
                           hintText: 'Device Name',
                           hintStyle: TextStyle(
-                              color: isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
-                              fontSize: 10),
-                          focusColor: isDark
-                              ? Colors.white
-                              : CustomColors.primaryColor,
+                            color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                            fontSize: 10,
+                          ),
+                          focusColor:
+                              isDark ? Colors.white : CustomColors.primaryColor,
                           enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                color: isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
-                                width: 1.5,
-                              ),
-                              borderRadius:
-                              BorderRadius.all(Radius.circular(10))),
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              width: 1.5,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
                           disabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                color: isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
-                                width: 2,
-                              ),
-                              borderRadius:
-                              BorderRadius.all(Radius.circular(10))),
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              width: 2,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
                           focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                color: isDark
-                                    ? CustomColors.darkPrimaryBG
-                                    : CustomColors.primaryColor,
-                                width: 2,
-                              ),
-                              borderRadius:
-                              BorderRadius.all(Radius.circular(10))),
-                          fillColor: isDark
-                              ? Colors.white
-                              : CustomColors.primaryColor,
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
+                              width: 2,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          fillColor:
+                              isDark ? Colors.white : CustomColors.primaryColor,
                           border: OutlineInputBorder(
                             borderSide: BorderSide(
-                                color: isDark
-                                    ? CustomColors.darkPrimaryBG
-                                    : CustomColors.primaryColor),
+                              color:
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
+                            ),
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
                       ),
-
 
                       Padding(
                         padding: const EdgeInsets.only(top: 19.0),
@@ -2210,21 +2226,23 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 onPressed: () {
                                   if (deviceNameController.text.isEmpty) {
                                     Fluttertoast.showToast(
-                                      msg: "Device Name is required",);
+                                      msg: "Device Name is required",
+                                    );
                                     return;
                                   }
 
                                   Navigator.of(context).pop();
 
-
-                                  DeviceEditRequest editRequest = DeviceEditRequest(
-                                    dname: deviceNameController.text,
-                                    prior: widget.details.priority,
-                                    deviceId: deviceDetails!.id,
-                                  );
+                                  DeviceEditRequest editRequest =
+                                      DeviceEditRequest(
+                                        dname: deviceNameController.text,
+                                        prior: widget.details.priority,
+                                        deviceId: deviceDetails!.id,
+                                      );
 
                                   BlocProvider.of<DeviceBloc>(
-                                      deviceBlocContext!).add(
+                                    deviceBlocContext!,
+                                  ).add(
                                     DeviceEditEvent(
                                       editRequest,
                                       deviceDetails!.id!,
@@ -2254,7 +2272,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       },
     );
   }
-
 
   Widget settings({title, subTitle, onTab, btnTxt}) {
     return Container(
@@ -2322,9 +2339,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     borderRadius: BorderRadius.all(Radius.circular(50)),
                     border: Border.all(
                       color:
-                      isDark
-                          ? CustomColors.darkPrimaryBG
-                          : CustomColors.primaryColor,
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.primaryColor,
                       width: 1,
                     ),
                   ),
@@ -2343,9 +2360,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           fontFamily: AppConstants.poppinsFamily,
                           fontWeight: FontWeight.w600,
                           color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.primaryColor,
+                              isDark
+                                  ? CustomColors.darkPrimaryBG
+                                  : CustomColors.primaryColor,
                           fontSize: 13,
                         ),
                       ),

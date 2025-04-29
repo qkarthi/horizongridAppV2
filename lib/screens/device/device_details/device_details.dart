@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,27 +16,21 @@ import 'package:horizon_grid_app/utils/custom_colors.dart' show CustomColors;
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart' show ScreenTypeEnum;
 import 'package:horizon_grid_app/utils/shared_preference.dart';
-import 'package:horizon_grid_app/utils/shared_utility.dart'
-    show buildCircleProgressLoader;
-import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
-
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../model/device/device_list_response.dart';
-import '../../../utils/web_socket/web_socket.dart';
 import 'device_details_layout.dart';
 
 class DeviceDetails extends StatefulWidget {
   final bool deviceRunning;
-  final WebsocketSingleton websocketSingleton;
+  final bool webSocketConnected;
   final DeviceDetailsListModel? deviceData;
-  final ConnectionStatusSingleton connectivity;
 
   const DeviceDetails({
     super.key,
     required this.deviceRunning,
-    required this.websocketSingleton,
+    required this.webSocketConnected,
     this.deviceData,
-    required this.connectivity,
   });
 
   @override
@@ -50,19 +46,16 @@ class _DeviceDetailsState extends State<DeviceDetails>
   String themeChangeModeData = "3";
   bool socketConnected = false;
   late AnimationController _controller;
-  WebsocketSingleton? websocketSingleton;
 
   @override
   void initState() {
     // TODO: implement initState
-    websocketSingleton = widget.websocketSingleton;
+    socketConnected=widget.webSocketConnected;
     _controller = AnimationController(
       duration: const Duration(seconds: 2),
       vsync: this,
     )..repeat();
     getThemeData();
-    socketConnectionCheck();
-    checkConnect();
     super.initState();
   }
 
@@ -80,28 +73,7 @@ class _DeviceDetailsState extends State<DeviceDetails>
     themeChangeModeData = themeMode ?? "3";
   }
 
-  checkConnect() {
-    websocketSingleton!.webSocketStream.listen((event) {
-      if (mounted) {
-        socketConnectionCheck();
-      }
-    });
 
-    websocketSingleton!.webSocketErrorStream.listen((event) {
-      if (mounted) {
-        socketConnectionCheck();
-      }
-    });
-  }
-
-  socketConnectionCheck() {
-    setState(() {
-      socketConnected =
-          websocketSingleton!.checkConnection() != null
-              ? websocketSingleton!.checkConnection()!
-              : false;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -309,22 +281,16 @@ class _DeviceDetailsState extends State<DeviceDetails>
                 screenType == ScreenTypeEnum.sm.index
                     ? buildContentSmall(
                       widget.deviceRunning,
-                      widget.websocketSingleton,
                       widget.deviceData,
-                      widget.connectivity,
                     )
                     : (screenType == ScreenTypeEnum.md.index
                         ? buildContentMedium(
                           widget.deviceRunning,
-                          widget.websocketSingleton,
                           widget.deviceData,
-                          widget.connectivity,
                         )
                         : buildContentLarge(
                           widget.deviceRunning,
-                          widget.websocketSingleton,
                           widget.deviceData,
-                          widget.connectivity,
                         )),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],

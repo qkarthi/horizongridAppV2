@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,7 +7,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
-import 'package:intl/intl.dart';
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../bloc/auth/auth_event.dart';
 import '../../../bloc/auth/auth_state.dart';
@@ -128,8 +126,9 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
+
         // Api Response
-        deviceList!.deviceDetails!.sort((a, b) => (a!.priority ?? 9999).compareTo(b!.priority ?? 9999));
+        deviceList!.deviceDetails!.sort((a, b) => (a.priority ?? 9999).compareTo(b.priority ?? 9999));
         for (var devicesElement in deviceList!.deviceDetails!) {
           List<String> appliance = [];
           if (devicesElement.appliances != null &&
@@ -202,10 +201,7 @@ class _WidgetDeviceListDashboardScreenState
                 .replaceAllMapped(RegExp(r'(\w+):'), (match) => '"${match[1]}":') // Add quotes to keys
                 .replaceAllMapped(RegExp(r':\s*([^,"\{\}\[\]]+)'), (match) => ': "${match[1]}"'); // Add quotes to string values
 
-            print("Corrected JSON string: $correctedData");
-
             final Map<String, dynamic> user = jsonDecode(correctedData);
-
 
             LoginRequest loginRequest =
             LoginRequest(
@@ -521,8 +517,7 @@ class _WidgetDeviceListDashboardScreenState
                             .appliancesStatus![applianceIndex]
                             .devicesStatus!,
                     deviceData: deviceList!.deviceDetails![devicesIndex],
-                    websocketSingleton: websocketSingleton!,
-                    connectivity: connectivity,
+                    webSocketConnected: socketConnected,
                   ),
             ),
           ).then((value) {
@@ -1076,7 +1071,9 @@ class _WidgetDeviceListDashboardScreenState
 
   void checkNetwork() async {
     connectivity.initialize();
-    connectivity.connectionChange.listen((event) {
+
+    connectivity.connectionChangeSubject.listen((event) {
+      log("eventConnect");
       if (mounted) {
         setState(() {
           internetConnected = event;
@@ -1088,13 +1085,14 @@ class _WidgetDeviceListDashboardScreenState
     });
   }
 
+
   void listenWebSocket() {
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
         deviceList!.deviceDetails!.isNotEmpty) {
       websocketSingleton = WebsocketSingleton(data);
       websocketSingleton!.initialize();
-      websocketSingleton!.webSocketStream.listen((event) {
+      websocketSingleton!.websocketSubject.listen((event) {
         List<WebSocketResponse> socketResponse = [];
         if (websocketSingleton!.checkConnection() != null && websocketSingleton!.checkConnection()! ) {
           WebSocketResponse response = WebSocketResponse.fromJson(
@@ -1113,7 +1111,7 @@ class _WidgetDeviceListDashboardScreenState
         }
       });
 
-      websocketSingleton!.webSocketErrorStream.listen((event) {
+      websocketSingleton!.websocketErrorSubject.listen((event) {
         Fluttertoast.showToast(msg: event.toString());
         if (mounted) {
           setState(() {

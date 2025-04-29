@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-
+import 'package:rxdart/rxdart.dart';
 import '../shared_preference.dart';
 
 class WebsocketSingleton {
@@ -10,10 +9,10 @@ class WebsocketSingleton {
   Map<String, dynamic> firstMsg;
 
   factory WebsocketSingleton(Map<String, dynamic> firstMsg) {
+    if (_singleton != null) return _singleton!;
     _singleton = WebsocketSingleton._internal(firstMsg);
     return _singleton!;
   }
-
   WebsocketSingleton._internal(this.firstMsg);
 
   static WebsocketSingleton getInstance() => _singleton!;
@@ -22,94 +21,72 @@ class WebsocketSingleton {
   WebSocket? _socket;
   bool? socketConnected;
 
-  final StreamController<dynamic> _websocketController =
-      StreamController<dynamic>.broadcast();
-
-  Stream<dynamic> get webSocketStream => _websocketController.stream;
-
-  final StreamController<dynamic> _websocketErrorController =
-      StreamController<dynamic>.broadcast();
-
-  Stream<dynamic> get webSocketErrorStream => _websocketErrorController.stream;
+  final websocketSubject = BehaviorSubject<dynamic>();
+  final websocketErrorSubject = BehaviorSubject<dynamic>();
 
   // Initialize WebSocket connection
   void initialize() async {
     _socket = null;
     final preferenceHelper = PreferenceHelper();
     token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
-    log("subash");
+
     try {
-      String url = 'ws://horizongrid.in:8873/api/ws';
-      _socket = await WebSocket.connect(url);
-      if (firstMsg.isNotEmpty &&
-          token != null &&
-          token != null &&
-          token!.isNotEmpty) {
-        print(socketConnected.toString()+"sssssubash");
+      if (socketConnected == null || (socketConnected != null && !socketConnected!) || _socket == null) {
+        String url = 'ws://horizongrid.in:8873/api/ws';
+        _socket = await WebSocket.connect(url);
+      }
+      if (firstMsg.isNotEmpty && token != null && token!.isNotEmpty) {
         _connectToWebSocket();
       } else {
         _handleError("Token or first message is missing");
       }
     } catch (ex) {
-      log(ex.toString() + "initializeException");
+      _handleError("WebSocket Try Error: $ex");
     }
   }
 
   void dispose() {
-    _socket!.close(1000);
+    _socket?.close(1000);
+    websocketSubject.close();
+    websocketErrorSubject.close();
   }
 
-  // Error handling
   Future<void> _handleError(String errorMsg) async {
-    _websocketErrorController.add(errorMsg);
+    websocketErrorSubject.add(errorMsg);
   }
-
-  // WebSocket connection
 
   Future<void> _connectToWebSocket() async {
     try {
       _socket!.listen(
-        (event) {
+            (event) {
           socketConnected = true;
-
-          _websocketController.add(event);
+          websocketSubject.add(event);
         },
         onDone: () {
           socketConnected = false;
-          if (_socket!.closeReason != null) {
-            _handleError("WebSocket: ${_socket!.closeReason.toString()}");
-          } else {
-            _handleError("WebSocket: Connection is closed");
-          }
+          _handleError(_socket?.closeReason ?? "WebSocket: Connection is closed");
         },
         onError: (error) {
           socketConnected = false;
-          if (error != null) {
-            _handleError("WebSocket Error: $error");
-          } else {
-            _handleError("WebSocket: Something went wrong, Please try again");
-          }
+          _handleError("WebSocket ConnectError: $error");
         },
       );
 
-      // Send the first message as JSON string
+      // Send first message (auth + initial request)
       var firstMessage = {
         "cmds": [
           {"type": "NOTIFICATIONS_COUNT", "cmdId": 1},
         ],
         "authCmd": {"cmdId": 0, "token": token},
       };
-      if (_socket != null) {
-        String encodedMessage = jsonEncode(firstMessage);
-        _socket!.add(encodedMessage);
-      }
+      _socket?.add(jsonEncode(firstMessage));
 
-      //Send the Second Message as JSON string
+      // Send second + third messages
       int cmdId = 2;
       for (var device in firstMsg.entries) {
         for (var type in device.value.entries) {
           for (var key in type.value) {
-            var secondMessage = {
+            var entityCmd = {
               "cmds": [
                 {
                   "type": "ENTITY_DATA",
@@ -142,21 +119,9 @@ class WebsocketSingleton {
                 },
               ],
             };
-            if (_socket != null) {
-              String encodedMessage = jsonEncode(secondMessage);
-              _socket!.add(encodedMessage);
-            }
-            cmdId++;
-          }
-        }
-      }
+            _socket?.add(jsonEncode(entityCmd));
 
-      //Send the Third Message as JSON string
-      cmdId = 2;
-      for (var device in firstMsg.entries) {
-        for (var type in device.value.entries) {
-          for (var key in type.value) {
-            var thirdMessage = {
+            var latestCmd = {
               "cmds": [
                 {
                   "type": "ENTITY_DATA",
@@ -169,10 +134,8 @@ class WebsocketSingleton {
                 },
               ],
             };
-            if (_socket != null) {
-              String encodedMessage = jsonEncode(thirdMessage);
-              _socket!.add(encodedMessage);
-            }
+            _socket?.add(jsonEncode(latestCmd));
+
             cmdId++;
           }
         }
