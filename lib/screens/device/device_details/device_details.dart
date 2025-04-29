@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,13 +10,13 @@ import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart'
     show ScreenTypeLayout;
 import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart'
     show TextScaleFactorClamper;
-import 'package:horizon_grid_app/screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart' show CustomColors;
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart' show ScreenTypeEnum;
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart'
     show buildCircleProgressLoader;
+
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../model/device/device_list_response.dart';
 import '../../../utils/web_socket/web_socket.dart';
@@ -60,8 +58,8 @@ class _DeviceDetailsState extends State<DeviceDetails>
       vsync: this,
     )..repeat();
     getThemeData();
+    socketConnectionCheck();
     checkConnect();
-
     super.initState();
   }
 
@@ -80,23 +78,25 @@ class _DeviceDetailsState extends State<DeviceDetails>
   }
 
   checkConnect() {
-    setState(() {
-      socketConnected = websocketSingleton!.checkConnection();
-    });
     websocketSingleton!.webSocketStream.listen((event) {
       if (mounted) {
-        setState(() {
-          socketConnected = websocketSingleton!.checkConnection();
-        });
+        socketConnectionCheck();
       }
     });
 
     websocketSingleton!.webSocketErrorStream.listen((event) {
       if (mounted) {
-        setState(() {
-          socketConnected = websocketSingleton!.checkConnection();
-        });
+        socketConnectionCheck();
       }
+    });
+  }
+
+  socketConnectionCheck() {
+    setState(() {
+      socketConnected =
+          websocketSingleton!.checkConnection() != null
+              ? websocketSingleton!.checkConnection()!
+              : false;
     });
   }
 

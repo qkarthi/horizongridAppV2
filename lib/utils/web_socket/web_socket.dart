@@ -23,12 +23,12 @@ class WebsocketSingleton {
   bool? socketConnected;
 
   final StreamController<dynamic> _websocketController =
-  StreamController<dynamic>.broadcast();
+      StreamController<dynamic>.broadcast();
 
   Stream<dynamic> get webSocketStream => _websocketController.stream;
 
   final StreamController<dynamic> _websocketErrorController =
-  StreamController<dynamic>.broadcast();
+      StreamController<dynamic>.broadcast();
 
   Stream<dynamic> get webSocketErrorStream => _websocketErrorController.stream;
 
@@ -36,14 +36,22 @@ class WebsocketSingleton {
   void initialize() async {
     _socket = null;
     final preferenceHelper = PreferenceHelper();
-
-     token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
-    String url = 'ws://horizongrid.in:8873/api/ws';
-    _socket = await WebSocket.connect(url);
-    if (firstMsg.isNotEmpty && token != null && token != null && token!.isNotEmpty) {
-      _connectToWebSocket();
-    } else {
-      _handleError("Token or first message is missing");
+    token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
+    log("subash");
+    try {
+      String url = 'ws://horizongrid.in:8873/api/ws';
+      _socket = await WebSocket.connect(url);
+      if (firstMsg.isNotEmpty &&
+          token != null &&
+          token != null &&
+          token!.isNotEmpty) {
+        print(socketConnected.toString()+"sssssubash");
+        _connectToWebSocket();
+      } else {
+        _handleError("Token or first message is missing");
+      }
+    } catch (ex) {
+      log(ex.toString() + "initializeException");
     }
   }
 
@@ -61,17 +69,26 @@ class WebsocketSingleton {
   Future<void> _connectToWebSocket() async {
     try {
       _socket!.listen(
-            (event) {
-              socketConnected=true;
+        (event) {
+          socketConnected = true;
+
           _websocketController.add(event);
         },
-        onDone: (){
-          socketConnected=false;
-          _handleError("WebSocket Error: ${_socket!.closeReason.toString()}");
+        onDone: () {
+          socketConnected = false;
+          if (_socket!.closeReason != null) {
+            _handleError("WebSocket: ${_socket!.closeReason.toString()}");
+          } else {
+            _handleError("WebSocket: Connection is closed");
+          }
         },
         onError: (error) {
-          socketConnected=false;
-          _handleError("WebSocket Error: $error");
+          socketConnected = false;
+          if (error != null) {
+            _handleError("WebSocket Error: $error");
+          } else {
+            _handleError("WebSocket: Something went wrong, Please try again");
+          }
         },
       );
 
@@ -165,18 +182,15 @@ class WebsocketSingleton {
     }
   }
 
-  bool checkConnection() {
-    if (_socket != null && _socket!.readyState == 1) {
-      return true;
-    }
-    return false;
+  bool? checkConnection() {
+    return socketConnected;
   }
 
   Future<bool> checkConnectionAndClose() async {
     try {
       if (_socket != null && _socket!.readyState == WebSocket.open) {
         await _socket!.close(1000, "Disconnected");
-        socketConnected=false;
+        socketConnected = false;
       }
       return socketConnected! || _socket!.readyState == WebSocket.closed;
     } catch (ex) {

@@ -128,8 +128,8 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
+        // Api Response
         deviceList!.deviceDetails!.sort((a, b) => (a!.priority ?? 9999).compareTo(b!.priority ?? 9999));
-
         for (var devicesElement in deviceList!.deviceDetails!) {
           List<String> appliance = [];
           if (devicesElement.appliances != null &&
@@ -183,10 +183,13 @@ class _WidgetDeviceListDashboardScreenState
               ),
             );
           }
-          listenWebSocket();
         }
+
+        // Connect to socket
+        listenWebSocket();
       }
 
+      // Handling Session Expire
       if (deviceList?.userDetails?.fname == "NA") {
 
         final preferenceHelper = PreferenceHelper();
@@ -1119,7 +1122,7 @@ class _WidgetDeviceListDashboardScreenState
       websocketSingleton!.initialize();
       websocketSingleton!.webSocketStream.listen((event) {
         List<WebSocketResponse> socketResponse = [];
-        if (websocketSingleton!.checkConnection()) {
+        if (websocketSingleton!.checkConnection() != null && websocketSingleton!.checkConnection()! ) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -1140,7 +1143,7 @@ class _WidgetDeviceListDashboardScreenState
         Fluttertoast.showToast(msg: event.toString());
         if (mounted) {
           setState(() {
-            socketConnected = websocketSingleton!.checkConnection();
+            socketConnected = websocketSingleton!.checkConnection() != null ?websocketSingleton!.checkConnection()!:false;
             BlocProvider.of<DeviceBloc>(
               context,
             ).add(SocketConnectionEvent(socketConnected));

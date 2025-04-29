@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -19,26 +20,24 @@ class ConnectionStatusSingleton {
 
   Stream<bool> get connectionChange => _connectionChangeController.stream;
 
-  // Initialize the listener
+    // Initialize the listener
   void initialize() {
 
-    _connectivity.onConnectivityChanged.listen((event) {
-      _connectionChange(event);
-    },);
+    // Check if internet is on page open
     checkConnection();
+
+    // Check if internet changed after page open
+    _connectivity.onConnectivityChanged.listen((event) {
+      checkConnection();
+    },);
   }
 
   void dispose() {
     _connectionChangeController.close();
   }
 
-  void _connectionChange(dynamic result) {
-    checkConnection();
-  }
-
   // Check actual internet connectivity
   Future<bool> checkConnection() async {
-
     try {
       final result = await InternetAddress.lookup('google.com');
       if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
@@ -49,10 +48,7 @@ class ConnectionStatusSingleton {
     } on Exception catch (_) {
       hasConnection = false;
     }
-
       _connectionChangeController.add(hasConnection);
-
-
        return hasConnection;
   }
 }
