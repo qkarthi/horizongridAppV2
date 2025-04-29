@@ -311,7 +311,7 @@ class _WidgetDeviceListDashboardScreenState
                   )
                   : Container(),
         )
-        : internetConnectError();
+        : internetConnectError(context);
   }
 
 
@@ -522,6 +522,7 @@ class _WidgetDeviceListDashboardScreenState
                             .devicesStatus!,
                     deviceData: deviceList!.deviceDetails![devicesIndex],
                     websocketSingleton: websocketSingleton!,
+                    connectivity: connectivity,
                   ),
             ),
           ).then((value) {
@@ -891,33 +892,6 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  Widget internetConnectError() {
-    return Container(
-      alignment: Alignment.center,
-      height: MediaQuery.of(context).size.height * 0.85,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            "Internet Disconnected",
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 18,
-              fontFamily: AppConstants.poppinsFamily,
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              AppSettings.openAppSettings(
-                type: AppSettingsType.wifi,
-              ).then((value) {});
-            },
-            child: Text("Go To Setting"),
-          ),
-        ],
-      ),
-    );
-  }
 
   // Functions
 

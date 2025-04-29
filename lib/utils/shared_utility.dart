@@ -1,7 +1,9 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:intl/intl.dart';
 // import 'package:move_to_background/move_to_background.dart';
 
@@ -41,6 +43,34 @@ toastMessage(message, textColor, bgColor) {
   );
 
 }
+Widget internetConnectError(context) {
+  return Container(
+    alignment: Alignment.center,
+    height: MediaQuery.of(context).size.height * 0.85,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          "Internet Disconnected",
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 18,
+            fontFamily: AppConstants.poppinsFamily,
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            AppSettings.openAppSettings(
+              type: AppSettingsType.wifi,
+            ).then((value) {});
+          },
+          child: Text("Go To Setting"),
+        ),
+      ],
+    ),
+  );
+}
+
 
 // Widget buildCircleProgressLoader(showLoading) {
 //   return Visibility(

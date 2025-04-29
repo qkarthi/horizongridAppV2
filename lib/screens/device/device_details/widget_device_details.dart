@@ -13,6 +13,7 @@ import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +26,7 @@ class WidgetDeviceDetails extends StatefulWidget {
   final bool deviceRunning;
   final WebsocketSingleton? websocketSingleton;
   final DeviceDetailsListModel? deviceData;
+  final ConnectionStatusSingleton connectivity;
 
   const WidgetDeviceDetails({
     super.key,
@@ -32,7 +34,7 @@ class WidgetDeviceDetails extends StatefulWidget {
     required this.deviceRunning,
     required this.screenType,
     this.websocketSingleton,
-    this.deviceData,
+    this.deviceData, required this.connectivity,
   });
 
   @override
@@ -42,12 +44,13 @@ class WidgetDeviceDetails extends StatefulWidget {
 class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
     with TickerProviderStateMixin {
   PageController _controller = PageController();
-
+  ConnectionStatusSingleton? connectivity;
   int selected_index = 0;
   String themeChangeModeData = "3";
   bool isDark = false;
   bool deviceOnline = true;
   bool deviceRunning = false;
+  bool internetConnected = true;
   DeviceDetailsListModel? deviceData;
 
   @override
@@ -55,8 +58,21 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
     deviceRunning = widget.deviceRunning;
     deviceData = widget.deviceData;
     getThemeData();
-
+    checkNetwork();
     super.initState();
+  }
+
+  void checkNetwork() async {
+    widget.connectivity.connectionChange.listen((event) {
+      if (mounted) {
+        setState(() {
+          internetConnected = event;
+        });
+        if (event) {
+          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+        }
+      }
+    });
   }
 
   setDeviceRunningStatus(bool status) {
@@ -113,7 +129,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
         listenerDevice(context, state);
       },
       builder: (context, DeviceState state) {
-        return deviceOnline ? buildDeviceDetailsTab() : deviceOfflineMsg();
+        return internetConnected? deviceOnline ? buildDeviceDetailsTab() : deviceOfflineMsg():internetConnectError(context);
       },
     );
   }

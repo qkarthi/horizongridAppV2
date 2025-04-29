@@ -16,6 +16,7 @@ import 'package:horizon_grid_app/utils/enums.dart' show ScreenTypeEnum;
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart'
     show buildCircleProgressLoader;
+import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
 
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../model/device/device_list_response.dart';
@@ -26,12 +27,14 @@ class DeviceDetails extends StatefulWidget {
   final bool deviceRunning;
   final WebsocketSingleton websocketSingleton;
   final DeviceDetailsListModel? deviceData;
+  final ConnectionStatusSingleton connectivity;
 
   const DeviceDetails({
     super.key,
     required this.deviceRunning,
     required this.websocketSingleton,
     this.deviceData,
+    required this.connectivity,
   });
 
   @override
@@ -308,17 +311,20 @@ class _DeviceDetailsState extends State<DeviceDetails>
                       widget.deviceRunning,
                       widget.websocketSingleton,
                       widget.deviceData,
+                      widget.connectivity,
                     )
                     : (screenType == ScreenTypeEnum.md.index
                         ? buildContentMedium(
                           widget.deviceRunning,
                           widget.websocketSingleton,
                           widget.deviceData,
+                          widget.connectivity,
                         )
                         : buildContentLarge(
                           widget.deviceRunning,
                           widget.websocketSingleton,
                           widget.deviceData,
+                          widget.connectivity,
                         )),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],
