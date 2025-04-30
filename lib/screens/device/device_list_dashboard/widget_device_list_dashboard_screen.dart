@@ -121,7 +121,7 @@ class _WidgetDeviceListDashboardScreenState
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
       toastMessage(
-        state.error,
+        "Api Error${state.error}",
         CustomColors.darkPrimaryColor,
         CustomColors.containerBG,
       );
@@ -1088,7 +1088,6 @@ class _WidgetDeviceListDashboardScreenState
     connectivity.initialize();
 
     connectivity.connectionChangeSubject.listen((event) {
-      log("eventConnect");
       if (mounted) {
         setState(() {
           internetConnected = event;
@@ -1101,7 +1100,6 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   void listenWebSocket() {
-    log("initiliaze");
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
         deviceList!.deviceDetails!.isNotEmpty) {

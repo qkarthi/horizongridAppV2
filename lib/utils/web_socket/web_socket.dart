@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
 import 'package:rxdart/rxdart.dart';
+
 import '../shared_preference.dart';
 
 class WebsocketSingleton {
@@ -10,11 +12,14 @@ class WebsocketSingleton {
   Map<String, dynamic> firstMsg;
 
   factory WebsocketSingleton(Map<String, dynamic> firstMsg) {
-    log(_singleton.toString()+"Singleton");
-    if (_singleton != null) return _singleton!;
+    if (_singleton != null) {
+      _singleton!.firstMsg = firstMsg;
+      return _singleton!;
+    }
     _singleton = WebsocketSingleton._internal(firstMsg);
     return _singleton!;
   }
+
   WebsocketSingleton._internal(this.firstMsg);
 
   static WebsocketSingleton getInstance() => _singleton!;
@@ -32,7 +37,9 @@ class WebsocketSingleton {
     final preferenceHelper = PreferenceHelper();
     token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
     try {
-      if (socketConnected == null || (socketConnected != null && !socketConnected!) || _socket == null) {
+      if (socketConnected == null ||
+          (socketConnected != null && !socketConnected!) ||
+          _socket == null) {
         String url = 'ws://horizongrid.in:8873/api/ws';
         _socket = await WebSocket.connect(url);
       }
@@ -42,7 +49,7 @@ class WebsocketSingleton {
         _handleError("Token or first message is missing");
       }
     } catch (ex) {
-      _handleError("WebSocket Try Error: $ex");
+      _handleError("WebSocket: $ex");
     }
   }
 
@@ -59,18 +66,19 @@ class WebsocketSingleton {
   Future<void> _connectToWebSocket() async {
     try {
       _socket!.listen(
-            (event) {
+        (event) {
           socketConnected = true;
           websocketSubject.add(event);
         },
         onDone: () {
           socketConnected = false;
-          _singleton = null;
-          _handleError(_socket?.closeReason ?? "WebSocket: Connection is closed");
+          _handleError(
+            _socket?.closeReason ?? "WebSocket: Connection is closed",
+          );
         },
         onError: (error) {
           socketConnected = false;
-          _handleError("WebSocket ConnectError: $error");
+          _handleError("WebSocket: $error");
         },
       );
 
