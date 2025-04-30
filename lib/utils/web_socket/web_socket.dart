@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'package:rxdart/rxdart.dart';
 import '../shared_preference.dart';
@@ -9,6 +10,7 @@ class WebsocketSingleton {
   Map<String, dynamic> firstMsg;
 
   factory WebsocketSingleton(Map<String, dynamic> firstMsg) {
+    log(_singleton.toString()+"Singleton");
     if (_singleton != null) return _singleton!;
     _singleton = WebsocketSingleton._internal(firstMsg);
     return _singleton!;
@@ -21,15 +23,14 @@ class WebsocketSingleton {
   WebSocket? _socket;
   bool? socketConnected;
 
-  final websocketSubject = BehaviorSubject<dynamic>();
-  final websocketErrorSubject = BehaviorSubject<dynamic>();
+  final websocketSubject = PublishSubject<dynamic>();
+  final websocketErrorSubject = PublishSubject<dynamic>();
 
   // Initialize WebSocket connection
   void initialize() async {
     _socket = null;
     final preferenceHelper = PreferenceHelper();
     token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
-
     try {
       if (socketConnected == null || (socketConnected != null && !socketConnected!) || _socket == null) {
         String url = 'ws://horizongrid.in:8873/api/ws';
@@ -64,6 +65,7 @@ class WebsocketSingleton {
         },
         onDone: () {
           socketConnected = false;
+          _singleton = null;
           _handleError(_socket?.closeReason ?? "WebSocket: Connection is closed");
         },
         onError: (error) {
