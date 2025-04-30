@@ -326,7 +326,8 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            "Device is Offline",
+            "Device offline detected, Waiting for acknowledgement 15 mins",
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppConstants.poppinsFamily,
               fontWeight: FontWeight.w500,
@@ -336,7 +337,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context, true);
+              Navigator.pop(context, 1);
             },
             child: Text("Go Back"),
           ),
@@ -532,7 +533,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   context,
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
-              player.play(AssetSource("audio/double_beep.mp3"));
+              player.play(AssetSource("audio/bell_sound.mpeg"));
             }
           }
 
@@ -558,7 +559,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                       socketElement.latest!.tIMESERIES!.a2sta!.value! ==
                           "0")) &&
               deviceRunning) {
-            player.play(AssetSource("audio/long_beep.mp3"));
+            player.play(AssetSource("audio/double_beep.mp3"));
             if (mounted) {
               widget.setDeviceRunningStatus(false);
 
@@ -764,6 +765,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               Expanded(
                 flex: 1,
                 child: deviceVoltageBuilder(
+                  title: "RY",
                   bgColor: Colors.red,
                   voltage:
                       deviceData != null &&
@@ -778,6 +780,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               Expanded(
                 flex: 1,
                 child: deviceVoltageBuilder(
+                  title: "YB",
                   bgColor: Color(0xFFFFAA32),
                   voltage:
                       deviceData != null &&
@@ -792,6 +795,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               Expanded(
                 flex: 1,
                 child: deviceVoltageBuilder(
+                  title: "BR",
                   bgColor: Colors.blue,
                   voltage:
                       deviceData != null &&
@@ -858,7 +862,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  Widget deviceVoltageBuilder({Color? bgColor, String? voltage}) {
+  Widget deviceVoltageBuilder({Color? bgColor, String? voltage,String? title}) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 15),
       decoration: BoxDecoration(
@@ -868,8 +872,17 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Text(
+            title.toString(),
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              fontFamily: AppConstants.poppinsFamily,
+              color: bgColor,
+              fontSize: 25,
+            ),
+          ),
           Padding(
-            padding: EdgeInsets.only(bottom: 5),
+            padding: EdgeInsets.only(top: 2),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -898,7 +911,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               ],
             ),
           ),
-          Icon(Icons.electric_bolt_outlined, color: bgColor, size: 30),
         ],
       ),
     );
@@ -916,6 +928,19 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3.0),
+            child: Text(
+              'Amp : ',
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.grey.shade700,
+                fontSize: 17,
+              ),
+            ),
+          ),
+
           Text(
             current.toString(),
             style: const TextStyle(
@@ -923,18 +948,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               fontFamily: AppConstants.poppinsFamily,
               color: Colors.black,
               fontSize: 25,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 3.0),
-            child: Text(
-              ' A',
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.grey.shade700,
-                fontSize: 17,
-              ),
             ),
           ),
         ],
@@ -1195,7 +1208,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       builder:
           (context) => buildDialog(
             context,
-            icon: Icons.flash_on,
+            icon: Icons.power_settings_new,
             iconColor: Colors.green,
             title: 'Start Motor?',
             message: 'Are you sure you want to turn ON the motor?',

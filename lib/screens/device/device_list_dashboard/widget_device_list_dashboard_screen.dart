@@ -44,8 +44,10 @@ class _WidgetDeviceListDashboardScreenState
   DeviceListResponseModel? deviceList;
 
   bool socketConnected = false;
+  bool clearDeviceOfflineList = true;
   bool internetConnected = false;
   bool isDark = false;
+  List deviceOffline=[];
 
   // Socket
   WebsocketSingleton? websocketSingleton;
@@ -131,12 +133,16 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
+        if(clearDeviceOfflineList) {
+          deviceOffline.clear();
+        }
         // Api Response
         deviceList!.deviceDetails!.sort(
           (a, b) => (a.priority ?? 9999).compareTo(b.priority ?? 9999),
         );
         for (var devicesElement in deviceList!.deviceDetails!) {
           List<String> appliance = [];
+          devicesElement.status = deviceOffline.contains(devicesElement.id)?false:devicesElement.status;
           if (devicesElement.appliances != null &&
               devicesElement.appliances!.isNotEmpty) {
             for (var appliancesElement in devicesElement.appliances!) {
@@ -189,7 +195,9 @@ class _WidgetDeviceListDashboardScreenState
             );
           }
         }
-
+        setState(() {
+          clearDeviceOfflineList=true;
+        });
         // Connect to socket
         listenWebSocket();
       }
@@ -537,6 +545,13 @@ class _WidgetDeviceListDashboardScreenState
             ),
           ).then((value) {
             if (value != null && value == true) {
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+            if (value != null && value == 1) {
+              setState(() {
+                clearDeviceOfflineList=false;
+              });
+              deviceOffline.add(devicesStatus[devicesIndex].id);
               BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
             }
           });

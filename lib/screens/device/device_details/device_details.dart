@@ -46,6 +46,7 @@ class _DeviceDetailsState extends State<DeviceDetails>
   String themeChangeModeData = "3";
   bool socketConnected = false;
   late AnimationController _controller;
+  bool deviceOnline=true;
 
   @override
   void initState() {
@@ -116,6 +117,18 @@ class _DeviceDetailsState extends State<DeviceDetails>
                 socketConnected = state.isConnected;
               });
             }
+            if (state is GetDeviceOfflineCheckErrorState) {
+              log(state.error.toString());
+              setState(() {
+                deviceOnline = false;
+              });
+
+            }
+            if (state is GetDeviceOfflineCheckLoadedState) {
+              setState(() {
+                deviceOnline = state.checkResponse.value == 1;
+              });
+            }
           },
           builder: (context, DeviceState state) {
             return buildScreenTypeLayout();
@@ -153,7 +166,12 @@ class _DeviceDetailsState extends State<DeviceDetails>
 
     return WillPopScope(
       onWillPop: () async {
-        Navigator.pop(context, reload);
+        if(deviceOnline) {
+          Navigator.pop(context, reload);
+        }
+        else{
+          Navigator.pop(context, 1);
+        }
         return false;
       },
       child: SafeArea(

@@ -92,6 +92,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/audio/bell_sound.mpeg
     - assets/audio/long_beep.mp3
     - assets/audio/double_beep.mp3
   fonts:
