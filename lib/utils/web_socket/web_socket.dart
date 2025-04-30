@@ -1,10 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-
 import 'package:rxdart/rxdart.dart';
-
 import '../shared_preference.dart';
 
 class WebsocketSingleton {

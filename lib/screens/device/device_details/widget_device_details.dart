@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'dart:developer';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +18,6 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
-
 import '../../../model/device/device_edit_request.dart';
 import '../../../model/device/device_list_response.dart';
 
@@ -140,8 +139,9 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is GetDeviceOfflineCheckErrorState) {
+      log(state.error.toString());
       setState(() {
-        deviceOnline = true;
+        deviceOnline = false;
       });
       BlocProvider.of<DeviceBloc>(
         context,

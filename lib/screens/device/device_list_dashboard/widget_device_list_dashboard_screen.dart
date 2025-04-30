@@ -208,7 +208,7 @@ class _WidgetDeviceListDashboardScreenState
                 (match) => '"${match[1]}":',
               ) // Add quotes to keys
               .replaceAllMapped(
-                RegExp(r':\s*([^,"\{\}\[\]]+)'),
+                RegExp(r':\s*([^,"{\}\[\]]+)'),
                 (match) => ': "${match[1]}"',
               ); // Add quotes to string values
 

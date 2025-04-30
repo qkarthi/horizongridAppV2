@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/service/response/error_response.dart';
 import 'package:http/http.dart' as http;
@@ -137,6 +136,7 @@ class APIWeb {
         dynamic body = await response.stream.bytesToString();
         dynamic res;
         log(body.toString());
+        log(response.statusCode.toString()+"Response");
         Map<String,dynamic> responseJson={};
         if(body.toString().isNotEmpty){
          responseJson = jsonDecode(body);

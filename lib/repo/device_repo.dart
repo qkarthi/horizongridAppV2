@@ -13,7 +13,9 @@ class DeviceRepo {
       url: AppConstants.baseSecondURL + AppConstants.getDeviceList,
       parse: (response) {
         BaseResponseModel baseResponse = response;
-        DeviceListResponseModel temp = DeviceListResponseModel.fromJson(baseResponse.data);
+        DeviceListResponseModel temp = DeviceListResponseModel.fromJson(
+          baseResponse.data,
+        );
         return temp;
       },
       errparse: (response) {
@@ -25,9 +27,10 @@ class DeviceRepo {
     );
   }
 
-  static deviceOnOff(deviceId,body) {
+  static deviceOnOff(deviceId, body) {
     return HttpService(
-      url: AppConstants.baseURL + AppConstants.deviceOnOff+deviceId.toString(),
+      url:
+          AppConstants.baseURL + AppConstants.deviceOnOff + deviceId.toString(),
       body: body,
       parse: (response) {
         BaseResponseModel baseResponse = response;
@@ -42,27 +45,32 @@ class DeviceRepo {
     );
   }
 
-  static deviceOffCheck(deviceId,body) {
+  static deviceOffCheck(deviceId, body) {
     return HttpService(
-      url: AppConstants.baseURL + AppConstants.deviceOffline+deviceId.toString(),
+      url:
+          AppConstants.baseURL +
+          AppConstants.deviceOffline +
+          deviceId.toString(),
       body: body,
       parse: (response) {
         BaseResponseModel baseResponse = response;
-        DeviceCheck check=DeviceCheck.fromJson(baseResponse.data);
+        DeviceCheck check = DeviceCheck.fromJson(baseResponse.data);
         return check;
       },
       errparse: (response) {
         BaseResponseModel err = response;
-
+        log(err.error!.message.toString());
+        log(err.error!.code.toString());
         ErrorModel errResponse = err.error!;
         return errResponse;
       },
     );
   }
 
-  static deviceEdit(deviceId,body) {
+  static deviceEdit(deviceId, body) {
     return HttpService(
-      url: "${AppConstants.baseURL}${AppConstants.deviceEdit}$deviceId/SHARED_SCOPE",
+      url:
+          "${AppConstants.baseURL}${AppConstants.deviceEdit}$deviceId/SHARED_SCOPE",
       body: body,
       parse: (response) {
         BaseResponseModel baseResponse = response;
