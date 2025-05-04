@@ -24,6 +24,7 @@ class WebsocketSingleton {
   String? token;
   WebSocket? _socket;
   bool? socketConnected;
+  int repeatedConnect=0;
 
   final websocketSubject = PublishSubject<dynamic>();
   final websocketErrorSubject = PublishSubject<dynamic>();
@@ -64,18 +65,35 @@ class WebsocketSingleton {
     try {
       _socket!.listen(
         (event) {
+          repeatedConnect=0;
           socketConnected = true;
           websocketSubject.add(event);
         },
         onDone: () {
           socketConnected = false;
-          _handleError(
-            _socket?.closeReason ?? "WebSocket: Connection is closed",
-          );
+          if(repeatedConnect <2){
+            repeatedConnect++;
+            _handleError(
+              "Reconnecting websocket",
+            );
+            initialize();
+          }else {
+            _handleError(
+              _socket?.closeReason ?? "WebSocket: Connection is closed",
+            );
+          }
         },
         onError: (error) {
           socketConnected = false;
-          _handleError("WebSocket: $error");
+          if(repeatedConnect <2){
+            repeatedConnect ++;
+            _handleError(
+              "Reconnecting websocket",
+            );
+            initialize();
+          }else {
+            _handleError("WebSocket: $error");
+          }
         },
       );
 
