@@ -1018,8 +1018,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               InkWell(
                 onTap: () async {
                   if (deviceData!.appliances![0].a1![0].dryrun != "1" &&
-                      (deviceData!.voltage?.highVoltage == '1' &&
-                          deviceData!.voltage?.lowVoltage != '1') &&
+                      deviceData!.voltage?.highVoltage != '1' &&
+                          deviceData!.voltage?.lowVoltage != '1' &&
                       deviceData!.appliances![0].a1![0].overload != "1") {
                     if (socketConnected) {
                       if (deviceRunning == false) {
@@ -1054,8 +1054,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               InkWell(
                 onTap: () {
                   if (deviceData!.appliances![0].a1![0].dryrun != "1" &&
-                      (deviceData!.voltage?.highVoltage == '1' &&
-                          deviceData!.voltage?.lowVoltage != '1') &&
+                      deviceData!.voltage?.highVoltage != '1' &&
+                          deviceData!.voltage?.lowVoltage != '1' &&
                       deviceData!.appliances![0].a1![0].overload != "1") {
                     if (socketConnected) {
                       if (deviceRunning == true) {
