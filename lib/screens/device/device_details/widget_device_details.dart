@@ -375,7 +375,9 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   final player = AudioPlayer();
   Timer? onTimer;
   Timer? offTimer;
+  Timer? blinking;
 
+  bool _visible = false;
   bool deviceRunning = false;
   bool socketConnected = true;
   String token = "";
@@ -392,16 +394,35 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   bool? isDark;
 
   @override
+  void dispose() {
+    if(blinking != null){
+      blinking!.cancel();
+    }
+
+    // TODO: implement dispose
+    super.dispose();
+  }
+
+  @override
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
-    audioInitialize();
+    blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
     super.initState();
   }
 
-  audioInitialize() async {}
+  blinkingTimerInitialize() async {
+    if(deviceData!.appliances![0].a1![0].dryrun == "1" ||  (widget.deviceData.voltage?.highVoltage == '1' ||
+        widget.deviceData.voltage?.lowVoltage == '1') ||   deviceData!.appliances![0].a1![0].overload == "1"){
+      blinking= Timer.periodic(Duration(milliseconds: 500), (timer){
+        setState((){
+          _visible = !_visible;
+        });
+      });
+    }
+  }
 
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
@@ -1125,7 +1146,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  //ISSUES
+  //ISSUES Widgets
 
   Widget issues() {
     return Row(
@@ -1155,11 +1176,32 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget issueBuilder(isWarning, icon, issueType) {
     return Column(
       children: [
+        isWarning? AnimatedOpacity(
+          opacity: _visible ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 500),
+          child: Container(
+            width: 55,
+            height: 55,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.red,width:2)
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                icon,
+                colorFilter: ColorFilter.mode(
+                  isWarning ? Colors.red : Colors.grey,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ):
         Container(
           width: 55,
           height: 55,
           decoration: BoxDecoration(
-            color: isWarning ? Colors.red : Colors.transparent,
+            color: Colors.transparent,
             borderRadius: BorderRadius.all(Radius.circular(100)),
           ),
           child: Center(
@@ -1739,7 +1781,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     if (state is DeviceEditLoadingState) {
       BlocProvider.of<DeviceBloc>(
         context,
-      ).add(ShowDeviceAuthLoaderEvent(false));
+      ).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is DeviceEditErrorState) {
       BlocProvider.of<DeviceBloc>(
@@ -1747,6 +1789,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
     if (state is DeviceEditLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
       Fluttertoast.showToast(msg: "Device Name Updated Successfully");
@@ -2379,7 +2424,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                   SizedBox(height: 4),
                   Text(
                     subTitle,
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.start,
                     style: TextStyle(
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w700,

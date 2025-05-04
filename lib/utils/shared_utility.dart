@@ -106,7 +106,7 @@ Widget buildCircleProgressLoader(showLoading, controller, isDark) {
   return Visibility(
       visible: showLoading,
       child: Container(
-        color: Colors.white54,
+          color: Colors.white54 ,
         child: Center(
           child: RotationTransition(
             turns: controller,

@@ -45,7 +45,7 @@ class _WidgetDeviceListDashboardScreenState
 
   bool socketConnected = false;
   bool clearDeviceOfflineList = true;
-  bool internetConnected = false;
+  bool? internetConnected;
   bool isDark = false;
   List deviceOffline=[];
 
@@ -198,6 +198,9 @@ class _WidgetDeviceListDashboardScreenState
         setState(() {
           clearDeviceOfflineList=true;
         });
+        BlocProvider.of<DeviceBloc>(
+          context,
+        ).add(ShowDeviceAuthLoaderEvent(false));
         // Connect to socket
         listenWebSocket();
       }
@@ -314,7 +317,7 @@ class _WidgetDeviceListDashboardScreenState
             : themeChangeModeData == "2"
             ? true
             : brightness == Brightness.dark;
-    return internetConnected
+    return internetConnected != null ?internetConnected!
         ? Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
 
@@ -331,7 +334,7 @@ class _WidgetDeviceListDashboardScreenState
                   )
                   : Container(),
         )
-        : internetConnectError(context);
+        : internetConnectError(context):Container();
   }
 
   // List Widgets

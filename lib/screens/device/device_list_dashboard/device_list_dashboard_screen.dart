@@ -162,7 +162,7 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen> w
             child: Scaffold(
               key: _scaffoldState,
               backgroundColor:
-              isDark ? CustomColors.primaryColor : Colors.white,
+              showLoading?Colors.white: isDark ? CustomColors.primaryColor : Colors.white,
               endDrawer: CustomDrawer(
                 email: email ?? "Test@gmail.com",
                 isDark: themeChangeModeData,
