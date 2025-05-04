@@ -1040,7 +1040,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   }
                   else {
                     Fluttertoast.showToast(
-                      msg: "Unable active motor please check voltage or current",
+                      msg: "Unable to operate motor. Check if sufficient water or voltage or current are available",
                     );
                   }
                 },
@@ -1074,7 +1074,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                     }
                   } else {
                     Fluttertoast.showToast(
-                      msg: "Unable active motor please check voltage or current",
+                      msg: "Unable to operate motor. Check if sufficient water or voltage or current are available",
                     );
                   }
                 },
