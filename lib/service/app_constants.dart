@@ -3,8 +3,11 @@
 class AppConstants{
   static String appVersion= "1.5";
   static String dummyBaseURL= 'https://fakestoreapi.com/';
-  static String baseURL= 'http://qkarthi.asuscomm.com:8873/api/';
-  static String baseSecondURL = 'http://qkarthi.asuscomm.com:8085/';
+  // static String baseURL= 'http://qkarthi.asuscomm.com:8873/api/';
+  // static String baseSecondURL = 'http://qkarthi.asuscomm.com:8085/';
+
+  static String baseURL= 'http://horizongrid.in:8873/api/';
+  static String baseSecondURL = 'http://horizongrid.in:8085/';
   static String token= '';
 
   static bool isDeviceScreen= false;
@@ -23,6 +26,7 @@ class AppConstants{
 
   // thingsboard
   static const loginApi = "auth/login";
+  static const changePasswordApi = "auth/changePassword";
   static const getUserDetails = "auth/user";
   static const getDevices= "tenant/deviceInfos?page=0&pageSize=100";
   static const getDeviceList = "getData";

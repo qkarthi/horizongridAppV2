@@ -19,6 +19,7 @@ class CustomImages{
   static const String darkLogoWithName ="assets/images/dark_login_with_name.svg";
   static const String calendarIcon ="assets/images/calendar_icon.svg";
   static const String stoppedMotorIcon ="assets/images/motor_stopped.svg";
+  static const String changePasswordIcon ="assets/images/change_password.svg";
 
 
   static const String whiteButton ="assets/images/white_button.svg";

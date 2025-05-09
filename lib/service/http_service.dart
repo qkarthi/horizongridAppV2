@@ -28,7 +28,7 @@ class APIWeb {
 
             var request = http.Request(
                 'GET',
-                Uri.parse("http://qkarthi.asuscomm.com:8085/getData"),
+                Uri.parse("http://horizongrid.in:8085/getData"),
               )
               ..headers.addAll({
                 "Authorization": "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
