@@ -42,6 +42,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
   List<DrawerModel> list = [
     DrawerModel(CustomImages.homeLogo, "Home"),
     DrawerModel(CustomImages.themeLogo, " Change Theme"),
+    DrawerModel(CustomImages.changePasswordIcon, " Change Password"),
   ];
 
   String themeChangeModeData = "3";
@@ -203,11 +204,13 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                   // GoRouter.of(context).pushNamed(RoutePath.settingsScreen);
                                 } else if (AppConstants.drawerCount ==
                                     2) {
-                                  // GoRouter.of(context).pushNamed(RoutePath.settingsScreen);
+                                  Navigator.pop(context);
+                                   GoRouter.of(context).pushNamed(RoutePath.changePasswordScreen);
                                 }
                               });
                             },
                             child: ListTile(
+                              horizontalTitleGap: 5.0,
                               contentPadding: const EdgeInsets.only(
                                 left: 20,
                                 right: 10,
@@ -238,22 +241,25 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                 ),
                                 semanticsLabel: 'Dart Logo',
                               ),
-                              title: Text(
-                                list[index].name,
-                                style: TextStyle(
-                                  color:
-                                  index == AppConstants.drawerCount
-                                      ? isDark
-                                      ? CustomColors
-                                      .primaryColor
-                                      : Colors.white
-                                      : isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
-                                  fontFamily:
-                                  AppConstants.poppinsFamily,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w400,
+                              title: Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: Text(
+                                  list[index].name,
+                                  style: TextStyle(
+                                    color:
+                                    index == AppConstants.drawerCount
+                                        ? isDark
+                                        ? CustomColors
+                                        .primaryColor
+                                        : Colors.white
+                                        : isDark
+                                        ? Colors.white
+                                        : CustomColors.primaryColor,
+                                    fontFamily:
+                                    AppConstants.poppinsFamily,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
                             ),

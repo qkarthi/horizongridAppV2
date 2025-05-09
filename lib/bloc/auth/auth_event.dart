@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../model/account/change_password_request_model.dart';
 import '../../model/account/login_response_model.dart';
 
 abstract class AuthEvent extends Equatable {}
@@ -11,6 +12,15 @@ class GetAuthTokenEvent extends AuthEvent {
 
   @override
   List<Object?> get props => [loginRequest];
+}
+
+class ChangePasswordEvent extends AuthEvent {
+  final ChangePasswordRequest changePasswordRequest;
+
+  ChangePasswordEvent(this.changePasswordRequest);
+
+  @override
+  List<Object?> get props => [changePasswordRequest];
 }
 
 class LogoutEvent extends AuthEvent {

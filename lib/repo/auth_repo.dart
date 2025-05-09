@@ -24,6 +24,24 @@ class AuthRepo {
     );
   }
 
+  static changePassword(Map<String, dynamic> changePasswordJson) {
+    return HttpService(
+      url: AppConstants.baseURL + AppConstants.changePasswordApi,
+      body: changePasswordJson,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        AuthModel temp = AuthModel.fromJson(baseResponse.data);
+        return temp;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
   static logout() {
     return HttpService(
       url: AppConstants.baseURL + AppConstants.logOut,

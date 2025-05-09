@@ -1,6 +1,7 @@
 class RoutePath {
   static const String splashScreen = '/';
   static const String loginScreen = '/login';
+  static const String changePasswordScreen = '/changePasswordScreen';
   static const String dashboardScreen = '/dashboardScreen';
   static const String deviceScreen = '/deviceScreen';
   static const String settingsScreen = '/settingsScreen';

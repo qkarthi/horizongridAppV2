@@ -1,11 +1,8 @@
-
-
 import 'package:equatable/equatable.dart';
 
 import '../../model/account/login_response_model.dart';
 
 abstract class AuthState extends Equatable {}
-
 
 class GetAuthTokenInitialState extends AuthState {
   @override
@@ -35,7 +32,28 @@ class GetAuthTokenErrorState extends AuthState {
   List<Object?> get props => [error];
 }
 
+class ChangePasswordLoadingState extends AuthState {
+  @override
+  List<Object?> get props => [];
+}
 
+class ChangePasswordLoadedState extends AuthState {
+  final AuthModel resp;
+
+  ChangePasswordLoadedState(this.resp);
+
+  @override
+  List<Object?> get props => [resp];
+}
+
+class ChangePasswordErrorState extends AuthState {
+  final String error;
+
+  ChangePasswordErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
+}
 
 class ShowLoaderLoadedState extends AuthState {
   final bool showLoader;
@@ -54,7 +72,6 @@ class ThemeModeLoadedState extends AuthState {
   @override
   List<Object?> get props => [isDark];
 }
-
 
 class LogoutLoadingState extends AuthState {
   @override
