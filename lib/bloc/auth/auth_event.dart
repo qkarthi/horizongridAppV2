@@ -14,6 +14,15 @@ class GetAuthTokenEvent extends AuthEvent {
   List<Object?> get props => [loginRequest];
 }
 
+class GetAuthTokenWithRefreshEvent extends AuthEvent {
+  final AuthWithRefreshRequest authWithRefreshRequest;
+
+  GetAuthTokenWithRefreshEvent(this.authWithRefreshRequest);
+
+  @override
+  List<Object?> get props => [authWithRefreshRequest];
+}
+
 class ChangePasswordEvent extends AuthEvent {
   final ChangePasswordRequest changePasswordRequest;
 

@@ -362,22 +362,22 @@ class _WidgetDeviceListDashboardScreenState
                     style: TextStyle(
                       color: Colors.grey,
                       fontFamily: AppConstants.poppinsFamily,
-                      fontSize: 15,
+                      fontSize: 12,
                     ),
                   ),
                   TextSpan(
                     text:
-                        deviceList!.userDetails != null &&
-                                deviceList!.userDetails!.lastLogin != null &&
-                                deviceList!.userDetails!.lastLogin! > 0
-                            ? formatTimestamp(
-                              deviceList!.userDetails!.lastLogin,
-                            )
-                            : "-",
+                    deviceList!.userDetails != null &&
+                        deviceList!.userDetails!.lastLogin != null &&
+                        deviceList!.userDetails!.lastLogin! > 0
+                        ? formatTimestamp(
+                      deviceList!.userDetails!.lastLogin,
+                    )
+                        : "-",
                     style: TextStyle(
                       color: switchThemeColorDarkToWhite(),
                       fontFamily: AppConstants.poppinsFamily,
-                      fontSize: 16,
+                      fontSize: 14,
                     ),
                   ),
                 ],
@@ -387,30 +387,32 @@ class _WidgetDeviceListDashboardScreenState
           ],
         ),
         deviceList != null &&
-                deviceList!.deviceDetails != null &&
-                deviceList!.deviceDetails!.length > 2
+            deviceList!.deviceDetails != null &&
+            deviceList!.deviceDetails!.length > 2
             ? GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                setDropDownValuesFunction();
-                _showPriorityDialog(parentDropDown);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-                decoration: BoxDecoration(
-                  color: switchThemeColorDarkToWhite(),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade300, width: 1),
-                ),
-                child: Text(
-                  "Sort",
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: switchThemeColorWhiteToDark(),
-                  ),
-                ),
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            setDropDownValuesFunction();
+            _showPriorityDialog(parentDropDown);
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            decoration: BoxDecoration(
+              color: switchThemeColorDarkToWhite(),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade100, width: 1),
+            ),
+            child: Text(
+              "Sort",
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: AppConstants.poppinsFamily,
+                fontWeight: FontWeight.w500,
+                color: switchThemeColorWhiteToDark(),
               ),
-            )
+            ),
+          ),
+        )
             : Container(),
       ],
     );

@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc() : super(GetAuthTokenInitialState()) {
     on<GetAuthTokenEvent>(getAuthToken);
+    on<GetAuthTokenWithRefreshEvent>(getAuthTokenWithRefreshToken);
     on<ChangePasswordEvent>(changePassword);
     on<ShowAuthLoaderEvent>(getLoaderStatus);
     on<ThemeModeLoaderEvent>(themeMode);
@@ -30,6 +31,22 @@ void getAuthToken(GetAuthTokenEvent event, Emitter<AuthState> emit) async {
     }
   } catch (ex) {
     emit(GetAuthTokenErrorState(ex.toString()));
+  }
+}
+
+void getAuthTokenWithRefreshToken(GetAuthTokenWithRefreshEvent event, Emitter<AuthState> emit) async {
+  try {
+    emit(GetAuthTokenWithRefreshLoadingState());
+    final data = await APIWeb().post(
+      AuthRepo.getAuthTokenWithRefresh(event.authWithRefreshRequest.toJson()),
+    );
+    if (data is ErrorModel) {
+      emit(GetAuthTokenWithRefreshErrorState(data.message!));
+    } else {
+      emit(GetAuthTokenWithRefreshLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetAuthTokenWithRefreshErrorState(ex.toString()));
   }
 }
 

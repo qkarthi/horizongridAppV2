@@ -24,6 +24,25 @@ class AuthRepo {
     );
   }
 
+  static getAuthTokenWithRefresh(Map<String, dynamic> authTokenJson) {
+    return HttpService(
+      url: AppConstants.baseURL + AppConstants.loginApi,
+      body: authTokenJson,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        AuthModel temp = AuthModel.fromJson(baseResponse.data);
+        return temp;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+
   static changePassword(Map<String, dynamic> changePasswordJson) {
     return HttpService(
       url: AppConstants.baseURL + AppConstants.changePasswordApi,

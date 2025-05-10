@@ -3,11 +3,7 @@ class AuthModel {
   final String? refreshToken;
   final String? scope;
 
-  AuthModel({
-    required this.token,
-    required this.refreshToken,
-    this.scope,
-  });
+  AuthModel({required this.token, required this.refreshToken, this.scope});
 
   factory AuthModel.fromJson(Map<String, dynamic> json) {
     return AuthModel(
@@ -18,14 +14,9 @@ class AuthModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'token': token,
-      'refreshToken': refreshToken,
-      'scope': scope,
-    };
+    return {'token': token, 'refreshToken': refreshToken, 'scope': scope};
   }
 }
-
 
 class LoginRequest {
   String? username;
@@ -46,3 +37,18 @@ class LoginRequest {
   }
 }
 
+class AuthWithRefreshRequest {
+  String? refreshToken;
+
+  AuthWithRefreshRequest({this.refreshToken});
+
+  AuthWithRefreshRequest.fromJson(Map<String, dynamic> json) {
+    refreshToken = json['refreshToken'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['refreshToken'] = this.refreshToken;
+    return data;
+  }
+}
