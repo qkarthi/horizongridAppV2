@@ -41,6 +41,12 @@ class _ChangePasswordState extends State<ChangePassword>
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
     final themeMode = await preferenceHelper.getString(
@@ -98,6 +104,8 @@ class _ChangePasswordState extends State<ChangePassword>
 
     return WillPopScope(
       onWillPop: () async {
+        Navigator.pop(context);
+
         return false;
       },
       child: SafeArea(

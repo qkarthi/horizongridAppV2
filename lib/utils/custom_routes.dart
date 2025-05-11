@@ -6,6 +6,7 @@ import '../main.dart';
 import '../screens/account/change_password/change_password.dart';
 import '../screens/account/login/login_screen.dart';
 import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import '../screens/mode/scheduler_list/scheduler_list.dart';
 import '../splash_screen.dart';
 
 class CustomRouter {
@@ -37,6 +38,13 @@ class CustomRouter {
         name: RoutePath.changePasswordScreen,
         builder:
             (BuildContext context, GoRouterState state) => const ChangePassword(),
+      ),
+
+      GoRoute(
+        path: '/scheduleListScreen',
+        name: RoutePath.scheduleListScreen,
+        builder:
+            (BuildContext context, GoRouterState state) => const SchedulerList(),
       ),
 
     ],

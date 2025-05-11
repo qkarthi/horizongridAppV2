@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
@@ -21,6 +22,7 @@ import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 import '../../../model/device/device_edit_request.dart';
 import '../../../model/device/device_list_response.dart';
+import '../../../utils/route_path.dart';
 
 class WidgetDeviceDetails extends StatefulWidget {
   final int screenType;
@@ -1505,52 +1507,58 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               final label = option['label'];
               final icon = option['icon'] as IconData;
 
-              return Container(
-                decoration: BoxDecoration(
+              return GestureDetector(
+                onTap: (){
+                  GoRouter.of(context).pushNamed(RoutePath.scheduleListScreen);
+
+                },
+                child: Container(
+                  decoration: BoxDecoration(
 
 
-                  borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100),
+                    borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100),
 
-                  boxShadow: [
-                BoxShadow(
-                  color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
-                  blurRadius: 1,
+                    boxShadow: [
+                  BoxShadow(
+                    color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
+                    blurRadius: 1,
+                  ),
+                  ],
+
                 ),
-                ],
-
-              ),
 
 
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, size: 40, color: isDark ? Colors.white : CustomColors.primaryColor),
-                      SizedBox(height: 10),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ?  Colors.white : CustomColors.primaryColor
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, size: 40, color: isDark ? Colors.white : CustomColors.primaryColor),
+                        SizedBox(height: 10),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ?  Colors.white : CustomColors.primaryColor
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 10),
-                      Switch(
+                        SizedBox(height: 10),
+                        Switch(
 
-                        activeColor: CustomColors.powerON,
-                        inactiveThumbColor: CustomColors.powerOff,
-                        inactiveTrackColor: Colors.white,
-                        value: toggleStates[label]!,
-                        onChanged: (value) {
-                          setState(() {
-                            toggleStates[label] = value;
-                          });
-                        },
-                      ),
-                    ],
+                          activeColor: CustomColors.powerON,
+                          inactiveThumbColor: CustomColors.powerOff,
+                          inactiveTrackColor: Colors.white,
+                          value: toggleStates[label]!,
+                          onChanged: (value) {
+                            setState(() {
+                              toggleStates[label] = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
