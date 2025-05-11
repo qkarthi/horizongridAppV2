@@ -1497,7 +1497,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
 
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(vertical: 20.0,horizontal: 16),
       child: GridView.count(
         crossAxisCount: 2,
         crossAxisSpacing: 16,
@@ -1515,7 +1515,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-
+                    color:   toggleStates[label]! ?Colors.green:isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
 
                     borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100),
@@ -1535,14 +1535,14 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(icon, size: 40, color: isDark ? Colors.white : CustomColors.primaryColor),
+                        Icon(icon, size: 40, color:toggleStates[label]!?Colors.white: isDark ? Colors.white : CustomColors.primaryColor),
                         SizedBox(height: 10),
                         Text(
                           label,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: isDark ?  Colors.white : CustomColors.primaryColor
+                            color:toggleStates[label]!?Colors.white: isDark ?  Colors.white : CustomColors.primaryColor
                           ),
                         ),
                         SizedBox(height: 10),
@@ -1551,6 +1551,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                           activeColor: CustomColors.powerON,
                           inactiveThumbColor: CustomColors.powerOff,
                           inactiveTrackColor: Colors.white,
+                          activeTrackColor: toggleStates[label]!?Colors.white:Colors.green,
                           value: toggleStates[label]!,
                           onChanged: (value) {
                             setState(() {

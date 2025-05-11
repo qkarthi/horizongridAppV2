@@ -1,7 +1,7 @@
 
 
 class AppConstants{
-  static String appVersion= "1.5";
+  static String appVersion= "1.5.1";
   static String dummyBaseURL= 'https://fakestoreapi.com/';
   // static String baseURL= 'http://qkarthi.asuscomm.com:8873/api/';
   // static String baseSecondURL = 'http://qkarthi.asuscomm.com:8085/';
