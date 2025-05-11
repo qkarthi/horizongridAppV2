@@ -5,14 +5,17 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:intl/intl.dart';
+
 // import 'package:move_to_background/move_to_background.dart';
 
 import '../components/app_minimize.dart';
 import 'custom_colors.dart';
+
 DateTime? currentBackPressTime;
 
 Future<bool> checkNetwork() async {
-  final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
+  final List<ConnectivityResult> connectivityResult =
+      await (Connectivity().checkConnectivity());
   if (connectivityResult.contains(ConnectivityResult.mobile)) {
     return true;
   } else if (connectivityResult.contains(ConnectivityResult.wifi)) {
@@ -26,8 +29,11 @@ willPopScope() {
   if (currentBackPressTime == null ||
       now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
     currentBackPressTime = now;
-    toastMessage("press again to exit", CustomColors.darkPrimaryColor,
-        CustomColors.containerBG);
+    toastMessage(
+      "press again to exit",
+      CustomColors.darkPrimaryColor,
+      CustomColors.containerBG,
+    );
     return;
   }
   AppMinimizer.minimizeApp();
@@ -41,8 +47,8 @@ toastMessage(message, textColor, bgColor) {
     fontSize: 15,
     textColor: textColor,
   );
-
 }
+
 Widget internetConnectError(context) {
   return Container(
     alignment: Alignment.center,
@@ -71,7 +77,6 @@ Widget internetConnectError(context) {
   );
 }
 
-
 // Widget buildCircleProgressLoader(showLoading) {
 //   return Visibility(
 //     visible: showLoading,
@@ -93,6 +98,7 @@ extension StringExtension on String {
     return "${this[0].toUpperCase()}${this.substring(1)}";
   }
 }
+
 String formatTimestamp(int? timestamp) {
   if (timestamp != null) {
     DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
@@ -102,21 +108,42 @@ String formatTimestamp(int? timestamp) {
 }
 
 Widget buildCircleProgressLoader(showLoading, controller, isDark) {
-
   return Visibility(
-      visible: showLoading,
-      child: Container(
-          color: Colors.white54 ,
-        child: Center(
-          child: RotationTransition(
-            turns: controller,
-            child: SvgPicture.asset(
-              isDark ? 'assets/images/logo2.svg' : 'assets/images/logo3.svg', // or use Image.asset() for PNG
-              width: 80,
-              height: 80,
-            ),
+    visible: showLoading,
+    child: Container(
+      color: Colors.white54,
+      child: Center(
+        child: RotationTransition(
+          turns: controller,
+          child: SvgPicture.asset(
+            isDark ? 'assets/images/logo2.svg' : 'assets/images/logo3.svg',
+            // or use Image.asset() for PNG
+            width: 80,
+            height: 80,
           ),
         ),
-      )
+      ),
+    ),
+  );
+}
+
+Widget elevatedButton(onPress, String text, double padding, color, textColor) {
+  return ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      //backgroundColor: CustomColors.primaryColor,
+      backgroundColor: color,
+      padding: EdgeInsets.symmetric(vertical: padding/2, horizontal: padding),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),side: BorderSide(color: color)),
+    ),
+    onPressed: onPress,
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        fontFamily: AppConstants.poppinsFamily,
+        color: textColor,
+      ),
+    ),
   );
 }

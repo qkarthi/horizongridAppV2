@@ -492,13 +492,13 @@ class _WidgetDeviceListDashboardScreenState
           deviceList!.deviceDetails![devicesIndex].appliances!.length;
       appliancesIndex++
     ) {
-      widgetList = widgetDevicesAppliancesList(devicesIndex, appliancesIndex);
+      widgetList = devicesAppliancesList(devicesIndex, appliancesIndex);
     }
 
     return widgetList;
   }
 
-  List<Widget> widgetDevicesAppliancesList(devicesIndex, appliancesIndex) {
+  List<Widget> devicesAppliancesList(devicesIndex, appliancesIndex) {
     final widgetList = <Widget>[
       for (
         int index = 0;
@@ -510,7 +510,7 @@ class _WidgetDeviceListDashboardScreenState
                 .length;
         index++
       )
-        deviceApplianceOnStatusBuilder(
+        deviceOnlineStatusBuilder(
           devicesStatus[devicesIndex].appliancesStatus![index].devicesStatus!,
           deviceList!
               .deviceDetails![devicesIndex]
@@ -525,7 +525,7 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   // online Devices Appliances Status widgets
-  Widget deviceApplianceOnStatusBuilder(
+  Widget deviceOnlineStatusBuilder(
     bool devicesApplianceOn,
     applianceCount,
     devicesIndex,
@@ -721,101 +721,77 @@ class _WidgetDeviceListDashboardScreenState
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: Colors.redAccent,
-                                    width: 0.5,
-                                  ),
-                                  padding: EdgeInsets.symmetric(vertical: 8),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                ),
-                                onPressed: () {
+                              child: elevatedButton(
+                                      () {
                                   Navigator.of(context).pop();
-                                },
-                                child: Text(
-                                  'CANCEL',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    color: Colors.red,
-                                  ),
-                                ),
+                                  },
+                                  "Cancel",
+                                  8,
+                                  Colors.red,
+                                  Colors.white
+
                               ),
                             ),
+
                             SizedBox(width: 16),
                             Expanded(
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: CustomColors.primaryColor,
-                                  padding: EdgeInsets.symmetric(vertical: 8),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                ),
-                                onPressed: () {
-                                  if (dropDownController1.dropDownValue !=
-                                          null &&
-                                      dropDownController2.dropDownValue !=
-                                          null &&
-                                      dropDownController3.dropDownValue !=
-                                          null) {
-                                    for (var element in parentDropDown) {
-                                      int prior =
-                                          dropDownController1
-                                                      .dropDownValue!
-                                                      .value ==
-                                                  element.value
-                                              ? 1
-                                              : dropDownController2
-                                                      .dropDownValue!
-                                                      .value ==
-                                                  element.value
-                                              ? 2
-                                              : dropDownController3
-                                                      .dropDownValue!
-                                                      .value ==
-                                                  element.value
-                                              ? 3
-                                              : 10;
-                                      devicePriority.add(
-                                        DeviceEditRequest(
-                                          prior: prior,
-                                          deviceId: element.value,
+                              child: elevatedButton(
+                                      () {
+                                    if (dropDownController1.dropDownValue !=
+                                        null &&
+                                        dropDownController2.dropDownValue !=
+                                            null &&
+                                        dropDownController3.dropDownValue !=
+                                            null) {
+                                      for (var element in parentDropDown) {
+                                        int prior =
+                                        dropDownController1
+                                            .dropDownValue!
+                                            .value ==
+                                            element.value
+                                            ? 1
+                                            : dropDownController2
+                                            .dropDownValue!
+                                            .value ==
+                                            element.value
+                                            ? 2
+                                            : dropDownController3
+                                            .dropDownValue!
+                                            .value ==
+                                            element.value
+                                            ? 3
+                                            : 10;
+                                        devicePriority.add(
+                                          DeviceEditRequest(
+                                            prior: prior,
+                                            deviceId: element.value,
+                                          ),
+                                        );
+                                      }
+
+                                      BlocProvider.of<DeviceBloc>(
+                                        deviceBlocContext!,
+                                      ).add(
+                                        DeviceEditEvent(
+                                          devicePriority[0],
+                                          devicePriority[0].deviceId!,
+                                          0,
                                         ),
                                       );
+                                      // Save logic
+                                      Navigator.of(context).pop();
+                                    } else {
+                                      Fluttertoast.showToast(
+                                        msg:
+                                        "Please select an option for all dropdown",
+                                      );
                                     }
+                                  },
+                                  "Update",
+                                8,
+                                isDark?Colors.white:CustomColors.primaryColor,
+                                  isDark?Colors.black:Colors.white
 
-                                    BlocProvider.of<DeviceBloc>(
-                                      deviceBlocContext!,
-                                    ).add(
-                                      DeviceEditEvent(
-                                        devicePriority[0],
-                                        devicePriority[0].deviceId!,
-                                        0,
-                                      ),
-                                    );
-                                    // Save logic
-                                    Navigator.of(context).pop();
-                                  } else {
-                                    Fluttertoast.showToast(
-                                      msg:
-                                          "Please select an option for all dropdown",
-                                    );
-                                  }
-                                },
-                                child: Text(
-                                  'Update',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    color: Colors.white,
-                                  ),
-                                ),
                               ),
                             ),
                           ],
