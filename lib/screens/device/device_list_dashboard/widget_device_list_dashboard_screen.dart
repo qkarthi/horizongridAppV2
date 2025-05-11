@@ -332,7 +332,16 @@ class _WidgetDeviceListDashboardScreenState
                       devicesListBuilder(),
                     ],
                   )
-                  : Container(),
+                  : Center(
+                    child: Text("Devices not found...",
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 20,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
         )
         : internetConnectError(context):Container();
   }
@@ -434,10 +443,13 @@ class _WidgetDeviceListDashboardScreenState
     return GestureDetector(
       child: Container(
         padding: EdgeInsets.all(8),
+
         margin: EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200, width: 1),
+          color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+
+          border: Border.all(color:isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

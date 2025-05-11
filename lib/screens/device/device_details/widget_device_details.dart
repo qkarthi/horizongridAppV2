@@ -1466,6 +1466,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
     setState(() {
       themeChangeModeData = themeMode ?? "3";
     });
+    log(themeChangeModeData.toString());
   }
 
 

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/model/device/device_list_response.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
 import '../main.dart';
 import '../screens/account/change_password/change_password.dart';
 import '../screens/account/login/login_screen.dart';
 import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import '../screens/mode/scheduler/scheduler.dart' show SchedulerPage;
 import '../screens/mode/scheduler_list/scheduler_list.dart';
 import '../splash_screen.dart';
 
@@ -45,6 +47,13 @@ class CustomRouter {
         name: RoutePath.scheduleListScreen,
         builder:
             (BuildContext context, GoRouterState state) => const SchedulerList(),
+      ),
+
+      GoRoute(
+        path: '/schedulePageScreen',
+        name: RoutePath.schedulePageScreen,
+        builder:
+            (BuildContext context, GoRouterState state) => const SchedulerPage(),
       ),
 
     ],

@@ -234,7 +234,9 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen> w
                       : (screenType == ScreenTypeEnum.md.index
                       ? buildContentMedium()
                       : buildContentLarge()),
-                  buildCircleProgressLoader(showLoading, _controller, isDark),
+                  Container(
+                      color: Colors.white,
+                      child: buildCircleProgressLoader(showLoading, _controller, isDark)),
                 ],
               ),
             ),

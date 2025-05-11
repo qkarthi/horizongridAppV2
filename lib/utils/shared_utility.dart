@@ -132,7 +132,7 @@ Widget elevatedButton(onPress, String text, double padding, color, textColor) {
     style: ElevatedButton.styleFrom(
       //backgroundColor: CustomColors.primaryColor,
       backgroundColor: color,
-      padding: EdgeInsets.symmetric(vertical: padding/2, horizontal: padding),
+      padding: EdgeInsets.symmetric(vertical: padding/3, horizontal: padding),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),side: BorderSide(color: color)),
     ),
     onPressed: onPress,

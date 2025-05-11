@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
 
 import '../../../service/app_constants.dart';
 import '../../../utils/custom_colors.dart';
@@ -48,10 +50,10 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     return  Column(
       children: [
 
-        SizedBox(height: 10,),
+        SizedBox(height: 20,),
 
         Container(
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.center,
           child: Text(
             'Schedule',
             maxLines: 1,
@@ -60,14 +62,12 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               fontWeight: FontWeight.w500,
               color:  isDark ?  Colors.white : CustomColors.primaryColor,
               overflow: TextOverflow.ellipsis,
-              fontSize: 25,
+              fontSize: 20,
             ),
           ),
         ),
 
         SizedBox(height: 10,),
-
-
         Expanded(
           child: ListView(
             children:  [
@@ -116,61 +116,61 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: Card(
-        color: widget.isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {},
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: Colors.blue,
-                      child: Icon(widget.icon, color: Colors.white),
+    return Card(
+      color: widget.isDark?CustomColors.darkPrimaryColor:Colors.grey.shade50,
+      elevation: 0.2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          GoRouter.of(context).push(RoutePath.schedulePageScreen);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: Colors.blue,
+                    child: Icon(widget.icon, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style:  TextStyle(color: widget.isDark ?  Colors.white : CustomColors.primaryColor,fontFamily: AppConstants.poppinsFamily, fontSize: 18,fontWeight: FontWeight.w500),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        style:  TextStyle(color: widget.isDark ?  Colors.white : CustomColors.primaryColor, fontSize: 20),
-                      ),
-                    ),
-                     Icon(Icons.keyboard_arrow_right, color: widget.isDark ?  Colors.white :CustomColors.primaryColor ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                 Divider(color: widget.isDark ? Colors.white24 : Colors.black26),
-                const SizedBox(height: 5),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.time, style:  TextStyle(color: widget.isDark ? Colors.white70 : CustomColors.darkPrimaryColor, fontSize: 16)),
-                        const SizedBox(height: 4),
-                         Text('Motor1', style: TextStyle(color: widget.isDark ? Colors.white38 : Colors.black38)),
-                      ],
-                    ),
-                    Switch(
-                      value: true,
-                      onChanged: (value) {},
-                      activeColor: CustomColors.powerON,
-                      inactiveThumbColor: CustomColors.powerOff,
-                      inactiveTrackColor: Colors.white,
-                    )
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                   Icon(Icons.keyboard_arrow_right, color: widget.isDark ?  Colors.white :CustomColors.primaryColor ),
+                ],
+              ),
+              const SizedBox(height: 5),
+               Divider(color: widget.isDark ? Colors.white24 : Colors.grey.shade300),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.time, style:  TextStyle(color: widget.isDark ? Colors.white70 : CustomColors.darkPrimaryColor, fontSize: 16,fontFamily: AppConstants.poppinsFamily)),
+                      const SizedBox(height: 4),
+                       Text('Motor1', style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.grey.shade400,fontFamily: AppConstants.poppinsFamily)),
+                    ],
+                  ),
+                  Switch(
+                    value: true,
+                    onChanged: (value) {},
+                    activeColor: CustomColors.powerON,
+                    inactiveThumbColor: CustomColors.powerOff,
+                    inactiveTrackColor: Colors.white,
+                  )
+                ],
+              ),
+            ],
           ),
         ),
       ),

@@ -5,7 +5,7 @@ import 'package:horizon_grid_app/utils/enums.dart';
 Widget buildContentSmall() {
   return SingleChildScrollView(
     child: Container(
-        margin: EdgeInsets.only(left: 0, right: 0, top: 0, bottom: 0),
+        margin: EdgeInsets.only(left: 16, right: 16, top: 0, bottom: 0),
         child: WidgetScheduler(screenType: ScreenTypeEnum.sm.index,
         )),
   );
