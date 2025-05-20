@@ -447,8 +447,7 @@ class _WidgetDeviceListDashboardScreenState
         margin: EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
-
+  
           border: Border.all(color:isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200, width: 1),
         ),
         child: Column(
@@ -497,51 +496,28 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   List<Widget> widgetDevicesAppliancesBuilder(devicesIndex) {
-    List<Widget> widgetList = <Widget>[];
+    List<Widget> widgetList = <Widget>[
     for (
       int appliancesIndex = 0;
       appliancesIndex <
-          deviceList!.deviceDetails![devicesIndex].appliances!.length;
+          devicesStatus[devicesIndex].appliancesStatus!.length;
       appliancesIndex++
-    ) {
-      widgetList = devicesAppliancesList(devicesIndex, appliancesIndex);
-    }
-
-    return widgetList;
-  }
-
-  List<Widget> devicesAppliancesList(devicesIndex, appliancesIndex) {
-    final widgetList = <Widget>[
-      for (
-        int index = 0;
-        index <
-            deviceList!
-                .deviceDetails![devicesIndex]
-                .appliances![appliancesIndex]
-                .a1!
-                .length;
-        index++
-      )
-        deviceOnlineStatusBuilder(
-          devicesStatus[devicesIndex].appliancesStatus![index].devicesStatus!,
-          deviceList!
-              .deviceDetails![devicesIndex]
-              .appliances![appliancesIndex]
-              .a1!
-              .length,
+    )
+      deviceOnlineStatusBuilder(devicesStatus[devicesIndex].appliancesStatus![appliancesIndex].devicesStatus!,
           devicesIndex,
-          appliancesIndex,
-        ),
+          appliancesIndex),
+
     ];
+
     return widgetList;
   }
+
 
   // online Devices Appliances Status widgets
   Widget deviceOnlineStatusBuilder(
     bool devicesApplianceOn,
-    applianceCount,
     devicesIndex,
-    applianceIndex,
+      appliancesIndex,
   ) {
     return Expanded(
       flex: 1,
@@ -554,7 +530,7 @@ class _WidgetDeviceListDashboardScreenState
                   (context) => DeviceDetails(
                     deviceRunning:
                         devicesStatus[devicesIndex]
-                            .appliancesStatus![applianceIndex]
+                            .appliancesStatus![appliancesIndex]
                             .devicesStatus!,
                     deviceData: deviceList!.deviceDetails![devicesIndex],
                     webSocketConnected: socketConnected,
@@ -582,36 +558,88 @@ class _WidgetDeviceListDashboardScreenState
                     ? Colors.green.shade300
                     : Colors.grey.shade100,
           ),
-          child: devicesApplianceOnlineStatus(devicesApplianceOn),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0,bottom: 4),
+                child: Text(
+                  appliancesIndex==0?deviceList!
+                      .deviceDetails![devicesIndex]
+                      .appliances![appliancesIndex].a1![0].name.toString():
+                  deviceList!
+                      .deviceDetails![devicesIndex]
+                      .appliances![appliancesIndex].a2![0].name.toString(),
+                  style: TextStyle(
+                    color: devicesApplianceOn?Colors.white:Colors.black,
+                    fontSize: 13,
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    devicesApplianceOn
+                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                        : SvgPicture.asset("assets/images/well_motor_off.svg"),
+                    SizedBox(height: 5),
+                    Text(
+                      devicesApplianceOn ? "Running" : "Stopped",
+                      style: TextStyle(
+                        color: devicesApplianceOn ? Colors.green.shade700 : Colors.grey,
+                        fontSize: devicesApplianceOn ? 18 : 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0,bottom: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Mode : ",
+                      style: TextStyle(
+                        color: devicesApplianceOn?Colors.white:Colors.black,
+
+                        fontSize: 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      appliancesIndex==0?deviceList!
+                          .deviceDetails![devicesIndex]
+                          .appliances![appliancesIndex].a1![0].mode.toString():
+                      deviceList!
+                          .deviceDetails![devicesIndex]
+                          .appliances![appliancesIndex].a2![0].mode.toString(),
+                      style: TextStyle(
+                        color: devicesApplianceOn?Colors.white:Colors.black,
+
+                        fontSize: 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget devicesApplianceOnlineStatus(bool devicesOn) {
-    return Container(
-      padding: EdgeInsets.all(20),
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          devicesOn
-              ? SvgPicture.asset("assets/images/well_motor_on.svg")
-              : SvgPicture.asset("assets/images/well_motor_off.svg"),
-          SizedBox(height: 5),
-          Text(
-            devicesOn ? "Running" : "Stopped",
-            style: TextStyle(
-              color: devicesOn ? Colors.green.shade700 : Colors.grey,
-              fontSize: devicesOn ? 20 : 16,
-              fontFamily: AppConstants.poppinsFamily,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   //Offline Status Widgets
   Widget deviceOffStatusBuilder(timeStamp, isGenericDevice) {

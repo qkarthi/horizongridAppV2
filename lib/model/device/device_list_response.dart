@@ -6,24 +6,24 @@ class DeviceListResponseModel {
 
   DeviceListResponseModel.fromJson(Map<String, dynamic> json) {
     userDetails = json['userDetails'] != null
-        ? new UserPersonalDetailModel.fromJson(json['userDetails'])
+        ? UserPersonalDetailModel.fromJson(json['userDetails'])
         : null;
     if (json['deviceDetails'] != null) {
       deviceDetails = <DeviceDetailsListModel>[];
       json['deviceDetails'].forEach((v) {
-        deviceDetails!.add(new DeviceDetailsListModel.fromJson(v));
+        deviceDetails!.add(DeviceDetailsListModel.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.userDetails != null) {
-      data['userDetails'] = this.userDetails!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (userDetails != null) {
+      data['userDetails'] = userDetails!.toJson();
     }
-    if (this.deviceDetails != null) {
+    if (deviceDetails != null) {
       data['deviceDetails'] =
-          this.deviceDetails!.map((v) => v.toJson()).toList();
+          deviceDetails!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -45,11 +45,11 @@ class UserPersonalDetailModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['fname'] = this.fname;
-    data['lname'] = this.lname;
-    data['email'] = this.email;
-    data['lastLogin'] = this.lastLogin;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['fname'] = fname;
+    data['lname'] = lname;
+    data['email'] = email;
+    data['lastLogin'] = lastLogin;
     return data;
   }
 }
@@ -107,41 +107,41 @@ class DeviceDetailsListModel {
     lastConnected = json['lastConnected'];
     lastDisconnected = json['lastDisconnected'];
     voltage =
-    json['voltage'] != null ? new Voltage.fromJson(json['voltage']) : null;
+    json['voltage'] != null ? Voltage.fromJson(json['voltage']) : null;
     current =
-    json['current'] != null ? new Current.fromJson(json['current']) : null;
+    json['current'] != null ? Current.fromJson(json['current']) : null;
     if (json['appliances'] != null) {
       appliances = <Appliances>[];
       json['appliances'].forEach((v) {
-        appliances!.add(new Appliances.fromJson(v));
+        appliances!.add(Appliances.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['priority'] = this.priority;
-    data['name'] = this.name;
-    data['template'] = this.template;
-    data['fwVersion'] = this.fwVersion;
-    data['IPaddress'] = this.iPaddress;
-    data['mac'] = this.mac;
-    data['rssi'] = this.rssi;
-    data['wifiNetwork'] = this.wifiNetwork;
-    data['dcron'] = this.dcron;
-    data['status'] = this.status;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['priority'] = priority;
+    data['name'] = name;
+    data['template'] = template;
+    data['fwVersion'] = fwVersion;
+    data['IPaddress'] = iPaddress;
+    data['mac'] = mac;
+    data['rssi'] = rssi;
+    data['wifiNetwork'] = wifiNetwork;
+    data['dcron'] = dcron;
+    data['status'] = status;
     // data['lastActive'] = this.lastActive;
-    data['lastConnected'] = this.lastConnected;
-    data['lastDisconnected'] = this.lastDisconnected;
-    if (this.voltage != null) {
-      data['voltage'] = this.voltage!.toJson();
+    data['lastConnected'] = lastConnected;
+    data['lastDisconnected'] = lastDisconnected;
+    if (voltage != null) {
+      data['voltage'] = voltage!.toJson();
     }
-    if (this.current != null) {
-      data['current'] = this.current!.toJson();
+    if (current != null) {
+      data['current'] = current!.toJson();
     }
-    if (this.appliances != null) {
-      data['appliances'] = this.appliances!.map((v) => v.toJson()).toList();
+    if (appliances != null) {
+      data['appliances'] = appliances!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -159,9 +159,9 @@ class Location {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['lat'] = this.lat;
-    data['lon'] = this.lon;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['lat'] = lat;
+    data['lon'] = lon;
     return data;
   }
 }
@@ -182,11 +182,11 @@ class Weather {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['tem'] = this.tem;
-    data['hum'] = this.hum;
-    data['rain'] = this.rain;
-    data['light'] = this.light;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['tem'] = tem;
+    data['hum'] = hum;
+    data['rain'] = rain;
+    data['light'] = light;
     return data;
   }
 }
@@ -209,12 +209,12 @@ class Voltage {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['r'] = this.r;
-    data['y'] = this.y;
-    data['b'] = this.b;
-    data['hv'] = this.highVoltage;
-    data['lv'] = this.lowVoltage;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['r'] = r;
+    data['y'] = y;
+    data['b'] = b;
+    data['hv'] = highVoltage;
+    data['lv'] = lowVoltage;
     return data;
   }
 }
@@ -233,10 +233,10 @@ class Current {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['r'] = this.r;
-    data['y'] = this.y;
-    data['b'] = this.b;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['r'] = r;
+    data['y'] = y;
+    data['b'] = b;
     return data;
   }
 }
@@ -251,24 +251,24 @@ class Appliances {
     if (json['a1'] != null) {
       a1 = <ApplyModel>[];
       json['a1'].forEach((v) {
-        a1!.add(new ApplyModel.fromJson(v));
+        a1!.add(ApplyModel.fromJson(v));
       });
     }
     if (json['a2'] != null) {
       a2 = <ApplyModel>[];
       json['a2'].forEach((v) {
-        a2!.add(new ApplyModel.fromJson(v));
+        a2!.add(ApplyModel.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.a1 != null) {
-      data['a1'] = this.a1!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (a1 != null) {
+      data['a1'] = a1!.map((v) => v.toJson()).toList();
     }
-    if (this.a2 != null) {
-      data['a2'] = this.a2!.map((v) => v.toJson()).toList();
+    if (a2 != null) {
+      data['a2'] = a2!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -313,29 +313,29 @@ class ApplyModel {
     if (json['scheduler'] != null) {
       scheduler = <Scheduler>[];
       json['scheduler'].forEach((v) {
-        scheduler!.add(new Scheduler.fromJson(v));
+        scheduler!.add(Scheduler.fromJson(v));
       });
     }
 
-    timer = json['timer'] != null ? new Timers.fromJson(json['timer']) : null;
+    timer = json['timer'] != null ? Timers.fromJson(json['timer']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['icon'] = this.icon;
-    data['status'] = this.status;
-    data['staEventTs'] = this.staEventTs;
-    data['dryrun'] = this.dryrun;
-    data['overload'] = this.overload;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['name'] = name;
+    data['icon'] = icon;
+    data['status'] = status;
+    data['staEventTs'] = staEventTs;
+    data['dryrun'] = dryrun;
+    data['overload'] = overload;
     // data['autoOn'] = this.autoOn;
-    data['startupDelay'] = this.startupDelay;
-    data['mode'] = this.mode;
-    if (this.scheduler != null) {
-      data['scheduler'] = this.scheduler!.map((v) => v.toJson()).toList();
+    data['startupDelay'] = startupDelay;
+    data['mode'] = mode;
+    if (scheduler != null) {
+      data['scheduler'] = scheduler!.map((v) => v.toJson()).toList();
     }
-    if (this.timer != null) {
-      data['timer'] = this.timer!.toJson();
+    if (timer != null) {
+      data['timer'] = timer!.toJson();
     }
     return data;
   }
@@ -379,28 +379,28 @@ class A1 {
     if (json['scheduler'] != null) {
       scheduler = <Scheduler>[];
       json['scheduler'].forEach((v) {
-        scheduler!.add(new Scheduler.fromJson(v));
+        scheduler!.add(Scheduler.fromJson(v));
       });
     }
-    timer = json['timer'] != null ? new Timers.fromJson(json['timer']) : null;
+    timer = json['timer'] != null ? Timers.fromJson(json['timer']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['icon'] = this.icon;
-    data['status'] = this.status;
-    data['staEventTs'] = this.staEventTs;
-    data['dryrun'] = this.dryrun;
-    data['overload'] = this.overload;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['name'] = name;
+    data['icon'] = icon;
+    data['status'] = status;
+    data['staEventTs'] = staEventTs;
+    data['dryrun'] = dryrun;
+    data['overload'] = overload;
     // data['autoOn'] = this.autoOn;
-    data['startupDelay'] = this.startupDelay;
-    data['mode'] = this.mode;
-    if (this.scheduler != null) {
-      data['scheduler'] = this.scheduler!.map((v) => v.toJson()).toList();
+    data['startupDelay'] = startupDelay;
+    data['mode'] = mode;
+    if (scheduler != null) {
+      data['scheduler'] = scheduler!.map((v) => v.toJson()).toList();
     }
-    if (this.timer != null) {
-      data['timer'] = this.timer!.toJson();
+    if (timer != null) {
+      data['timer'] = timer!.toJson();
     }
     return data;
   }
@@ -445,28 +445,28 @@ class A2 {
     if (json['scheduler'] != null) {
       scheduler = <Scheduler>[];
       json['scheduler'].forEach((v) {
-        scheduler!.add(new Scheduler.fromJson(v));
+        scheduler!.add(Scheduler.fromJson(v));
       });
     }
-    timer = json['timer'] != null ? new Timers.fromJson(json['timer']) : null;
+    timer = json['timer'] != null ? Timers.fromJson(json['timer']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['icon'] = this.icon;
-    data['status'] = this.status;
-    data['staEventTs'] = this.staEventTs;
-    data['dryrun'] = this.dryrun;
-    data['overload'] = this.overload;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['name'] = name;
+    data['icon'] = icon;
+    data['status'] = status;
+    data['staEventTs'] = staEventTs;
+    data['dryrun'] = dryrun;
+    data['overload'] = overload;
     // data['autoOn'] = this.autoOn;
-    data['startupDelay'] = this.startupDelay;
-    data['mode'] = this.mode;
-    if (this.scheduler != null) {
-      data['scheduler'] = this.scheduler!.map((v) => v.toJson()).toList();
+    data['startupDelay'] = startupDelay;
+    data['mode'] = mode;
+    if (scheduler != null) {
+      data['scheduler'] = scheduler!.map((v) => v.toJson()).toList();
     }
-    if (this.timer != null) {
-      data['timer'] = this.timer!.toJson();
+    if (timer != null) {
+      data['timer'] = timer!.toJson();
     }
     return data;
   }
@@ -492,13 +492,13 @@ class Scheduler {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['s1'] = this.s1;
-    data['s2'] = this.s2;
-    data['s3'] = this.s3;
-    data['s4'] = this.s4;
-    data['s5'] = this.s5;
-    data['s6'] = this.s6;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['s1'] = s1;
+    data['s2'] = s2;
+    data['s3'] = s3;
+    data['s4'] = s4;
+    data['s5'] = s5;
+    data['s6'] = s6;
     return data;
   }
 }
@@ -517,10 +517,10 @@ class Timers {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['basicOnTimer'] = this.basicOnTimer;
-    data['basicOffTimer'] = this.basicOffTimer;
-    data['cyclic'] = this.cyclic;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['basicOnTimer'] = basicOnTimer;
+    data['basicOffTimer'] = basicOffTimer;
+    data['cyclic'] = cyclic;
     return data;
   }
 }
