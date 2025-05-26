@@ -8,6 +8,7 @@ import '../../../bloc/device/device_state.dart';
 import '../../../components/responsive/orientation_layout.dart';
 import '../../../components/responsive/screen_type_layouts.dart';
 import '../../../components/text_scale_factor_clamper.dart';
+import '../../../model/device/device_list_response.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/custom_images.dart';
 import '../../../utils/enums.dart';
@@ -16,7 +17,8 @@ import '../../../utils/shared_utility.dart';
 import '../../mode/scheduler_list/scheduler_list_layout.dart';
 
 class SchedulerList extends StatefulWidget {
-  const SchedulerList({super.key});
+  const SchedulerList({super.key,required this.deviceData});
+  final DeviceDetailsListModel? deviceData;
 
   @override
   State<SchedulerList> createState() => _SchedulerListState();

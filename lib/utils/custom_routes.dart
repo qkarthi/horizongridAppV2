@@ -45,8 +45,10 @@ class CustomRouter {
       GoRoute(
         path: '/scheduleListScreen',
         name: RoutePath.scheduleListScreen,
-        builder:
-            (BuildContext context, GoRouterState state) => const SchedulerList(),
+        builder:(BuildContext context, GoRouterState state) {
+          final deviceData = state.extra as DeviceDetailsListModel; // Use your actual data type
+          return SchedulerList(deviceData: deviceData);
+        },
       ),
 
       GoRoute(

@@ -6,8 +6,13 @@ class AppConstants{
   // static String baseURL= 'http://qkarthi.asuscomm.com:8873/api/';
   // static String baseSecondURL = 'http://qkarthi.asuscomm.com:8085/';
 
-  static String baseURL= 'http://horizongrid.in:8873/api/';
-  static String baseSecondURL = 'http://horizongrid.in:8085/';
+  //static String baseURL= 'http://horizongrid.in:8873/api/';
+  //static String baseSecondURL = 'http://horizongrid.in:8085/';
+
+
+  static String baseURL= 'https://dashboard.horizongrid.in/api/';
+  static String baseSecondURL = 'https://api.horizongrid.in/';
+
   static String token= '';
 
   static bool isDeviceScreen= false;

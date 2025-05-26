@@ -305,7 +305,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
   // }
 
   Widget buildTabMode() {
-    return DeviceModeTab();
+    return DeviceModeTab(deviceData: widget.deviceData!);
   }
 
   Widget buildTabSettings() {
@@ -1724,7 +1724,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 }
 
 class DeviceModeTab extends StatefulWidget {
-  const DeviceModeTab({super.key});
+  const DeviceModeTab({super.key,required this.deviceData,});
+
+  final DeviceDetailsListModel? deviceData;
+
 
   @override
   State<DeviceModeTab> createState() => _DeviceModeTabState();
@@ -1789,7 +1792,11 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
               return GestureDetector(
                 onTap: () {
-                  GoRouter.of(context).pushNamed(RoutePath.scheduleListScreen);
+                  if(label == "Schedule")
+                    {
+                      GoRouter.of(context).pushNamed(RoutePath.scheduleListScreen, extra : widget.deviceData);
+                    }
+
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -1849,21 +1856,37 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                           ),
                         ),
                         SizedBox(height: 10),
-                        Switch(
+                        // Switch(
+                        //   activeColor: CustomColors.powerON,
+                        //   inactiveThumbColor: CustomColors.powerOff,
+                        //   inactiveTrackColor: Colors.white,
+                        //   activeTrackColor:
+                        //       toggleStates[label]!
+                        //           ? Colors.white
+                        //           : Colors.green,
+                        //   value: toggleStates[label]!,
+                        //   onChanged: (value) {
+                        //     setState(() {
+                        //       toggleStates[label] = value;
+                        //     });
+                        //   },
+                        // ),
+
+                        Radio<bool>(
+                          value: true,
+                          groupValue: toggleStates[label],
                           activeColor: CustomColors.powerON,
-                          inactiveThumbColor: CustomColors.powerOff,
-                          inactiveTrackColor: Colors.white,
-                          activeTrackColor:
-                              toggleStates[label]!
-                                  ? Colors.white
-                                  : Colors.green,
-                          value: toggleStates[label]!,
-                          onChanged: (value) {
+                          onChanged: toggleStates[label]! ? null : (value) {
                             setState(() {
-                              toggleStates[label] = value;
+
+                              log(label);
+                              //toggleStates[label] = true;
+                              toggleStates.updateAll((key, _) => key == label);
                             });
                           },
                         ),
+
+
                       ],
                     ),
                   ),
