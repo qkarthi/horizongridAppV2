@@ -142,7 +142,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
         listenerDevice(context, state);
       },
       builder: (context, DeviceState state) {
-        deviceBlocContext=context;
+        deviceBlocContext = context;
         return internetConnected
             ? deviceOnline
                 ? buildDeviceDetailsTab()
@@ -887,7 +887,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   tabChange(value);
                 });
               },
-              children: [buildTabMotor1(), buildTabMotor2()],
+              children: [
+                buildTabMotor1(),
+                if (deviceData != null &&
+                    deviceData!.appliances != null &&
+                    deviceData!.appliances![0].a2 != null)
+                  buildTabMotor2(),
+              ],
             ),
           ),
         ],
@@ -978,14 +984,16 @@ class DeviceControlMotorDetails extends StatefulWidget {
   final DeviceDetailsListModel? deviceData;
   final Function setDeviceRunningStatus;
   final Function setDeviceDetails;
-final BuildContext blocContext;
+  final BuildContext blocContext;
+
   const DeviceControlMotorDetails({
     super.key,
     required this.deviceRunning,
     this.deviceData,
     required this.deviceNo,
     required this.setDeviceRunningStatus,
-    required this.setDeviceDetails, required this.blocContext,
+    required this.setDeviceDetails,
+    required this.blocContext,
   });
 
   @override
@@ -1007,11 +1015,21 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   final player = AudioPlayer();
   WebsocketSingleton? websocketSingleton = WebsocketSingleton.getInstance();
+  Current? current;
+  String? cr;
+  String? cb;
+  String? cy;
 
   @override
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
+    current = Current(
+      b: deviceData!.current!.b,
+      y: deviceData!.current!.y,
+      r: deviceData!.current!.r,
+    );
+
     blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
@@ -1158,9 +1176,32 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
           }
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curb != null &&
+              socketElement.latest!.tIMESERIES!.curb!.value != null &&
+              socketElement.latest!.tIMESERIES!.curb!.value!.isNotEmpty) {
+            cb = socketElement.latest!.tIMESERIES!.curb!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.cury != null &&
+              socketElement.latest!.tIMESERIES!.cury!.value != null &&
+              socketElement.latest!.tIMESERIES!.cury!.value!.isNotEmpty) {
+            cy = socketElement.latest!.tIMESERIES!.cury!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curr != null &&
+              socketElement.latest!.tIMESERIES!.curr!.value != null &&
+              socketElement.latest!.tIMESERIES!.curr!.value!.isNotEmpty) {
+            cr = socketElement.latest!.tIMESERIES!.curr!.value!;
+          }
         }
       }
     }
+    setState(() {
+      current = Current(r: cr, y: cy, b: cb);
+    });
   }
 
   @override
@@ -1347,18 +1388,18 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          if(widget.deviceNo ==1)
-          deviceCurrentBuilder(
-            bgColor: Colors.red,
-            current:
-                deviceData != null &&
-                        deviceData!.current != null &&
-                        deviceData!.current!.r != null &&
-                        deviceData!.current!.r!.isNotEmpty
-                    ? deviceData!.current!.r.toString()
-                    : "0",
-            title: "R"
-          ),
+          if (widget.deviceNo == 1)
+            deviceCurrentBuilder(
+              bgColor: Colors.red,
+              current:
+                  deviceData != null &&
+                          deviceData!.current != null &&
+                          deviceData!.current!.r != null &&
+                          deviceData!.current!.r!.isNotEmpty
+                      ? deviceData!.current!.r.toString()
+                      : "0",
+              title: "R",
+            ),
           const SizedBox(width: 15),
           deviceCurrentBuilder(
             bgColor: Color(0xFFFFAA32),
@@ -1366,33 +1407,37 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 deviceRunning &&
                         deviceData != null &&
                         deviceData!.current != null &&
-                        deviceData!.current!.b != null &&
-                        deviceData!.current!.b!.isNotEmpty
-                    ? deviceData!.current!.b.toString()
+                        deviceData!.current!.y != null &&
+                        deviceData!.current!.y!.isNotEmpty
+                    ? deviceData!.current!.y.toString()
                     : "0",
-            title: "Y"
+            title: "Y",
           ),
           const SizedBox(width: 15),
-          if(widget.deviceNo ==1)
-          deviceCurrentBuilder(
-            bgColor: Colors.blue,
-            current:
-                deviceData != null &&
-                        deviceData!.current != null &&
-                        deviceData!.current!.b != null &&
-                        deviceData!.current!.b!.isNotEmpty
-                    ? deviceData!.current!.b.toString()
-                    : "0",
-            title: "B"
-          ),
+          if (widget.deviceNo == 1)
+            deviceCurrentBuilder(
+              bgColor: Colors.blue,
+              current:
+                  deviceData != null &&
+                          deviceData!.current != null &&
+                          deviceData!.current!.b != null &&
+                          deviceData!.current!.b!.isNotEmpty
+                      ? deviceData!.current!.b.toString()
+                      : "0",
+              title: "B",
+            ),
         ],
       ),
     );
   }
 
-  Widget deviceCurrentBuilder({Color? bgColor, String? current,String? title}) {
+  Widget deviceCurrentBuilder({
+    Color? bgColor,
+    String? current,
+    String? title,
+  }) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical:8, horizontal: 20),
+      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.grey.shade200,
         border: Border.all(color: Colors.grey.shade200, width: 1),
@@ -1554,16 +1599,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             message: 'Do you want to turn OFF the motor?',
             confirmText: 'Yes',
             cancelText: 'Keep On',
+
             onConfirm: () async {
               BlocProvider.of<DeviceBloc>(
-                context,
+                widget.blocContext,
               ).add(ShowDeviceAuthLoaderEvent(true));
               Navigator.of(context).pop();
               await Future.delayed(Duration(seconds: 5), () {});
               offTimer = Timer(Duration(seconds: 20), () {
                 if (!offTimer!.isActive) {
                   BlocProvider.of<DeviceBloc>(
-                    context,
+                    widget.blocContext,
                   ).add(ShowDeviceAuthLoaderEvent(false));
                   Fluttertoast.showToast(
                     msg:
@@ -1604,7 +1650,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               cancelText: 'Cancel',
               onConfirm: () async {
                 BlocProvider.of<DeviceBloc>(
-                  context,
+                  widget.blocContext,
                 ).add(ShowDeviceAuthLoaderEvent(true));
                 Navigator.of(context).pop();
 
@@ -1613,7 +1659,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 onTimer = Timer(Duration(seconds: 20), () {
                   if (!onTimer!.isActive) {
                     BlocProvider.of<DeviceBloc>(
-                      context,
+                      widget.blocContext,
                     ).add(ShowDeviceAuthLoaderEvent(false));
                     Fluttertoast.showToast(
                       msg:
@@ -1622,7 +1668,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   }
                 });
                 BlocProvider.of<DeviceBloc>(
-                    widget.blocContext,
+                  widget.blocContext,
                 ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
               },
               onCancel: () {
@@ -1724,10 +1770,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 }
 
 class DeviceModeTab extends StatefulWidget {
-  const DeviceModeTab({super.key,required this.deviceData,});
+  const DeviceModeTab({super.key, required this.deviceData});
 
   final DeviceDetailsListModel? deviceData;
-
 
   @override
   State<DeviceModeTab> createState() => _DeviceModeTabState();
@@ -1792,11 +1837,12 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
               return GestureDetector(
                 onTap: () {
-                  if(label == "Schedule")
-                    {
-                      GoRouter.of(context).pushNamed(RoutePath.scheduleListScreen, extra : widget.deviceData);
-                    }
-
+                  if (label == "Schedule") {
+                    GoRouter.of(context).pushNamed(
+                      RoutePath.scheduleListScreen,
+                      extra: widget.deviceData,
+                    );
+                  }
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -1856,6 +1902,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                           ),
                         ),
                         SizedBox(height: 10),
+
                         // Switch(
                         //   activeColor: CustomColors.powerON,
                         //   inactiveThumbColor: CustomColors.powerOff,
@@ -1871,22 +1918,23 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                         //     });
                         //   },
                         // ),
-
                         Radio<bool>(
                           value: true,
                           groupValue: toggleStates[label],
                           activeColor: CustomColors.powerON,
-                          onChanged: toggleStates[label]! ? null : (value) {
-                            setState(() {
-
-                              log(label);
-                              //toggleStates[label] = true;
-                              toggleStates.updateAll((key, _) => key == label);
-                            });
-                          },
+                          onChanged:
+                              toggleStates[label]!
+                                  ? null
+                                  : (value) {
+                                    setState(() {
+                                      log(label);
+                                      //toggleStates[label] = true;
+                                      toggleStates.updateAll(
+                                        (key, _) => key == label,
+                                      );
+                                    });
+                                  },
                         ),
-
-
                       ],
                     ),
                   ),

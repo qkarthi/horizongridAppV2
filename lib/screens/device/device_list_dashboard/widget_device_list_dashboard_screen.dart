@@ -171,7 +171,8 @@ class _WidgetDeviceListDashboardScreenState
                 devicesElement.id.toString(): {
                   "TIME_SERIES":
                       devicesElement.appliances!.length == 1
-                          ? ["a1sta", "volr", "voly", "volb", "curb"]
+                          ? ["a1sta", "volr", "voly", "volb", "curb""cury",
+                        "curr"]
                           : [
                             "a1sta",
                             "a2sta"
@@ -179,6 +180,8 @@ class _WidgetDeviceListDashboardScreenState
                             "voly",
                             "volb",
                             "curb",
+                            "cury",
+                            "curr",
                           ],
                 },
               }.entries,
