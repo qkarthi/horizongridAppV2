@@ -1,0 +1,1 @@
+// hum, temp, wind direc, wind speed

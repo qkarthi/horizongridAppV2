@@ -2,28 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
+import '../../../model/device/device_list_response.dart';
 import '../../../service/app_constants.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/shared_preference.dart';
 
 class WidgetSchedulerList extends StatefulWidget {
-  const WidgetSchedulerList({super.key, required this.screenType});
+  const WidgetSchedulerList({
+    super.key,
+    required this.screenType,
+    this.deviceData,
+  });
+
   final int screenType;
+  final DeviceDetailsListModel? deviceData;
 
   @override
   State<WidgetSchedulerList> createState() => _WidgetSchedulerListState();
 }
 
 class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
-
-
   bool isDark = false;
   String themeChangeModeData = "3";
+  List<Scheduler>? schedulerList = [];
 
   @override
   void initState() {
     getThemeData();
     super.initState();
+
+    schedulerList = widget.deviceData!.appliances![0].a1![0].scheduler;
   }
 
   getThemeData() async {
@@ -37,50 +45,63 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
-    return  Column(
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
+    return Column(
       children: [
-
-        SizedBox(height: 20,),
+        SizedBox(height: 20),
 
         Container(
           alignment: Alignment.center,
           child: Text(
             'Schedule',
             maxLines: 1,
-            style:  TextStyle(
+            style: TextStyle(
               fontFamily: AppConstants.poppinsFamily,
               fontWeight: FontWeight.w500,
-              color:  isDark ?  Colors.white : CustomColors.primaryColor,
+              color: isDark ? Colors.white : CustomColors.primaryColor,
               overflow: TextOverflow.ellipsis,
               fontSize: 20,
             ),
           ),
         ),
 
-        SizedBox(height: 10,),
+        SizedBox(height: 10),
+
         Expanded(
-          child: ListView(
-            children:  [
-              SleepWakeExpansionTile(title: '08:15 AM - 12:30 PM', icon: Icons.schedule,initiallyExpanded: true, isDark : isDark, time:"Everyday"),
-              SleepWakeExpansionTile(title: '01:15 PM - 04:30 PM', icon: Icons.schedule , initiallyExpanded: true,  isDark : isDark, time: "Mon, Wed, Fri"),
-            ],
+          child: ListView.builder(
+            itemCount: schedulerList!.length,
+            physics: NeverScrollableScrollPhysics(),
+            itemBuilder: (BuildContext conTxt, int index) {
+              return SleepWakeExpansionTile(
+                title: '08:15 AM - 12:30 PM',
+                icon: Icons.schedule,
+                initiallyExpanded: true,
+                isDark: isDark,
+                time: "Everyday",
+              );
+            },
           ),
         ),
+
+        // Expanded(
+        //   child: ListView(
+        //     children:  [
+        //       SleepWakeExpansionTile(title: '01:15 PM - 04:30 PM', icon: Icons.schedule , initiallyExpanded: true,  isDark : isDark, time: "Mon, Wed, Fri"),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }
 }
-
 
 class SleepWakeExpansionTile extends StatefulWidget {
   final String title;
@@ -95,7 +116,7 @@ class SleepWakeExpansionTile extends StatefulWidget {
     required this.icon,
     this.initiallyExpanded = false,
     this.isDark = false,
-    required this.time
+    required this.time,
   });
 
   @override
@@ -103,13 +124,11 @@ class SleepWakeExpansionTile extends StatefulWidget {
 }
 
 class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
-
   bool initiallyExpanded = true;
 
   @override
   void initState() {
     // TODO: implement initState
-
 
     super.initState();
   }
@@ -117,7 +136,8 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: widget.isDark?CustomColors.darkPrimaryColor:Colors.grey.shade50,
+      color:
+          widget.isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade50,
       elevation: 0.2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
@@ -141,14 +161,30 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                   Expanded(
                     child: Text(
                       widget.title,
-                      style:  TextStyle(color: widget.isDark ?  Colors.white : CustomColors.primaryColor,fontFamily: AppConstants.poppinsFamily, fontSize: 18,fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        color:
+                            widget.isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                   Icon(Icons.keyboard_arrow_right, color: widget.isDark ?  Colors.white :CustomColors.primaryColor ),
+                  Icon(
+                    Icons.keyboard_arrow_right,
+                    color:
+                        widget.isDark
+                            ? Colors.white
+                            : CustomColors.primaryColor,
+                  ),
                 ],
               ),
               const SizedBox(height: 5),
-               Divider(color: widget.isDark ? Colors.white24 : Colors.grey.shade300),
+              Divider(
+                color: widget.isDark ? Colors.white24 : Colors.grey.shade300,
+              ),
               const SizedBox(height: 5),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -156,9 +192,28 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.time, style:  TextStyle(color: widget.isDark ? Colors.white70 : CustomColors.darkPrimaryColor, fontSize: 16,fontFamily: AppConstants.poppinsFamily)),
+                      Text(
+                        widget.time,
+                        style: TextStyle(
+                          color:
+                              widget.isDark
+                                  ? Colors.white70
+                                  : CustomColors.darkPrimaryColor,
+                          fontSize: 16,
+                          fontFamily: AppConstants.poppinsFamily,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                       Text('Motor1', style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.grey.shade400,fontFamily: AppConstants.poppinsFamily)),
+                      Text(
+                        'Motor1',
+                        style: TextStyle(
+                          color:
+                              widget.isDark
+                                  ? Colors.white54
+                                  : Colors.grey.shade400,
+                          fontFamily: AppConstants.poppinsFamily,
+                        ),
+                      ),
                     ],
                   ),
                   Switch(
@@ -167,7 +222,7 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                     activeColor: CustomColors.powerON,
                     inactiveThumbColor: CustomColors.powerOff,
                     inactiveTrackColor: Colors.white,
-                  )
+                  ),
                 ],
               ),
             ],
@@ -177,4 +232,3 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
     );
   }
 }
-

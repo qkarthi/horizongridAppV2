@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +40,9 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
       vsync: this,
     )..repeat();
     getThemeData();
+
+    log(widget.deviceData!.toJson().toString() + "wewew");
+
 
     super.initState();
   }
@@ -165,10 +170,10 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
             body: Stack(
               children: [
                 screenType == ScreenTypeEnum.sm.index
-                    ? buildContentSmall()
+                    ? buildContentSmall(widget.deviceData!)
                     : (screenType == ScreenTypeEnum.md.index
-                    ? buildContentMedium()
-                    : buildContentLarge()),
+                    ? buildContentMedium(widget.deviceData!)
+                    : buildContentLarge(widget.deviceData!)),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],
             ),

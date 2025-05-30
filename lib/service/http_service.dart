@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../main.dart';
 import '../utils/shared_preference.dart';
 import '../utils/shared_utility.dart';
+import 'app_constants.dart';
 
 class HttpService<T> {
   final String? url;
@@ -28,7 +29,7 @@ class APIWeb {
 
             var request = http.Request(
                 'GET',
-                Uri.parse("http://horizongrid.in:8085/getData"),
+                Uri.parse("${AppConstants.baseSecondURL}getData"),
               )
               ..headers.addAll({
                 "Authorization": "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
