@@ -8,6 +8,9 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../bloc/auth/auth_bloc.dart';
@@ -138,56 +141,126 @@ class _WidgetDeviceListDashboardScreenState
         }
         // Api Response
         deviceList!.deviceDetails!.sort(
-          (a, b) => (a.priority ?? 9999).compareTo(b.priority ?? 9999),
+          (a, b) => (a.priority != null && a.priority.toString().isNotEmpty ?a.priority: 9999).compareTo(b.priority != null && b.priority.toString().isNotEmpty ?b.priority: 9999),
         );
         for (var devicesElement in deviceList!.deviceDetails!) {
-          List<String> appliance = [];
           devicesElement.status = deviceOffline.contains(devicesElement.id)?false:devicesElement.status;
-          if (devicesElement.appliances != null &&
-              devicesElement.appliances!.isNotEmpty) {
-            for (var appliancesElement in devicesElement.appliances!) {
-              for (
+
+
+          if(devicesElement.template.toString() == TemplateEnum.HGWC3P1MV1_0.value){
+            log("subahs");
+            DeviceFWMC3P1MV1 deviceFWMC3P1MV1=DeviceFWMC3P1MV1.fromJson(devicesElement.toJson());
+            if (deviceFWMC3P1MV1.appliances != null &&
+                deviceFWMC3P1MV1.appliances!.isNotEmpty) {
+              for (var appliancesElement in devicesElement.appliances!) {
+                for (
                 int index = 0;
                 index < appliancesElement.a1!.length;
                 index++
-              ) {
-                devicesStatus.add(
-                  ManageDevices(
-                    id: devicesElement.id.toString(),
-                    appliancesStatus: [
-                      ManageDeviceApplianceStatus(
-                        devicesStatus:
-                            appliancesElement.a1![index].status == "1",
-                        id: "a${index + 1}sta",
-                      ),
-                    ],
-                  ),
-                );
+                ) {
+                  devicesStatus.add(
+                    ManageDevices(
+                      id: devicesElement.id.toString(),
+                      appliancesStatus: [
+                        ManageDeviceApplianceStatus(
+                          devicesStatus:
+                          appliancesElement.a1![index].status == "1",
+                          id: "a${index + 1}sta",
+                        ),
+                      ],
+                    ),
+                  );
+                }
               }
-            }
 
-            data.addEntries(
-              {
-                devicesElement.id.toString(): {
-                  "TIME_SERIES":
-                      devicesElement.appliances!.length == 1
-                          ? ["a1sta", "volr", "voly", "volb", "curb""cury",
-                        "curr"]
-                          : [
-                            "a1sta",
-                            "a2sta"
-                                "volr",
-                            "voly",
-                            "volb",
-                            "curb",
-                            "cury",
-                            "curr",
-                          ],
-                },
-              }.entries,
-            );
-          } else {
-            appliance.add("0");
+              data.addEntries(
+                {
+                  devicesElement.id.toString(): {
+                    "TIME_SERIES":
+                    devicesElement.appliances!.length == 1
+                        ? ["a1sta", "volr", "voly", "volb", "curb""cury",
+                      "curr"]
+                        : [
+                      "a1sta",
+                      "a2sta"
+                          "volr",
+                      "voly",
+                      "volb",
+                      "curb",
+                      "cury",
+                      "curr",
+                    ],
+                  },
+                }.entries,
+              );
+            } else {
+              devicesStatus.add(
+                ManageDevices(
+                  id: "0",
+                  appliancesStatus: [
+                    ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+                  ],
+                ),
+              );
+            }
+          }
+         else if(devicesElement.template.toString() == TemplateEnum.HGWC3P2MV1_0.value){
+            DeviceHGWC3P2MV1 deviceHGWC3P2MV1=DeviceHGWC3P2MV1.fromJson(devicesElement.toJson());
+            if (deviceHGWC3P2MV1.appliances != null &&
+                deviceHGWC3P2MV1.appliances!.isNotEmpty) {
+              for (var appliancesElement in devicesElement.appliances!) {
+                for (
+                int index = 0;
+                index < appliancesElement.a1!.length;
+                index++
+                ) {
+                  devicesStatus.add(
+                    ManageDevices(
+                      id: devicesElement.id.toString(),
+                      appliancesStatus: [
+                        ManageDeviceApplianceStatus(
+                          devicesStatus:
+                          appliancesElement.a1![index].status == "1",
+                          id: "a${index + 1}sta",
+                        ),
+                      ],
+                    ),
+                  );
+                }
+              }
+
+              data.addEntries(
+                {
+                  devicesElement.id.toString(): {
+                    "TIME_SERIES":
+                    devicesElement.appliances!.length == 1
+                        ? ["a1sta", "volr", "voly", "volb", "curb""cury",
+                      "curr"]
+                        : [
+                      "a1sta",
+                      "a2sta"
+                          "volr",
+                      "voly",
+                      "volb",
+                      "curb",
+                      "cury",
+                      "curr",
+                    ],
+                  },
+                }.entries,
+              );
+            } else {
+              devicesStatus.add(
+                ManageDevices(
+                  id: "0",
+                  appliancesStatus: [
+                    ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+                  ],
+                ),
+              );
+            }
+          }
+          else{
             devicesStatus.add(
               ManageDevices(
                 id: "0",
@@ -198,6 +271,9 @@ class _WidgetDeviceListDashboardScreenState
             );
           }
         }
+
+        log(devicesStatus.length.toString()+"Length");
+        log(data.length.toString()+"Length");
         setState(() {
           clearDeviceOfflineList=true;
         });
@@ -335,13 +411,16 @@ class _WidgetDeviceListDashboardScreenState
                       devicesListBuilder(),
                     ],
                   )
-                  : Center(
-                    child: Text("Devices not found...",
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 20,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
+                  : Container(
+                height: MediaQuery.of(context).size.height * 0.85,
+                    child: Center(
+                      child: Text("Devices not found...",
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 20,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ),
@@ -434,7 +513,6 @@ class _WidgetDeviceListDashboardScreenState
     return ListView.builder(
       itemCount: deviceList!.deviceDetails!.length,
       physics: NeverScrollableScrollPhysics(),
-
       shrinkWrap: true,
       itemBuilder: (context, index) {
         return devices(index);
@@ -611,7 +689,6 @@ class _WidgetDeviceListDashboardScreenState
                       "Mode : ",
                       style: TextStyle(
                         color: devicesApplianceOn?Colors.white:Colors.black,
-
                         fontSize: 14,
                         fontFamily: AppConstants.poppinsFamily,
                         fontWeight: FontWeight.w500,

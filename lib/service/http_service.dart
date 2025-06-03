@@ -34,7 +34,6 @@ class APIWeb {
               ..headers.addAll({
                 "Authorization": "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
                 HttpHeaders.contentTypeHeader: "application/json",
-                "callMethod": "DOCTOR_AVAILABILITY",
               });
             var params = {};
             request.body = jsonEncode(params);
@@ -45,7 +44,10 @@ class APIWeb {
 
 
         dynamic res;
+
         var responseJson = jsonDecode(body);
+            log(body+"getdata");
+
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {
@@ -94,6 +96,7 @@ class APIWeb {
         //     )
         //     .timeout(const Duration(seconds: 100));
         dynamic res;
+        log(response.body+"getdata");
         var responseJson = jsonDecode(response.body);
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));

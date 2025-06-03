@@ -411,8 +411,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
   blinkingTimerInitialize() async {
     if (deviceData!.appliances![0].a1![0].dryrun == "1" ||
-        (widget.deviceData.voltage?.highVoltage == '1' ||
-            widget.deviceData.voltage?.lowVoltage == '1') ||
+        (widget.deviceData.voltage?.hv == '1' ||
+            widget.deviceData.voltage?.lv == '1') ||
         deviceData!.appliances![0].a1![0].overload == "1") {
       blinking = Timer.periodic(Duration(milliseconds: 500), (timer) {
         setState(() {
@@ -534,8 +534,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       r: vr,
       y: vy,
       b: vb,
-      highVoltage: deviceData!.voltage!.highVoltage!,
-      lowVoltage: deviceData!.voltage!.lowVoltage!,
+      hv: deviceData!.voltage!.hv!,
+      lv: deviceData!.voltage!.lv!,
     );
 
     current = Current(b: cb, y: cy, r: cr);
@@ -1038,8 +1038,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   blinkingTimerInitialize() async {
     if (deviceData!.appliances![0].a1![0].dryrun == "1" ||
-        (widget.deviceData!.voltage?.highVoltage == '1' ||
-            widget.deviceData!.voltage?.lowVoltage == '1') ||
+        (widget.deviceData!.voltage?.hv == '1' ||
+            widget.deviceData!.voltage?.lv == '1') ||
         deviceData!.appliances![0].a1![0].overload == "1") {
       blinking = Timer.periodic(Duration(milliseconds: 500), (timer) {
         setState(() {
@@ -1232,8 +1232,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () async {
                   if (deviceData!.appliances![0].a1![0].dryrun != "1" &&
-                      deviceData!.voltage?.highVoltage != '1' &&
-                      deviceData!.voltage?.lowVoltage != '1' &&
+                      deviceData!.voltage?.hv != '1' &&
+                      deviceData!.voltage?.lv != '1' &&
                       deviceData!.appliances![0].a1![0].overload != "1") {
                     if (socketConnected) {
                       if (deviceRunning == false) {
@@ -1268,8 +1268,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () {
                   if (deviceData!.appliances![0].a1![0].dryrun != "1" &&
-                      deviceData!.voltage?.highVoltage != '1' &&
-                      deviceData!.voltage?.lowVoltage != '1' &&
+                      deviceData!.voltage?.hv != '1' &&
+                      deviceData!.voltage?.lv != '1' &&
                       deviceData!.appliances![0].a1![0].overload != "1") {
                     if (socketConnected) {
                       if (deviceRunning == true) {
@@ -1496,8 +1496,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           'Dry run',
         ),
         issueBuilder(
-          widget.deviceData!.voltage?.highVoltage == '1' ||
-              widget.deviceData!.voltage?.lowVoltage == '1',
+          widget.deviceData!.voltage?.hv == '1' ||
+              widget.deviceData!.voltage?.lv == '1',
           "assets/images/thunder.svg",
           'Voltage',
         ),
