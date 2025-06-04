@@ -8,8 +8,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -22,6 +20,8 @@ import '../../../bloc/device/device_state.dart';
 import '../../../model/account/login_response_model.dart';
 import '../../../model/device/device_list_response.dart';
 import '../../../service/app_constants.dart';
+import '../../../template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/route_path.dart';
 import '../../../utils/search_dropdown.dart';

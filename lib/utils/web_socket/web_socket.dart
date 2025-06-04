@@ -38,7 +38,7 @@ class WebsocketSingleton {
       if (socketConnected == null ||
           (socketConnected != null && !socketConnected!) ||
           _socket == null) {
-        String url = 'ws://dashboard.horizongrid.in/api/ws';
+        String url = 'wss://dashboard.horizongrid.in/api/ws';
         _socket = await WebSocket.connect(url);
       }
       if (firstMsg.isNotEmpty && token != null && token!.isNotEmpty) {
