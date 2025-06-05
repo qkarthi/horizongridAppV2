@@ -1,6 +1,6 @@
 class DeviceListResponseModel {
   UserPersonalDetailModel? userDetails;
-  List<DeviceDetailsListModel>? deviceDetails;
+  List<dynamic>? deviceDetails;
 
   DeviceListResponseModel({this.userDetails, this.deviceDetails});
 

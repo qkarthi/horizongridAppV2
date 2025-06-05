@@ -7,7 +7,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
-import 'package:horizon_grid_app/screens/device/device_details/device_details.dart';
+import 'package:horizon_grid_app/template/generic&code01.dart';
+import 'package:horizon_grid_app/template/hghwwsv1.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -50,7 +51,7 @@ class _WidgetDeviceListDashboardScreenState
   bool clearDeviceOfflineList = true;
   bool? internetConnected;
   bool isDark = false;
-  List deviceOffline=[];
+  List deviceOffline = [];
 
   // Socket
   WebsocketSingleton? websocketSingleton;
@@ -136,27 +137,39 @@ class _WidgetDeviceListDashboardScreenState
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
           deviceList!.deviceDetails!.isNotEmpty) {
-        if(clearDeviceOfflineList) {
+        if (clearDeviceOfflineList) {
           deviceOffline.clear();
         }
         // Api Response
         deviceList!.deviceDetails!.sort(
-          (a, b) => (a.priority != null && a.priority.toString().isNotEmpty ?a.priority: 9999).compareTo(b.priority != null && b.priority.toString().isNotEmpty ?b.priority: 9999),
+          (a, b) => (a.priority != null && a.priority.toString().isNotEmpty
+                  ? a.priority
+                  : 9999)
+              .compareTo(
+                b.priority != null && b.priority.toString().isNotEmpty
+                    ? b.priority
+                    : 9999,
+              ),
         );
         for (var devicesElement in deviceList!.deviceDetails!) {
-          devicesElement.status = deviceOffline.contains(devicesElement.id)?false:devicesElement.status;
+          devicesElement.status =
+              deviceOffline.contains(devicesElement.id)
+                  ? false
+                  : devicesElement.status;
 
-
-          if(devicesElement.template.toString() == TemplateEnum.HGWC3P1MV1_0.value){
+          if (devicesElement.template.toString() ==
+              TemplateEnum.HGWC3P1MV1_0.value) {
             log("subahs");
-            DeviceFWMC3P1MV1 deviceFWMC3P1MV1=DeviceFWMC3P1MV1.fromJson(devicesElement.toJson());
+            DeviceFWMC3P1MV1 deviceFWMC3P1MV1 = DeviceFWMC3P1MV1.fromJson(
+              devicesElement.toJson(),
+            );
             if (deviceFWMC3P1MV1.appliances != null &&
                 deviceFWMC3P1MV1.appliances!.isNotEmpty) {
               for (var appliancesElement in devicesElement.appliances!) {
                 for (
-                int index = 0;
-                index < appliancesElement.a1!.length;
-                index++
+                  int index = 0;
+                  index < appliancesElement.a1!.length;
+                  index++
                 ) {
                   devicesStatus.add(
                     ManageDevices(
@@ -164,7 +177,7 @@ class _WidgetDeviceListDashboardScreenState
                       appliancesStatus: [
                         ManageDeviceApplianceStatus(
                           devicesStatus:
-                          appliancesElement.a1![index].status == "1",
+                              appliancesElement.a1![index].status == "1",
                           id: "a${index + 1}sta",
                         ),
                       ],
@@ -177,19 +190,26 @@ class _WidgetDeviceListDashboardScreenState
                 {
                   devicesElement.id.toString(): {
                     "TIME_SERIES":
-                    devicesElement.appliances!.length == 1
-                        ? ["a1sta", "volr", "voly", "volb", "curb""cury",
-                      "curr"]
-                        : [
-                      "a1sta",
-                      "a2sta"
-                          "volr",
-                      "voly",
-                      "volb",
-                      "curb",
-                      "cury",
-                      "curr",
-                    ],
+                        devicesElement.appliances!.length == 1
+                            ? [
+                              "a1sta",
+                              "volr",
+                              "voly",
+                              "volb",
+                              "curb"
+                                  "cury",
+                              "curr",
+                            ]
+                            : [
+                              "a1sta",
+                              "a2sta"
+                                  "volr",
+                              "voly",
+                              "volb",
+                              "curb",
+                              "cury",
+                              "curr",
+                            ],
                   },
                 }.entries,
               );
@@ -203,16 +223,18 @@ class _WidgetDeviceListDashboardScreenState
                 ),
               );
             }
-          }
-         else if(devicesElement.template.toString() == TemplateEnum.HGWC3P2MV1_0.value){
-            DeviceHGWC3P2MV1 deviceHGWC3P2MV1=DeviceHGWC3P2MV1.fromJson(devicesElement.toJson());
+          } else if (devicesElement.template.toString() ==
+              TemplateEnum.HGWC3P2MV1_0.value) {
+            DeviceHGWC3P2MV1 deviceHGWC3P2MV1 = DeviceHGWC3P2MV1.fromJson(
+              devicesElement.toJson(),
+            );
             if (deviceHGWC3P2MV1.appliances != null &&
                 deviceHGWC3P2MV1.appliances!.isNotEmpty) {
               for (var appliancesElement in devicesElement.appliances!) {
                 for (
-                int index = 0;
-                index < appliancesElement.a1!.length;
-                index++
+                  int index = 0;
+                  index < appliancesElement.a1!.length;
+                  index++
                 ) {
                   devicesStatus.add(
                     ManageDevices(
@@ -220,7 +242,7 @@ class _WidgetDeviceListDashboardScreenState
                       appliancesStatus: [
                         ManageDeviceApplianceStatus(
                           devicesStatus:
-                          appliancesElement.a1![index].status == "1",
+                              appliancesElement.a1![index].status == "1",
                           id: "a${index + 1}sta",
                         ),
                       ],
@@ -233,19 +255,26 @@ class _WidgetDeviceListDashboardScreenState
                 {
                   devicesElement.id.toString(): {
                     "TIME_SERIES":
-                    devicesElement.appliances!.length == 1
-                        ? ["a1sta", "volr", "voly", "volb", "curb""cury",
-                      "curr"]
-                        : [
-                      "a1sta",
-                      "a2sta"
-                          "volr",
-                      "voly",
-                      "volb",
-                      "curb",
-                      "cury",
-                      "curr",
-                    ],
+                        devicesElement.appliances!.length == 1
+                            ? [
+                              "a1sta",
+                              "volr",
+                              "voly",
+                              "volb",
+                              "curb"
+                                  "cury",
+                              "curr",
+                            ]
+                            : [
+                              "a1sta",
+                              "a2sta"
+                                  "volr",
+                              "voly",
+                              "volb",
+                              "curb",
+                              "cury",
+                              "curr",
+                            ],
                   },
                 }.entries,
               );
@@ -259,8 +288,7 @@ class _WidgetDeviceListDashboardScreenState
                 ),
               );
             }
-          }
-          else{
+          } else {
             devicesStatus.add(
               ManageDevices(
                 id: "0",
@@ -272,10 +300,10 @@ class _WidgetDeviceListDashboardScreenState
           }
         }
 
-        log(devicesStatus.length.toString()+"Length");
-        log(data.length.toString()+"Length");
+        log(devicesStatus.length.toString() + "Length");
+        log(data.length.toString() + "Length");
         setState(() {
-          clearDeviceOfflineList=true;
+          clearDeviceOfflineList = true;
         });
         BlocProvider.of<DeviceBloc>(
           context,
@@ -396,36 +424,39 @@ class _WidgetDeviceListDashboardScreenState
             : themeChangeModeData == "2"
             ? true
             : brightness == Brightness.dark;
-    return internetConnected != null ?internetConnected!
-        ? Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+    return internetConnected != null
+        ? internetConnected!
+            ? Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
 
-          child:
-              deviceList != null
-                  ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 20),
-                      listHeader(),
-                      SizedBox(height: 20),
-                      devicesListBuilder(),
-                    ],
-                  )
-                  : Container(
-                height: MediaQuery.of(context).size.height * 0.85,
-                    child: Center(
-                      child: Text("Devices not found...",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 20,
-                          fontFamily: AppConstants.poppinsFamily,
-                          fontWeight: FontWeight.w500,
+              child:
+                  deviceList != null
+                      ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 20),
+                          listHeader(),
+                          SizedBox(height: 20),
+                          devicesListBuilder(),
+                        ],
+                      )
+                      : Container(
+                        height: MediaQuery.of(context).size.height * 0.85,
+                        child: Center(
+                          child: Text(
+                            "Devices not found...",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontFamily: AppConstants.poppinsFamily,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-        )
-        : internetConnectError(context):Container();
+            )
+            : internetConnectError(context)
+        : Container();
   }
 
   // List Widgets
@@ -458,13 +489,13 @@ class _WidgetDeviceListDashboardScreenState
                   ),
                   TextSpan(
                     text:
-                    deviceList!.userDetails != null &&
-                        deviceList!.userDetails!.lastLogin != null &&
-                        deviceList!.userDetails!.lastLogin! > 0
-                        ? formatTimestamp(
-                      deviceList!.userDetails!.lastLogin,
-                    )
-                        : "-",
+                        deviceList!.userDetails != null &&
+                                deviceList!.userDetails!.lastLogin != null &&
+                                deviceList!.userDetails!.lastLogin! > 0
+                            ? formatTimestamp(
+                              deviceList!.userDetails!.lastLogin,
+                            )
+                            : "-",
                     style: TextStyle(
                       color: switchThemeColorDarkToWhite(),
                       fontFamily: AppConstants.poppinsFamily,
@@ -478,32 +509,32 @@ class _WidgetDeviceListDashboardScreenState
           ],
         ),
         deviceList != null &&
-            deviceList!.deviceDetails != null &&
-            deviceList!.deviceDetails!.length > 2
+                deviceList!.deviceDetails != null &&
+                deviceList!.deviceDetails!.length > 2
             ? GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            setDropDownValuesFunction();
-            _showPriorityDialog(parentDropDown);
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-            decoration: BoxDecoration(
-              color: switchThemeColorDarkToWhite(),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade100, width: 1),
-            ),
-            child: Text(
-              "Sort",
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: AppConstants.poppinsFamily,
-                fontWeight: FontWeight.w500,
-                color: switchThemeColorWhiteToDark(),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                setDropDownValuesFunction();
+                _showPriorityDialog(parentDropDown);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: switchThemeColorDarkToWhite(),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade100, width: 1),
+                ),
+                child: Text(
+                  "Sort",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                    color: switchThemeColorWhiteToDark(),
+                  ),
+                ),
               ),
-            ),
-          ),
-        )
+            )
             : Container(),
       ],
     );
@@ -528,44 +559,52 @@ class _WidgetDeviceListDashboardScreenState
         margin: EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-  
-          border: Border.all(color:isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200, width: 1),
+
+          border: Border.all(
+            color:
+                isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200,
+            width: 1,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             deviceNameBuilder(devicesIndex),
             SizedBox(height: 4),
-            deviceList!.deviceDetails![devicesIndex].status! &&
-                    deviceList!.deviceDetails![devicesIndex].appliances !=
-                        null &&
-                    deviceList!
-                        .deviceDetails![devicesIndex]
-                        .appliances!
-                        .isNotEmpty
-                ? Row(
-                  mainAxisSize: MainAxisSize.max,
-                  spacing: 5,
-                  children: widgetDevicesAppliancesBuilder(devicesIndex),
-                )
-                : deviceOffStatusBuilder(
-                  deviceList!.deviceDetails![devicesIndex].lastDisconnected,
-                  deviceList!.deviceDetails![devicesIndex].template ==
-                      "generic",
+            if (deviceList!.deviceDetails![devicesIndex].template ==
+                TemplateEnum.HGWC3P2MV1_0.value)
+              templateHGFWMC3P1MV1(
+                DeviceFWMC3P1MV1.fromJson(
+                  deviceList!.deviceDetails![devicesIndex],
                 ),
+              ),
+
+            if (deviceList!.deviceDetails![devicesIndex].template ==
+                TemplateEnum.HGWC3P2MV1_0.value)
+              templateHGFWMC3P2MV1(
+                DeviceHGWC3P2MV1.fromJson(
+                  deviceList!.deviceDetails![devicesIndex],
+                ),
+              ),
+
+            if (deviceList!.deviceDetails![devicesIndex].template ==
+                TemplateEnum.generic.value)
+              deviceOffStatusBuilder(DeviceGeneric.fromJson( deviceList!.deviceDetails![devicesIndex]).lastDisconnected,true),
+
+            if (deviceList!.deviceDetails![devicesIndex].template ==
+                TemplateEnum.CODE_01.value)
+              deviceOffStatusBuilder(DeviceCode01.fromJson( deviceList!.deviceDetails![devicesIndex]).lastDisconnected,true)
+
           ],
         ),
       ),
     );
   }
 
-  Widget deviceNameBuilder(index) {
+  Widget deviceNameBuilder(name) {
     return Center(
       child: Text(
-        deviceList!.deviceDetails![index].name != null &&
-                deviceList!.deviceDetails![index].name!.isNotEmpty
-            ? deviceList!.deviceDetails![index].name.toString().capitalize()
-            : "-",
+        "Name",
         style: TextStyle(
           color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,
@@ -576,150 +615,148 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  List<Widget> widgetDevicesAppliancesBuilder(devicesIndex) {
-    List<Widget> widgetList = <Widget>[
-    for (
-      int appliancesIndex = 0;
-      appliancesIndex <
-          devicesStatus[devicesIndex].appliancesStatus!.length;
-      appliancesIndex++
-    )
-      deviceOnlineStatusBuilder(devicesStatus[devicesIndex].appliancesStatus![appliancesIndex].devicesStatus!,
-          devicesIndex,
-          appliancesIndex),
-
-    ];
-
-    return widgetList;
-  }
-
-
-  // online Devices Appliances Status widgets
-  Widget deviceOnlineStatusBuilder(
-    bool devicesApplianceOn,
-    devicesIndex,
-      appliancesIndex,
-  ) {
-    return Expanded(
-      flex: 1,
-      child: GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (context) => DeviceDetails(
-                    deviceRunning:
-                        devicesStatus[devicesIndex]
-                            .appliancesStatus![appliancesIndex]
-                            .devicesStatus!,
-                    deviceData: deviceList!.deviceDetails![devicesIndex],
-                    webSocketConnected: socketConnected,
-                  ),
-            ),
-          ).then((value) {
-            if (value != null && value == true) {
-              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-            }
-            if (value != null && value == 1) {
-              setState(() {
-                clearDeviceOfflineList=false;
-              });
-              deviceOffline.add(devicesStatus[devicesIndex].id);
-              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-            }
-          });
-        },
-        child: Container(
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color:
-                devicesApplianceOn
-                    ? Colors.green.shade300
-                    : Colors.grey.shade100,
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0,bottom: 4),
-                child: Text(
-                  appliancesIndex==0?deviceList!
-                      .deviceDetails![devicesIndex]
-                      .appliances![appliancesIndex].a1![0].name.toString():
-                  deviceList!
-                      .deviceDetails![devicesIndex]
-                      .appliances![appliancesIndex].a2![0].name.toString(),
-                  style: TextStyle(
-                    color: devicesApplianceOn?Colors.white:Colors.black,
-                    fontSize: 13,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    devicesApplianceOn
-                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
-                        : SvgPicture.asset("assets/images/well_motor_off.svg"),
-                    SizedBox(height: 5),
-                    Text(
-                      devicesApplianceOn ? "Running" : "Stopped",
-                      style: TextStyle(
-                        color: devicesApplianceOn ? Colors.green.shade700 : Colors.grey,
-                        fontSize: devicesApplianceOn ? 18 : 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0,bottom: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Mode : ",
-                      style: TextStyle(
-                        color: devicesApplianceOn?Colors.white:Colors.black,
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      appliancesIndex==0?deviceList!
-                          .deviceDetails![devicesIndex]
-                          .appliances![appliancesIndex].a1![0].mode.toString():
-                      deviceList!
-                          .deviceDetails![devicesIndex]
-                          .appliances![appliancesIndex].a2![0].mode.toString(),
-                      style: TextStyle(
-                        color: devicesApplianceOn?Colors.white:Colors.black,
-
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-
+  // List<Widget> widgetDevicesAppliancesBuilder(devicesIndex) {
+  //   List<Widget> widgetList = <Widget>[
+  //   for (
+  //     int appliancesIndex = 0;
+  //     appliancesIndex <
+  //         devicesStatus[devicesIndex].appliancesStatus!.length;
+  //     appliancesIndex++
+  //   )
+  //     deviceOnlineStatusBuilder(devicesStatus[devicesIndex].appliancesStatus![appliancesIndex].devicesStatus!,
+  //         devicesIndex,
+  //         appliancesIndex),
+  //
+  //   ];
+  //
+  //   return widgetList;
+  // }
+  //
+  //
+  // // online Devices Appliances Status widgets
+  // Widget deviceOnlineStatusBuilder(
+  //   bool devicesApplianceOn,
+  //   devicesIndex,
+  //     appliancesIndex,
+  // ) {
+  //   return Expanded(
+  //     flex: 1,
+  //     child: GestureDetector(
+  //       onTap: () {
+  //         Navigator.push(
+  //           context,
+  //           MaterialPageRoute(
+  //             builder:
+  //                 (context) => DeviceDetails(
+  //                   deviceRunning:
+  //                       devicesStatus[devicesIndex]
+  //                           .appliancesStatus![appliancesIndex]
+  //                           .devicesStatus!,
+  //                   deviceData: deviceList!.deviceDetails![devicesIndex],
+  //                   webSocketConnected: socketConnected,
+  //                 ),
+  //           ),
+  //         ).then((value) {
+  //           if (value != null && value == true) {
+  //             BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+  //           }
+  //           if (value != null && value == 1) {
+  //             setState(() {
+  //               clearDeviceOfflineList=false;
+  //             });
+  //             deviceOffline.add(devicesStatus[devicesIndex].id);
+  //             BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+  //           }
+  //         });
+  //       },
+  //       child: Container(
+  //         padding: EdgeInsets.all(8),
+  //         decoration: BoxDecoration(
+  //           borderRadius: BorderRadius.circular(10),
+  //           color:
+  //               devicesApplianceOn
+  //                   ? Colors.green.shade300
+  //                   : Colors.grey.shade100,
+  //         ),
+  //         child: Column(
+  //           children: [
+  //             Padding(
+  //               padding: const EdgeInsets.only(top: 4.0,bottom: 4),
+  //               child: Text(
+  //                 appliancesIndex==0?deviceList!
+  //                     .deviceDetails![devicesIndex]
+  //                     .appliances![appliancesIndex].a1![0].name.toString():
+  //                 deviceList!
+  //                     .deviceDetails![devicesIndex]
+  //                     .appliances![appliancesIndex].a2![0].name.toString(),
+  //                 style: TextStyle(
+  //                   color: devicesApplianceOn?Colors.white:Colors.black,
+  //                   fontSize: 13,
+  //                   fontFamily: AppConstants.poppinsFamily,
+  //                   fontWeight: FontWeight.w500,
+  //                 ),
+  //               ),
+  //             ),
+  //             Container(
+  //               padding: EdgeInsets.all(20),
+  //               decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+  //               child: Column(
+  //                 crossAxisAlignment: CrossAxisAlignment.center,
+  //                 children: [
+  //                   devicesApplianceOn
+  //                       ? SvgPicture.asset("assets/images/well_motor_on.svg")
+  //                       : SvgPicture.asset("assets/images/well_motor_off.svg"),
+  //                   SizedBox(height: 5),
+  //                   Text(
+  //                     devicesApplianceOn ? "Running" : "Stopped",
+  //                     style: TextStyle(
+  //                       color: devicesApplianceOn ? Colors.green.shade700 : Colors.grey,
+  //                       fontSize: devicesApplianceOn ? 18 : 14,
+  //                       fontFamily: AppConstants.poppinsFamily,
+  //                       fontWeight: FontWeight.w500,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //             Padding(
+  //               padding: const EdgeInsets.only(top: 4.0,bottom: 4),
+  //               child: Row(
+  //                 mainAxisAlignment: MainAxisAlignment.center,
+  //                 children: [
+  //                   Text(
+  //                     "Mode : ",
+  //                     style: TextStyle(
+  //                       color: devicesApplianceOn?Colors.white:Colors.black,
+  //                       fontSize: 14,
+  //                       fontFamily: AppConstants.poppinsFamily,
+  //                       fontWeight: FontWeight.w500,
+  //                     ),
+  //                   ),
+  //                   Text(
+  //                     appliancesIndex==0?deviceList!
+  //                         .deviceDetails![devicesIndex]
+  //                         .appliances![appliancesIndex].a1![0].mode.toString():
+  //                     deviceList!
+  //                         .deviceDetails![devicesIndex]
+  //                         .appliances![appliancesIndex].a2![0].mode.toString(),
+  //                     style: TextStyle(
+  //                       color: devicesApplianceOn?Colors.white:Colors.black,
+  //
+  //                       fontSize: 14,
+  //                       fontFamily: AppConstants.poppinsFamily,
+  //                       fontWeight: FontWeight.w500,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             )
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   //Offline Status Widgets
   Widget deviceOffStatusBuilder(timeStamp, isGenericDevice) {
@@ -842,76 +879,76 @@ class _WidgetDeviceListDashboardScreenState
                           children: [
                             Expanded(
                               child: elevatedButton(
-                                      () {
+                                () {
                                   Navigator.of(context).pop();
-                                  },
-                                  "Cancel",
-                                  8,
-                                  Colors.red,
-                                  Colors.white
-
+                                },
+                                "Cancel",
+                                8,
+                                Colors.red,
+                                Colors.white,
                               ),
                             ),
 
                             SizedBox(width: 16),
                             Expanded(
                               child: elevatedButton(
-                                      () {
-                                    if (dropDownController1.dropDownValue !=
-                                        null &&
-                                        dropDownController2.dropDownValue !=
-                                            null &&
-                                        dropDownController3.dropDownValue !=
-                                            null) {
-                                      for (var element in parentDropDown) {
-                                        int prior =
-                                        dropDownController1
-                                            .dropDownValue!
-                                            .value ==
-                                            element.value
-                                            ? 1
-                                            : dropDownController2
-                                            .dropDownValue!
-                                            .value ==
-                                            element.value
-                                            ? 2
-                                            : dropDownController3
-                                            .dropDownValue!
-                                            .value ==
-                                            element.value
-                                            ? 3
-                                            : 10;
-                                        devicePriority.add(
-                                          DeviceEditRequest(
-                                            prior: prior,
-                                            deviceId: element.value,
-                                          ),
-                                        );
-                                      }
-
-                                      BlocProvider.of<DeviceBloc>(
-                                        deviceBlocContext!,
-                                      ).add(
-                                        DeviceEditEvent(
-                                          devicePriority[0],
-                                          devicePriority[0].deviceId!,
-                                          0,
+                                () {
+                                  if (dropDownController1.dropDownValue !=
+                                          null &&
+                                      dropDownController2.dropDownValue !=
+                                          null &&
+                                      dropDownController3.dropDownValue !=
+                                          null) {
+                                    for (var element in parentDropDown) {
+                                      int prior =
+                                          dropDownController1
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 1
+                                              : dropDownController2
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 2
+                                              : dropDownController3
+                                                      .dropDownValue!
+                                                      .value ==
+                                                  element.value
+                                              ? 3
+                                              : 10;
+                                      devicePriority.add(
+                                        DeviceEditRequest(
+                                          prior: prior,
+                                          deviceId: element.value,
                                         ),
                                       );
-                                      // Save logic
-                                      Navigator.of(context).pop();
-                                    } else {
-                                      Fluttertoast.showToast(
-                                        msg:
-                                        "Please select an option for all dropdown",
-                                      );
                                     }
-                                  },
-                                  "Update",
-                                8,
-                                isDark?Colors.white:CustomColors.primaryColor,
-                                  isDark?Colors.black:Colors.white
 
+                                    BlocProvider.of<DeviceBloc>(
+                                      deviceBlocContext!,
+                                    ).add(
+                                      DeviceEditEvent(
+                                        devicePriority[0],
+                                        devicePriority[0].deviceId!,
+                                        0,
+                                      ),
+                                    );
+                                    // Save logic
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Fluttertoast.showToast(
+                                      msg:
+                                          "Please select an option for all dropdown",
+                                    );
+                                  }
+                                },
+                                "Update",
+                                8,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                                isDark ? Colors.black : Colors.white,
                               ),
                             ),
                           ],
@@ -1020,7 +1057,511 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-  // Functions
+  //Template List UI------------------------------
+
+  Widget templateHGFWMC3P1MV1(DeviceFWMC3P1MV1 deviceDetails) {
+    return Expanded(
+      flex: 1,
+      child: GestureDetector(
+        onTap: () {
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder:
+          //         (context) => DeviceDetails(
+          //       deviceRunning:
+          //       devicesStatus[devicesIndex]
+          //           .appliancesStatus![appliancesIndex]
+          //           .devicesStatus!,
+          //       deviceData: deviceList!.deviceDetails![devicesIndex],
+          //       webSocketConnected: socketConnected,
+          //     ),
+          //   ),
+          // ).then((value) {
+          //   if (value != null && value == true) {
+          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          //   }
+          //   if (value != null && value == 1) {
+          //     setState(() {
+          //       clearDeviceOfflineList=false;
+          //     });
+          //     deviceOffline.add(devicesStatus[devicesIndex].id);
+          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          //   }
+          // });
+        },
+        child: Container(
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color:
+                checkMotorRunning(deviceDetails.id, 0)
+                    ? Colors.green.shade300
+                    : Colors.grey.shade100,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                child: Text(
+                    deviceDetails.name != null ?deviceDetails.name! :"-",
+                  style: TextStyle(
+                    color:
+                        checkMotorRunning(deviceDetails.id, 0)
+                            ? Colors.white
+                            : Colors.black,
+                    fontSize: 13,
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    checkMotorRunning(deviceDetails.id, 0)
+                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                        : SvgPicture.asset("assets/images/well_motor_off.svg"),
+                    SizedBox(height: 5),
+                    Text(
+                      checkMotorRunning(deviceDetails.id, 0)
+                          ? "Running"
+                          : "Stopped",
+                      style: TextStyle(
+                        color:
+                            checkMotorRunning(deviceDetails.id, 0)
+                                ? Colors.green.shade700
+                                : Colors.grey,
+                        fontSize:
+                            checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Mode : ",
+                      style: TextStyle(
+                        color:
+                            checkMotorRunning(deviceDetails.id, 0)
+                                ? Colors.white
+                                : Colors.black,
+                        fontSize: 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      deviceDetails.appliances[0]!.a1[0].mode != null
+                          ? deviceDetails.appliances[0]!.a1[0].mode!.opearation
+                              .toString()
+                          : "0",
+                      style: TextStyle(
+                        color:
+                            checkMotorRunning(deviceDetails.id, 0)
+                                ? Colors.white
+                                : Colors.black,
+
+                        fontSize: 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget templateHGFWMC3P2MV1(DeviceHGWC3P2MV1 deviceDetails) {
+    List<Widget> widgets = [
+      Expanded(
+        flex: 1,
+        child: GestureDetector(
+          onTap: () {
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(
+            //     builder:
+            //         (context) => DeviceDetails(
+            //       deviceRunning:
+            //       devicesStatus[devicesIndex]
+            //           .appliancesStatus![appliancesIndex]
+            //           .devicesStatus!,
+            //       deviceData: deviceList!.deviceDetails![devicesIndex],
+            //       webSocketConnected: socketConnected,
+            //     ),
+            //   ),
+            // ).then((value) {
+            //   if (value != null && value == true) {
+            //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            //   }
+            //   if (value != null && value == 1) {
+            //     setState(() {
+            //       clearDeviceOfflineList=false;
+            //     });
+            //     deviceOffline.add(devicesStatus[devicesIndex].id);
+            //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            //   }
+            // });
+          },
+          child: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color:
+                  checkMotorRunning(deviceDetails.id, 0)
+                      ? Colors.green.shade300
+                      : Colors.grey.shade100,
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                  child: Text(
+                      deviceDetails.name != null ?deviceDetails.name! :"-",
+
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.white
+                              : Colors.black,
+                      fontSize: 13,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      checkMotorRunning(deviceDetails.id, 0)
+                          ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                          : SvgPicture.asset(
+                            "assets/images/well_motor_off.svg",
+                          ),
+                      SizedBox(height: 5),
+                      Text(
+                        checkMotorRunning(deviceDetails.id, 0)
+                            ? "Running"
+                            : "Stopped",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 0)
+                                  ? Colors.green.shade700
+                                  : Colors.grey,
+                          fontSize:
+                              checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Mode : ",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 0)
+                                  ? Colors.white
+                                  : Colors.black,
+                          fontSize: 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        deviceDetails.appliances![0]!.a1![0].mode != null
+                            ? deviceDetails
+                                .appliances![0]!
+                                .a1![0]
+                                .mode!
+                                .opearation
+                                .toString()
+                            : "0",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 0)
+                                  ? Colors.white
+                                  : Colors.black,
+
+                          fontSize: 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: GestureDetector(
+          onTap: () {
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(
+            //     builder:
+            //         (context) => DeviceDetails(
+            //       deviceRunning:
+            //       devicesStatus[devicesIndex]
+            //           .appliancesStatus![appliancesIndex]
+            //           .devicesStatus!,
+            //       deviceData: deviceList!.deviceDetails![devicesIndex],
+            //       webSocketConnected: socketConnected,
+            //     ),
+            //   ),
+            // ).then((value) {
+            //   if (value != null && value == true) {
+            //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            //   }
+            //   if (value != null && value == 1) {
+            //     setState(() {
+            //       clearDeviceOfflineList=false;
+            //     });
+            //     deviceOffline.add(devicesStatus[devicesIndex].id);
+            //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            //   }
+            // });
+          },
+          child: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color:
+                  checkMotorRunning(deviceDetails.id, 0)
+                      ? Colors.green.shade300
+                      : Colors.grey.shade100,
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                  child: Text(
+                    "Template1",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 1)
+                              ? Colors.white
+                              : Colors.black,
+                      fontSize: 13,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      checkMotorRunning(deviceDetails.id, 1)
+                          ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                          : SvgPicture.asset(
+                            "assets/images/well_motor_off.svg",
+                          ),
+                      SizedBox(height: 5),
+                      Text(
+                        checkMotorRunning(deviceDetails.id, 1)
+                            ? "Running"
+                            : "Stopped",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 1)
+                                  ? Colors.green.shade700
+                                  : Colors.grey,
+                          fontSize:
+                              checkMotorRunning(deviceDetails.id, 1) ? 18 : 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Mode : ",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 1)
+                                  ? Colors.white
+                                  : Colors.black,
+                          fontSize: 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        deviceDetails.appliances![1]!.a1![0].mode != null
+                            ? deviceDetails
+                                .appliances![1]!
+                                .a1![0]
+                                .mode!
+                                .opearation
+                                .toString()
+                            : "0",
+                        style: TextStyle(
+                          color:
+                              checkMotorRunning(deviceDetails.id, 0)
+                                  ? Colors.white
+                                  : Colors.black,
+
+                          fontSize: 14,
+                          fontFamily: AppConstants.poppinsFamily,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
+    return Row(children: widgets);
+  }
+
+  Widget templateHGFWWSV1(DeviceWeatherStation deviceDetails) {
+    return Expanded(
+      flex: 1,
+      child: GestureDetector(
+        onTap: () {
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder:
+          //         (context) => DeviceDetails(
+          //       deviceRunning:
+          //       devicesStatus[devicesIndex]
+          //           .appliancesStatus![appliancesIndex]
+          //           .devicesStatus!,
+          //       deviceData: deviceList!.deviceDetails![devicesIndex],
+          //       webSocketConnected: socketConnected,
+          //     ),
+          //   ),
+          // ).then((value) {
+          //   if (value != null && value == true) {
+          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          //   }
+          //   if (value != null && value == 1) {
+          //     setState(() {
+          //       clearDeviceOfflineList=false;
+          //     });
+          //     deviceOffline.add(devicesStatus[devicesIndex].id);
+          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          //   }
+          // });
+        },
+        child: Container(
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color:
+            checkMotorRunning(deviceDetails.id, 0)
+                ? Colors.green.shade300
+                : Colors.grey.shade100,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                child: Text(
+                  deviceDetails.name != null ?deviceDetails.name! :"-",
+                  style: TextStyle(
+                    color:
+                    checkMotorRunning(deviceDetails.id, 0)
+                        ? Colors.white
+                        : Colors.black,
+                    fontSize: 13,
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    checkMotorRunning(deviceDetails.id, 0)
+                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                        : SvgPicture.asset("assets/images/well_motor_off.svg"),
+                    SizedBox(height: 5),
+                    Text(
+                      checkMotorRunning(deviceDetails.id, 0)
+                          ? "Running"
+                          : "Stopped",
+                      style: TextStyle(
+                        color:
+                        checkMotorRunning(deviceDetails.id, 0)
+                            ? Colors.green.shade700
+                            : Colors.grey,
+                        fontSize:
+                        checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  // Functions------------------------------------
 
   dropDownFunction() {
     //Dropdown 1 Function
@@ -1309,5 +1850,15 @@ class _WidgetDeviceListDashboardScreenState
           (e) => DropDownValueModel(name: e.name.capitalize(), value: e.value),
         )
         .toList();
+  }
+
+  checkMotorRunning(id, applianceIndex) {
+    int index = devicesStatus.indexWhere((element) => element.id == id);
+    return devicesStatus.elementAt(index).appliancesStatus != null
+        ? devicesStatus
+            .elementAt(index)
+            .appliancesStatus![applianceIndex]
+            .devicesStatus
+        : false;
   }
 }

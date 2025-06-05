@@ -3,7 +3,7 @@ class DeviceHGWC3P2MV1 {
   final String? template;
   final String? hwVersion;
   final String? fwVersion;
-  final String? name;
+  String? name;
   final int? priority;
   final String? IPaddress;
   final String? mac;
