@@ -20,6 +20,7 @@ class CustomImages{
   static const String calendarIcon ="assets/images/calendar_icon.svg";
   static const String stoppedMotorIcon ="assets/images/motor_stopped.svg";
   static const String changePasswordIcon ="assets/images/change_password.svg";
+  static const String activityLogIcon ="assets/images/activity_log_icon.svg";
 
 
   static const String whiteButton ="assets/images/white_button.svg";

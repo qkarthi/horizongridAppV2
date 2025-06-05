@@ -7,6 +7,7 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:http/http.dart';
 
 import '../../model/device/device_list_response.dart';
+import '../../model/log_response.dart';
 
 
 abstract class DeviceState extends Equatable {}
@@ -138,4 +139,27 @@ class SocketConnectionLoadedState extends DeviceState {
 
   @override
   List<Object?> get props => [isConnected];
+}
+
+class GetLogsLoadingState extends DeviceState {
+  @override
+  List<Object?> get props => [];
+}
+
+class GetLogsLoadedState extends DeviceState {
+  final LogResponse resp;
+
+  GetLogsLoadedState(this.resp);
+
+  @override
+  List<Object?> get props => [resp];
+}
+
+class GetLogsErrorState extends DeviceState {
+  final String error;
+
+  GetLogsErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
 }

@@ -82,22 +82,38 @@ class APIWeb {
           "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
         });
         var params = {};
-        request.body = jsonEncode(params);
-        http.Response response = (await request.send().timeout(const Duration(seconds: 100))) as http.Response;
 
-        // final response = await http
-        //     .get(
-        //       Uri.parse(resource.url!),
-        //       headers: {
-        //         "Content-Type": "application/json",
-        //         "Authorization":
-        //             "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
-        //       },
-        //     )
-        //     .timeout(const Duration(seconds: 100));
+        final response = await request.send().timeout(
+          const Duration(seconds: 100),
+        );
+        dynamic body = await response.stream.bytesToString();
+
+
         dynamic res;
-        log(response.body+"getdata");
-        var responseJson = jsonDecode(response.body);
+
+
+        Map<String,dynamic> responseJson={};
+        if(body.toString().isNotEmpty){
+          responseJson = jsonDecode(body);
+        }
+
+        log(body+"getdata");
+        // request.body = jsonEncode(params);
+        // http.Response response = (await request.send().timeout(const Duration(seconds: 100))) as http.Response;
+        //
+        // // final response = await http
+        // //     .get(
+        // //       Uri.parse(resource.url!),
+        // //       headers: {
+        // //         "Content-Type": "application/json",
+        // //         "Authorization":
+        // //             "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
+        // //       },
+        // //     )
+        // //     .timeout(const Duration(seconds: 100));
+        // dynamic res;
+        // log(response.body+"getdata");
+        // var responseJson = jsonDecode(response.body);
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 
 import '../model/device/device_list_response.dart';
+import '../model/log_response.dart';
 import '../service/app_constants.dart';
 import '../service/http_service.dart';
 import '../service/response/base_response.dart';
@@ -75,6 +76,26 @@ class DeviceRepo {
       parse: (response) {
         BaseResponseModel baseResponse = response;
         return baseResponse;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+  static getLogs(deviceId, queryParameter) {
+    String queryString = Uri(queryParameters: queryParameter).query;
+
+    return HttpService(
+      url:
+          "${AppConstants.baseURL + AppConstants.deviceEdit + deviceId}/values/timeseries?$queryString",
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        LogResponse temp = LogResponse.fromJson(baseResponse.data);
+        return temp;
       },
       errparse: (response) {
         BaseResponseModel err = response;

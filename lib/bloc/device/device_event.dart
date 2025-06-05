@@ -75,3 +75,18 @@ class SocketConnectionEvent extends DeviceEvent {
   @override
   List<Object?> get props => [isConnected];
 }
+
+class GetLogsEvent extends DeviceEvent{
+  final String deviceId;
+  final String keys;
+  final String startTs;
+  final String endTs;
+  final String limit;
+
+  GetLogsEvent(this.deviceId,this.keys,this.startTs,this.endTs, this.limit);
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [deviceId,keys, startTs, endTs, limit];
+
+}

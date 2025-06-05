@@ -7,6 +7,7 @@ import '../main.dart';
 import '../screens/account/change_password/change_password.dart';
 import '../screens/account/login/login_screen.dart';
 import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import '../screens/logs/logs_screen.dart';
 import '../screens/mode/scheduler/scheduler.dart' show SchedulerPage;
 import '../screens/mode/scheduler_list/scheduler_list.dart';
 import '../splash_screen.dart';
@@ -32,21 +33,25 @@ class CustomRouter {
         path: '/deviceScreen',
         name: RoutePath.deviceScreen,
         builder:
-            (BuildContext context, GoRouterState state) => const DeviceListDashboardScreen(),
+            (BuildContext context, GoRouterState state) =>
+                const DeviceListDashboardScreen(),
       ),
 
       GoRoute(
         path: '/changePasswordScreen',
         name: RoutePath.changePasswordScreen,
         builder:
-            (BuildContext context, GoRouterState state) => const ChangePassword(),
+            (BuildContext context, GoRouterState state) =>
+                const ChangePassword(),
       ),
 
       GoRoute(
         path: '/scheduleListScreen',
         name: RoutePath.scheduleListScreen,
-        builder:(BuildContext context, GoRouterState state) {
-          final deviceData = state.extra as DeviceDetailsListModel; // Use your actual data type
+        builder: (BuildContext context, GoRouterState state) {
+          final deviceData =
+              state.extra
+                  as DeviceDetailsListModel; // Use your actual data type
           return SchedulerList(deviceData: deviceData);
         },
       ),
@@ -55,9 +60,18 @@ class CustomRouter {
         path: '/schedulePageScreen',
         name: RoutePath.schedulePageScreen,
         builder:
-            (BuildContext context, GoRouterState state) => const SchedulerPage(),
+            (BuildContext context, GoRouterState state) =>
+                const SchedulerPage(),
       ),
 
+      GoRoute(
+        path: '/logsPageScreen',
+        name: RoutePath.logsPageScreen,
+        builder: (BuildContext context, GoRouterState state) {
+          final deviceId = state.extra as String;
+          return LogsScreen(deviceId : deviceId);
+        },
+      ),
     ],
   );
 }

@@ -17,6 +17,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<DeviceOfflineCheckEvent>(getDeviceOfflineCheck);
     on<DeviceEditEvent>(deviceEdit);
     on<SocketConnectionEvent>(socketConnectionStatus);
+    on<GetLogsEvent>(getDeviceLogs);
   }
 }
 
@@ -40,7 +41,9 @@ void getDeviceONOFFStatus(
 ) async {
   try {
     emit(GetDeviceONOFFLoadingState());
-    final data = await APIWeb().post(DeviceRepo.deviceOnOff(event.deviceId,event.request.toJson()));
+    final data = await APIWeb().post(
+      DeviceRepo.deviceOnOff(event.deviceId, event.request.toJson()),
+    );
     if (data is ErrorModel) {
       emit(GetDeviceONOFFErrorState(data.message!));
     } else {
@@ -51,18 +54,17 @@ void getDeviceONOFFStatus(
   }
 }
 
-void deviceEdit(
-    DeviceEditEvent event,
-    Emitter<DeviceState> emit,
-    ) async {
+void deviceEdit(DeviceEditEvent event, Emitter<DeviceState> emit) async {
   try {
     emit(DeviceEditLoadingState());
-    final data = await APIWeb().post(DeviceRepo.deviceEdit(event.deviceId,event.deviceEdit.toJson()));
+    final data = await APIWeb().post(
+      DeviceRepo.deviceEdit(event.deviceId, event.deviceEdit.toJson()),
+    );
     if (data is ErrorModel) {
       emit(DeviceEditErrorState(data.message!));
     } else {
       log("deviceEdit");
-      emit(DeviceEditLoadedState(data,event.index!));
+      emit(DeviceEditLoadedState(data, event.index!));
     }
   } catch (ex) {
     emit(DeviceEditErrorState(ex.toString()));
@@ -70,12 +72,14 @@ void deviceEdit(
 }
 
 void getDeviceOfflineCheck(
-    DeviceOfflineCheckEvent event,
-    Emitter<DeviceState> emit,
-    ) async {
+  DeviceOfflineCheckEvent event,
+  Emitter<DeviceState> emit,
+) async {
   try {
     emit(GetDeviceOfflineCheckLoadingState());
-    final data = await APIWeb().post(DeviceRepo.deviceOffCheck(event.deviceId,event.offlineCheck.toJson()));
+    final data = await APIWeb().post(
+      DeviceRepo.deviceOffCheck(event.deviceId, event.offlineCheck.toJson()),
+    );
     if (data is ErrorModel) {
       emit(GetDeviceOfflineCheckErrorState(data.message!));
     } else {
@@ -86,13 +90,10 @@ void getDeviceOfflineCheck(
   }
 }
 
-
-
-
 void getDeviceLoaderStatus(
   ShowDeviceAuthLoaderEvent event,
   Emitter<DeviceState> emit,
-)  {
+) {
   try {
     emit(ShowDeviceLoaderLoadedState(event.showLoader));
   } catch (ex) {}
@@ -101,7 +102,7 @@ void getDeviceLoaderStatus(
 void deviceThemeMode(
   DeviceThemeModeLoaderEvent event,
   Emitter<DeviceState> emit,
-)  {
+) {
   try {
     emit(DeviceThemeModeLoadedState(event.isDark));
   } catch (ex) {}
@@ -110,8 +111,30 @@ void deviceThemeMode(
 void socketConnectionStatus(
   SocketConnectionEvent event,
   Emitter<DeviceState> emit,
-)  {
+) {
   try {
     emit(SocketConnectionLoadedState(event.isConnected));
   } catch (ex) {}
+}
+
+void getDeviceLogs(GetLogsEvent event, Emitter<DeviceState> emit) async {
+  try {
+    emit(GetLogsLoadingState());
+    var queryParameters = {
+      'keys': event.keys.toString(),
+      'startTs': event.startTs.toString(),
+      'endTs': event.endTs.toString(),
+      'limit': event.limit.toString(),
+    };
+    final data = await APIWeb().get(
+      DeviceRepo.getLogs(event.deviceId, queryParameters),
+    );
+    if (data is ErrorModel) {
+      emit(GetLogsErrorState(data.message!));
+    } else {
+      emit(GetLogsLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetLogsErrorState(ex.toString()));
+  }
 }

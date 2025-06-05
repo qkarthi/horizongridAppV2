@@ -4,6 +4,7 @@ class RoutePath {
   static const String changePasswordScreen = '/changePasswordScreen';
   static const String scheduleListScreen = '/scheduleListScreen';
   static const String schedulePageScreen = '/schedulePageScreen';
+  static const String logsPageScreen = '/logsPageScreen';
   static const String dashboardScreen = '/dashboardScreen';
   static const String deviceScreen = '/deviceScreen';
   static const String settingsScreen = '/settingsScreen';

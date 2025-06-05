@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart' show DeviceBloc;
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart'
@@ -19,6 +20,7 @@ import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
 import '../../../bloc/auth/auth_bloc.dart';
 import '../../../model/device/device_list_response.dart';
+import '../../../utils/route_path.dart';
 import 'device_details_layout.dart';
 
 class DeviceDetails extends StatefulWidget {
@@ -205,7 +207,7 @@ class _DeviceDetailsState extends State<DeviceDetails>
                   ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -214,6 +216,7 @@ class _DeviceDetailsState extends State<DeviceDetails>
                       },
                       child: Icon(Icons.arrow_back, color: Colors.white),
                     ),
+                    SizedBox(width: 20,),
                     Expanded(
                       child: Align(
                         alignment: Alignment.center,
@@ -226,14 +229,38 @@ class _DeviceDetailsState extends State<DeviceDetails>
                       ),
                     ),
 
-                    Container(
-                      height: 20,
-                      width: 20,
-                      margin: EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
-                        color: socketConnected ? Colors.green : Colors.red,
-                        shape: BoxShape.circle,
-                      ),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: () {
+                            GoRouter.of(context).pushNamed(
+                              RoutePath.logsPageScreen,
+                              // extra: widget.deviceData!.id,
+                              extra : "534b0bc0-3c76-11f0-b3a7-cde7f4b138d8"
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(12.0), // 👈 adjust as needed
+                            child: SvgPicture.asset(
+                              "assets/images/activity_log_icon.svg",
+                              height: 25,
+                              width: 25,
+                              color: Colors.white,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          height: 20,
+                          width: 20,
+                          margin: EdgeInsets.only(left: 10),
+                          decoration: BoxDecoration(
+                            color: socketConnected ? Colors.green : Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
