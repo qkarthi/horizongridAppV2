@@ -4,7 +4,7 @@ class DeviceHGWC3P2MV1 {
   final String? hwVersion;
   final String? fwVersion;
   String? name;
-  final int? priority;
+  final dynamic? priority;
   final String? IPaddress;
   final String? mac;
   final dynamic rssi;
@@ -235,7 +235,10 @@ class Appliance {
       aplEventTs: json['aplEventTs'],
       dryrunTh: json['dryrunTh'],
       overloadTh: json['overloadTh'],
-      mode: json['mode'] != null && json['mode'] != "0"? Mode.fromJson(json['mode']) : null,
+      mode: json['mode'] is Map<String, dynamic>
+          ? Mode.fromJson(json['mode'])
+          : (json['mode'] is Mode ? json['mode'] : null),
+
       current: json['current'] != null ? Current.fromJson(json['current']) : null,
     );
   }

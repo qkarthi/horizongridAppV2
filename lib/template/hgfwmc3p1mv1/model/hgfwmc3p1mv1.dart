@@ -2,21 +2,21 @@ import 'package:horizon_grid_app/model/device/device_list_response.dart';
 
 class DeviceFWMC3P1MV1 {
   final String id;
-  final int priority;
+  final dynamic priority;
   final String name;
   final String template;
   final String fwVersion;
   final String IPaddress;
   final String mac;
-  final int rssi;
+  final dynamic rssi;
   final String wifiNetwork;
-  final int dcron;
+  final dynamic dcron;
   final bool status;
   final int lastActive;
   final int lastConnected;
   final int lastDisconnected;
-  final Voltage voltage;
-  final Current current;
+  final Voltage? voltage;
+  final Current? current;
   final List<ApplianceWrapper> appliances;
 
   DeviceFWMC3P1MV1({
@@ -56,7 +56,7 @@ class DeviceFWMC3P1MV1 {
       lastConnected: json['lastConnected'],
       lastDisconnected: json['lastDisconnected'],
       voltage: Voltage.fromJson(json['voltage']),
-      current: Current.fromJson(json['current']),
+      current: json['current'] != null ?Current.fromJson(json['current']):null,
       appliances: (json['appliances'] as List)
           .map((e) => ApplianceWrapper.fromJson(e))
           .toList(),
@@ -78,18 +78,18 @@ class DeviceFWMC3P1MV1 {
     'lastActive': lastActive,
     'lastConnected': lastConnected,
     'lastDisconnected': lastDisconnected,
-    'voltage': voltage.toJson(),
-    'current': current.toJson(),
+    'voltage': voltage!.toJson(),
+    'current': current!.toJson(),
     'appliances': appliances.map((e) => e.toJson()).toList(),
   };
 }
 
 class Voltage {
-  final String r;
-  final String y;
-  final String b;
-  final String hv;
-  final String lv;
+  final String? r;
+  final String? y;
+  final String? b;
+  final String? hv;
+  final String? lv;
 
   Voltage({
     required this.r,
@@ -145,17 +145,17 @@ class ApplianceWrapper {
 
 class Appliance {
   final String name;
-  final int icon;
+  final dynamic icon;
   final String status;
-  final int staEventTs;
-  final String dryrun;
-  final String overload;
-  final dynamic autoOn;
-  final int startupDelay;
+  final int? staEventTs;
+  final String? dryrun;
+  final String? overload;
+  final dynamic? autoOn;
+  final int? startupDelay;
   final Mode? mode;
-  final List<Scheduler> scheduler;
-  final Timer timer;
-  final String a1aon;
+  final List<Scheduler>? scheduler;
+  final Timer? timer;
+  final String? a1aon;
 
   Appliance({
     required this.name,
@@ -181,11 +181,11 @@ class Appliance {
     overload: json['overload'],
     autoOn: json['autoOn'],
     startupDelay: json['startupDelay'],
-    mode: json['mode'] != null && json['mode'] != "0" ?json['mode']:null,
-    scheduler: (json['scheduler'] as List)
+    mode: json['mode'] != null && json['mode'] != "0" ?Mode.fromJson(json['mode']):null,
+    scheduler:json['scheduler'] != null ? (json['scheduler'] as List)
         .map((s) => Scheduler.fromJson(s))
-        .toList(),
-    timer: Timer.fromJson(json['timer']),
+        .toList():[],
+    timer: json['timer'] != null ?Timer.fromJson(json['timer']):null,
     a1aon: json['a1aon'],
   );
 
@@ -199,8 +199,8 @@ class Appliance {
     'autoOn': autoOn,
     'startupDelay': startupDelay,
     'mode': mode,
-    'scheduler': scheduler.map((e) => e.toJson()).toList(),
-    'timer': timer.toJson(),
+    'scheduler':scheduler != null ? scheduler!.map((e) => e.toJson()).toList():null,
+    'timer': timer?.toJson(),
     'a1aon': a1aon,
   };
 }

@@ -22,12 +22,12 @@ import '../../../bloc/auth/auth_bloc.dart';
 import '../../../model/device/device_list_response.dart';
 import 'hgfwmc3p2mv1_screen_layouts.dart';
 
-class DeviceDetails extends StatefulWidget {
+class DeviceTemplateHGFWMC3P2MV1Details extends StatefulWidget {
   final bool deviceRunning;
   final bool webSocketConnected;
   final DeviceHGWC3P2MV1? deviceData;
 
-  const DeviceDetails({
+  const DeviceTemplateHGFWMC3P2MV1Details({
     super.key,
     required this.deviceRunning,
     required this.webSocketConnected,
@@ -35,10 +35,10 @@ class DeviceDetails extends StatefulWidget {
   });
 
   @override
-  State<DeviceDetails> createState() => _DeviceDetailsState();
+  State<DeviceTemplateHGFWMC3P2MV1Details> createState() => _DeviceTemplateHGFWMC3P2MV1DetailsState();
 }
 
-class _DeviceDetailsState extends State<DeviceDetails>
+class _DeviceTemplateHGFWMC3P2MV1DetailsState extends State<DeviceTemplateHGFWMC3P2MV1Details>
     with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
 
