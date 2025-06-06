@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -868,7 +867,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   deviceData != null &&
                       deviceData!.appliances != null &&
                       deviceData!.appliances![0].a2 != null
-                      ? buildTabTitle("Settings", 2)
+                      ? buildTabTitle("Motor 2", 1)
                       : Container(),
                 ],
               ),
@@ -1020,11 +1019,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
-    // current = Current(
-    //   b: deviceData!.c!.b,
-    //   y: deviceData!.current!.y,
-    //   r: deviceData!.current!.r,
-    // );
+
 
     blinkingTimerInitialize();
     getThemeData();
@@ -1384,44 +1379,79 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          //if (widget.deviceNo == 1)
-          //   deviceCurrentBuilder(
-          //     bgColor: Colors.red,
-          //     current:
-          //     deviceData != null &&
-          //         deviceData!.current != null &&
-          //         deviceData!.current!.r != null &&
-          //         deviceData!.current!.r!.isNotEmpty
-          //         ? deviceData!.current!.r.toString()
-          //         : "0",
-          //     title: "R",
-          //   ),
-          // const SizedBox(width: 15),
-          // deviceCurrentBuilder(
-          //   bgColor: Color(0xFFFFAA32),
-          //   current:
-          //   deviceRunning &&
-          //       deviceData != null &&
-          //       deviceData!.current != null &&
-          //       deviceData!.current!.y != null &&
-          //       deviceData!.current!.y!.isNotEmpty
-          //       ? deviceData!.current!.y.toString()
-          //       : "0",
-          //   title: "Y",
-          // ),
-          // const SizedBox(width: 15),
-          // if (widget.deviceNo == 1)
-          //   deviceCurrentBuilder(
-          //     bgColor: Colors.blue,
-          //     current:
-          //     deviceData != null &&
-          //         deviceData!.current != null &&
-          //         deviceData!.current!.b != null &&
-          //         deviceData!.current!.b!.isNotEmpty
-          //         ? deviceData!.current!.b.toString()
-          //         : "0",
-          //     title: "B",
-          //   ),
+          if (widget.deviceNo == 1)
+            deviceCurrentBuilder(
+              bgColor: Colors.red,
+              current:widget.deviceNo ==0?
+              deviceRunning &&
+                  deviceData != null &&
+                  deviceData!.appliances![0] != null &&
+                  deviceData!.appliances![0].a1![0] != null &&
+                  deviceData!.appliances![0].a1![0]!.current != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.r != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.r!.isNotEmpty
+                  ?deviceData!.appliances![0].a1![0]!.current!.r.toString()
+                  : "0":
+              deviceRunning &&
+                  deviceData != null &&
+                  deviceData!.appliances![0] != null &&
+                  deviceData!.appliances![0].a2![0] != null &&
+                  deviceData!.appliances![0].a2![0]!.current != null &&
+                  deviceData!.appliances![0].a2![0]!.current!.r != null &&
+                  deviceData!.appliances![0].a2![0]!.current!.r!.isNotEmpty
+                  ?deviceData!.appliances![0].a2![0]!.current!.r.toString()
+                  : "0",
+              title: "R",
+            ),
+          const SizedBox(width: 15),
+          deviceCurrentBuilder(
+            bgColor: Color(0xFFFFAA32),
+            current:widget.deviceNo ==0?
+            deviceRunning &&
+    deviceData != null &&
+    deviceData!.appliances![0] != null &&
+    deviceData!.appliances![0].a1![0] != null &&
+    deviceData!.appliances![0].a1![0]!.current != null &&
+    deviceData!.appliances![0].a1![0]!.current!.y != null &&
+    deviceData!.appliances![0].a1![0]!.current!.y!.isNotEmpty
+    ?deviceData!.appliances![0].a1![0]!.current!.y.toString()
+        : "0":
+    deviceRunning &&
+    deviceData != null &&
+    deviceData!.appliances![0] != null &&
+    deviceData!.appliances![0].a2![0] != null &&
+    deviceData!.appliances![0].a2![0]!.current != null &&
+    deviceData!.appliances![0].a2![0]!.current!.y != null &&
+    deviceData!.appliances![0].a2![0]!.current!.y!.isNotEmpty
+    ?deviceData!.appliances![0].a2![0]!.current!.y.toString()
+        : "0",
+            title: "Y",
+          ),
+          const SizedBox(width: 15),
+          if (widget.deviceNo == 1)
+            deviceCurrentBuilder(
+              bgColor: Colors.blue,
+              current: widget.deviceNo ==0?
+              deviceRunning &&
+                  deviceData != null &&
+                  deviceData!.appliances![0] != null &&
+                  deviceData!.appliances![0].a1![0] != null &&
+                  deviceData!.appliances![0].a1![0]!.current != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.b != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.b!.isNotEmpty
+                  ?deviceData!.appliances![0].a1![0]!.current!.b.toString()
+                  : "0":
+              deviceRunning &&
+                  deviceData != null &&
+                  deviceData!.appliances![0] != null &&
+                  deviceData!.appliances![0].a2![0] != null &&
+                  deviceData!.appliances![0].a2![0]!.current != null &&
+                  deviceData!.appliances![0].a2![0]!.current!.b != null &&
+                  deviceData!.appliances![0].a2![0]!.current!.b!.isNotEmpty
+                  ?deviceData!.appliances![0].a2![0]!.current!.b.toString()
+                  : "0",
+              title: "B",
+            ),
         ],
       ),
     );

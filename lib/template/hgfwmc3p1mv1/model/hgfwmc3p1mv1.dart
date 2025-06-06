@@ -2,8 +2,8 @@ import 'package:horizon_grid_app/model/device/device_list_response.dart';
 
 class DeviceFWMC3P1MV1 {
   final String id;
-  final dynamic priority;
-  final String name;
+   dynamic priority;
+   String? name;
   final String template;
   final String fwVersion;
   final String IPaddress;
@@ -117,9 +117,11 @@ class Voltage {
 }
 
 class Current {
-  final String b;
+   String? b;
+   String? r;
+   String? y;
 
-  Current({required this.b});
+  Current({required this.b,this.y,this.r});
 
   factory Current.fromJson(Map<String, dynamic> json) => Current(b: json['b']);
 
@@ -154,7 +156,7 @@ class Appliance {
   final int? startupDelay;
   final Mode? mode;
   final List<Scheduler>? scheduler;
-  final Timer? timer;
+  final TimerClass? timer;
   final String? a1aon;
 
   Appliance({
@@ -185,7 +187,7 @@ class Appliance {
     scheduler:json['scheduler'] != null ? (json['scheduler'] as List)
         .map((s) => Scheduler.fromJson(s))
         .toList():[],
-    timer: json['timer'] != null ?Timer.fromJson(json['timer']):null,
+    timer: json['timer'] != null ?TimerClass.fromJson(json['timer']):null,
     a1aon: json['a1aon'],
   );
 
@@ -241,16 +243,16 @@ class Scheduler {
   };
 }
 
-class Timer {
+class TimerClass {
   final String basicTimer;
   final String cyclic;
 
-  Timer({
+  TimerClass({
     required this.basicTimer,
     required this.cyclic,
   });
 
-  factory Timer.fromJson(Map<String, dynamic> json) => Timer(
+  factory TimerClass.fromJson(Map<String, dynamic> json) => TimerClass(
     basicTimer: json['basicTimer'],
     cyclic: json['cyclic'],
   );

@@ -8,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/template/generic&code01.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen.dart';
 import 'package:horizon_grid_app/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen.dart';
 import 'package:horizon_grid_app/template/hghwwsv1.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
@@ -297,8 +298,6 @@ class _WidgetDeviceListDashboardScreenState
           }
         }
 
-        log(devicesStatus.length.toString() + "Length");
-        log(data.length.toString() + "Length");
         setState(() {
           clearDeviceOfflineList = true;
         });
@@ -570,19 +569,24 @@ class _WidgetDeviceListDashboardScreenState
             SizedBox(height: 4),
             if (deviceList!.deviceDetails![devicesIndex].template ==
                 TemplateEnum.HGWC3P1MV1_0.value)
+              deviceList!.deviceDetails![devicesIndex].status?
               templateHGFWMC3P1MV1(
                 DeviceFWMC3P1MV1.fromJson(
                   convertMapIntoJson(deviceList!.deviceDetails![devicesIndex]),
                 ),
-              ),
+              ):
+                deviceOffStatusBuilder(DeviceGeneric.fromJson(convertMapIntoJson(deviceList!.deviceDetails![devicesIndex])).lastDisconnected,true),
+
 
             if (deviceList!.deviceDetails![devicesIndex].template ==
                 TemplateEnum.HGWC3P2MV1_0.value)
-              templateHGFWMC3P2MV1(
+              deviceList!.deviceDetails![devicesIndex].status?  templateHGFWMC3P2MV1(
                 DeviceHGWC3P2MV1.fromJson(
                   convertMapIntoJson(deviceList!.deviceDetails![devicesIndex]),
                 ),
-              ),
+              ):
+    deviceOffStatusBuilder(DeviceGeneric.fromJson(convertMapIntoJson(deviceList!.deviceDetails![devicesIndex])).lastDisconnected,true),
+
 
             if (deviceList!.deviceDetails![devicesIndex].template ==
                 TemplateEnum.generic.value)
@@ -1064,31 +1068,34 @@ class _WidgetDeviceListDashboardScreenState
   Widget templateHGFWMC3P1MV1(DeviceFWMC3P1MV1 deviceDetails) {
     return GestureDetector(
       onTap: () {
-        // Navigator.push(
-        //   context,
-        //   MaterialPageRoute(
-        //     builder:
-        //         (context) => DeviceDetails(
-        //       deviceRunning:
-        //       devicesStatus[devicesIndex]
-        //           .appliancesStatus![appliancesIndex]
-        //           .devicesStatus!,
-        //       deviceData: deviceList!.deviceDetails![devicesIndex],
-        //       webSocketConnected: socketConnected,
-        //     ),
-        //   ),
-        // ).then((value) {
-        //   if (value != null && value == true) {
-        //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        //   }
-        //   if (value != null && value == 1) {
-        //     setState(() {
-        //       clearDeviceOfflineList=false;
-        //     });
-        //     deviceOffline.add(devicesStatus[devicesIndex].id);
-        //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        //   }
-        // });
+        if(deviceDetails.status) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) =>
+                  DeviceTemplateHGFWMC3P1MV1Details(
+                    deviceRunning: checkMotorRunning(deviceDetails.id, 0),
+                    deviceData: deviceDetails!,
+                    webSocketConnected: socketConnected,
+                  ),
+            ),
+          ).then((value) {
+            if (value != null && value == true) {
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+            if (value != null && value == 1) {
+              setState(() {
+                clearDeviceOfflineList = false;
+              });
+              deviceOffline.add(
+                  devicesStatus[devicesStatus.indexWhere((element) =>
+                  element
+                      .id == deviceDetails.id)].id);
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+          });
+        }
       },
       child: Container(
         padding: EdgeInsets.all(8),
@@ -1104,7 +1111,7 @@ class _WidgetDeviceListDashboardScreenState
             Padding(
               padding: const EdgeInsets.only(top: 4.0, bottom: 4),
               child: Text(
-                deviceDetails.appliances[0].a1[0].name != null ?deviceDetails.appliances[0].a1[0].name :"-",
+                deviceDetails.appliances[0].a1[0].name ?? "-",
                 style: TextStyle(
                   color:
                       checkMotorRunning(deviceDetails.id, 0)
@@ -1191,271 +1198,238 @@ class _WidgetDeviceListDashboardScreenState
 
   Widget templateHGFWMC3P2MV1(DeviceHGWC3P2MV1 deviceDetails) {
     List<Widget> widgets = [
-      GestureDetector(
-        onTap: () {
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder:
-          //         (context) => DeviceTemplateHGFWMC3P2MV1Details(
-          //       deviceRunning:
-          //       devicesStatus[devicesIndex]
-          //           .appliancesStatus![appliancesIndex]
-          //           .devicesStatus!,
-          //       deviceData: deviceList!.deviceDetails![devicesIndex],
-          //       webSocketConnected: socketConnected,
-          //     ),
-          //   ),
-          // ).then((value) {
-          //   if (value != null && value == true) {
-          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-          //   }
-          //   if (value != null && value == 1) {
-          //     setState(() {
-          //       clearDeviceOfflineList=false;
-          //     });
-          //     deviceOffline.add(devicesStatus[devicesIndex].id);
-          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-          //   }
-          // });
-        },
-        child: Container(
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color:
-                checkMotorRunning(deviceDetails.id, 0)
-                    ? Colors.green.shade300
-                    : Colors.grey.shade100,
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
-                child: Text(
-                    deviceDetails.appliances![0].a1![0].name.toString(),
+      Container(
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color:
+              checkMotorRunning(deviceDetails.id, 0)
+                  ? Colors.green.shade300
+                  : Colors.grey.shade100,
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+              child: Text(
+                  deviceDetails.appliances![0].a1![0].name.toString(),
 
-                  style: TextStyle(
-                    color:
-                        checkMotorRunning(deviceDetails.id, 0)
-                            ? Colors.white
-                            : Colors.black,
-                    fontSize: 13,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    checkMotorRunning(deviceDetails.id, 0)
-                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
-                        : SvgPicture.asset(
-                          "assets/images/well_motor_off.svg",
-                        ),
-                    SizedBox(height: 5),
-                    Text(
+                style: TextStyle(
+                  color:
                       checkMotorRunning(deviceDetails.id, 0)
-                          ? "Running"
-                          : "Stopped",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 0)
-                                ? Colors.green.shade700
-                                : Colors.grey,
-                        fontSize:
-                            checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                          ? Colors.white
+                          : Colors.black,
+                  fontSize: 13,
+                  fontFamily: AppConstants.poppinsFamily,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Mode : ",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 0)
-                                ? Colors.white
-                                : Colors.black,
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
+            ),
+            Container(
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  checkMotorRunning(deviceDetails.id, 0)
+                      ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                      : SvgPicture.asset(
+                        "assets/images/well_motor_off.svg",
                       ),
+                  SizedBox(height: 5),
+                  Text(
+                    checkMotorRunning(deviceDetails.id, 0)
+                        ? "Running"
+                        : "Stopped",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.green.shade700
+                              : Colors.grey,
+                      fontSize:
+                          checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
                     ),
-                    Text(
-                      deviceDetails.appliances![0]!.a1![0].mode != null
-                          ? deviceDetails
-                              .appliances![0]!
-                              .a1![0]
-                              .mode!
-                              .opearation
-                              .toString()
-                          : "0",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 0)
-                                ? Colors.white
-                                : Colors.black,
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Mode : ",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.white
+                              : Colors.black,
+                      fontSize: 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    deviceDetails.appliances![0]!.a1![0].mode != null
+                        ? deviceDetails
+                            .appliances![0]!
+                            .a1![0]
+                            .mode!
+                            .opearation
+                            .toString()
+                        : "0",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.white
+                              : Colors.black,
 
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      fontSize: 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      GestureDetector(
-        onTap: () {
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder:
-          //         (context) => DeviceDetails(
-          //       deviceRunning:
-          //       devicesStatus[devicesIndex]
-          //           .appliancesStatus![appliancesIndex]
-          //           .devicesStatus!,
-          //       deviceData: deviceList!.deviceDetails![devicesIndex],
-          //       webSocketConnected: socketConnected,
-          //     ),
-          //   ),
-          // ).then((value) {
-          //   if (value != null && value == true) {
-          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-          //   }
-          //   if (value != null && value == 1) {
-          //     setState(() {
-          //       clearDeviceOfflineList=false;
-          //     });
-          //     deviceOffline.add(devicesStatus[devicesIndex].id);
-          //     BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-          //   }
-          // });
-        },
-        child: Container(
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color:
-                checkMotorRunning(deviceDetails.id, 0)
-                    ? Colors.green.shade300
-                    : Colors.grey.shade100,
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
-                child: Text(
-                  "Template1",
-                  style: TextStyle(
-                    color:
-                        checkMotorRunning(deviceDetails.id, 1)
-                            ? Colors.white
-                            : Colors.black,
-                    fontSize: 13,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    checkMotorRunning(deviceDetails.id, 1)
-                        ? SvgPicture.asset("assets/images/well_motor_on.svg")
-                        : SvgPicture.asset(
-                          "assets/images/well_motor_off.svg",
-                        ),
-                    SizedBox(height: 5),
-                    Text(
+      Container(
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color:
+              checkMotorRunning(deviceDetails.id, 0)
+                  ? Colors.green.shade300
+                  : Colors.grey.shade100,
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+              child: Text(
+                "Template1",
+                style: TextStyle(
+                  color:
                       checkMotorRunning(deviceDetails.id, 1)
-                          ? "Running"
-                          : "Stopped",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 1)
-                                ? Colors.green.shade700
-                                : Colors.grey,
-                        fontSize:
-                            checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                          ? Colors.white
+                          : Colors.black,
+                  fontSize: 13,
+                  fontFamily: AppConstants.poppinsFamily,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0, bottom: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Mode : ",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 0)
-                                ? Colors.white
-                                : Colors.black,
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
+            ),
+            Container(
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  checkMotorRunning(deviceDetails.id, 1)
+                      ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                      : SvgPicture.asset(
+                        "assets/images/well_motor_off.svg",
                       ),
+                  SizedBox(height: 5),
+                  Text(
+                    checkMotorRunning(deviceDetails.id, 1)
+                        ? "Running"
+                        : "Stopped",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 1)
+                              ? Colors.green.shade700
+                              : Colors.grey,
+                      fontSize:
+                          checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
                     ),
-                    Text(
-                      deviceDetails.appliances![0]!.a2![0].mode != null
-                          ? deviceDetails
-                              .appliances![0]!
-                              .a2![0]
-                              .mode!
-                              .opearation
-                              .toString()
-                          : "0",
-                      style: TextStyle(
-                        color:
-                            checkMotorRunning(deviceDetails.id, 0)
-                                ? Colors.white
-                                : Colors.black,
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Mode : ",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.white
+                              : Colors.black,
+                      fontSize: 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    deviceDetails.appliances![0]!.a2![0].mode != null
+                        ? deviceDetails
+                            .appliances![0]!
+                            .a2![0]
+                            .mode!
+                            .opearation
+                            .toString()
+                        : "0",
+                    style: TextStyle(
+                      color:
+                          checkMotorRunning(deviceDetails.id, 0)
+                              ? Colors.white
+                              : Colors.black,
 
-                        fontSize: 14,
-                        fontFamily: AppConstants.poppinsFamily,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      fontSize: 14,
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ];
-    return Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children: widgets);
+    return GestureDetector(
+        onTap: (){
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) => DeviceTemplateHGFWMC3P2MV1Details(
+                deviceRunning:              checkMotorRunning(deviceDetails.id, 0),
+                deviceData: deviceDetails!,
+                webSocketConnected: socketConnected,
+              ),
+            ),
+          ).then((value) {
+            if (value != null && value == true) {
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+            if (value != null && value == 1) {
+              setState(() {
+                clearDeviceOfflineList=false;
+              });
+              deviceOffline.add(devicesStatus[devicesStatus.indexWhere((element) => element.id == deviceDetails.id)].id);
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+          });
+        },
+        child: Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children: widgets));
   }
 
   Widget templateHGFWWSV1(DeviceWeatherStation deviceDetails) {
