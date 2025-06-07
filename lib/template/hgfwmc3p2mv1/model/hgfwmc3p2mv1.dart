@@ -14,7 +14,7 @@ class DeviceHGWC3P2MV1 {
   final int? lastConnected;
   final int? lastDisconnected;
   final Voltage? voltage;
-  final String? rtc;
+  final dynamic? rtc;
   final Scheduler? scheduler;
   final List<ApplianceGroup>? appliances;
 

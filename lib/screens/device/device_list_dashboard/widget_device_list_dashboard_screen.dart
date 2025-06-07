@@ -144,12 +144,12 @@ class _WidgetDeviceListDashboardScreenState
         }
         // Api Response
         deviceList!.deviceDetails!.sort(
-          (a, b) => (a.priority != null && a.priority.toString().isNotEmpty
-                  ? a.priority
+          (a, b) => (a.priority != null && a.priority.toString().isNotEmpty && a.priority != "0"
+                  ? a.priority is int ? a.priority: int.parse(a.priority)
                   : 9999)
               .compareTo(
-                b.priority != null && b.priority.toString().isNotEmpty
-                    ? b.priority
+                b.priority != null && b.priority.toString().isNotEmpty && b.priority != "0"
+                    ? b.priority is int ? b.priority: int.parse(b.priority)
                     : 9999,
               ),
         );
@@ -223,7 +223,8 @@ class _WidgetDeviceListDashboardScreenState
                 ),
               );
             }
-          } else if (devicesElement.template.toString() ==
+          }
+           if (devicesElement.template.toString() ==
               TemplateEnum.HGWC3P2MV1_0.value) {
             DeviceHGWC3P2MV1 deviceHGWC3P2MV1 = DeviceHGWC3P2MV1.fromJson(
               devicesElement.toJson(),
@@ -286,7 +287,9 @@ class _WidgetDeviceListDashboardScreenState
                 ),
               );
             }
-          } else {
+          }
+
+           else {
             devicesStatus.add(
               ManageDevices(
                 id: devicesElement.id != null && devicesElement.id.toString().isNotEmpty?devicesElement.id:"0",

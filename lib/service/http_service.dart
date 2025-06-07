@@ -46,9 +46,8 @@ class APIWeb {
         dynamic res;
 
         var responseJson = jsonDecode(body);
-            log(body+"getdata");
-
         if (response.statusCode == 200) {
+
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {
           final data = ErrorResponseModel.fromJson(responseJson);

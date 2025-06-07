@@ -123,9 +123,18 @@ class Current {
 
   Current({required this.b,this.y,this.r});
 
-  factory Current.fromJson(Map<String, dynamic> json) => Current(b: json['b']);
+  factory Current.fromJson(
+      Map<String, dynamic> json) => Current(
+    b: json['b'],
+    r: json['r'],
+    y: json['y'],
+  );
 
-  Map<String, dynamic> toJson() => {'b': b};
+  Map<String, dynamic> toJson() => {
+    'b': b,
+    'r': r,
+    'y': y,
+  };
 }
 
 class ApplianceWrapper {

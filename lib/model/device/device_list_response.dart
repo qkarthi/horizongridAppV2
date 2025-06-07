@@ -77,7 +77,7 @@ class DeviceDetailsListModel {
   String? info;
   String? hwVersion;
   String? led;
-  String? rtc;
+  dynamic? rtc;
   Sensors? sensors;
   Data? data;
   Telemetry? telemetry;
