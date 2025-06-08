@@ -204,15 +204,15 @@ class ApplianceGroup {
 }
 
 class Appliance {
-  final String? name;
-  final String? icon;
-  final String? status;
-  final String? aplEvent;
-  final int? aplEventTs;
-  final String? dryrunTh;
-  final String? overloadTh;
-  final Mode? mode;
-  final Current? current;
+   String? name;
+   String? icon;
+   String? status;
+   String? aplEvent;
+   int? aplEventTs;
+   String? dryrunTh;
+   String? overloadTh;
+   Mode? mode;
+   Current? current;
 
   Appliance({
     this.name,

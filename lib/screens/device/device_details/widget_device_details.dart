@@ -157,7 +157,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is GetDeviceOfflineCheckErrorState) {
-      log(state.error.toString());
+      log(state.error.toString()+"error");
       setState(() {
         deviceOnline = false;
       });
@@ -166,6 +166,7 @@ class _WidgetDeviceDetailsState extends State<WidgetDeviceDetails>
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
     if (state is GetDeviceOfflineCheckLoadedState) {
+
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
       });
@@ -442,6 +443,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
     cy = deviceRunning ? deviceData!.current!.y : "0";
     websocketSingleton!.websocketSubject.listen((event) {
+      log(event.toString()+"subash");
+
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(

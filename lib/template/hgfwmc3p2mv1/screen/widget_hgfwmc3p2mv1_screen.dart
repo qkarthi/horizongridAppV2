@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -75,11 +76,6 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State extends State<WidgetDetailsTemplat
     });
   }
 
-  setDeviceRunningStatus(bool status) {
-    setState(() {
-      deviceRunning = status;
-    });
-  }
 
   setDeviceDetails(details) {
     setState(() {
@@ -291,7 +287,6 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State extends State<WidgetDetailsTemplat
     return DeviceControlTab(
       deviceData: deviceData!,
       deviceRunning: deviceRunning,
-      setDeviceRunningStatus: setDeviceRunningStatus,
       setDeviceDetails: setDeviceDetails,
     );
   }
@@ -344,14 +339,12 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State extends State<WidgetDetailsTemplat
 class DeviceControlTab extends StatefulWidget {
   final DeviceHGWC3P2MV1 deviceData;
   final bool deviceRunning;
-  final Function setDeviceRunningStatus;
   final Function setDeviceDetails;
 
   const DeviceControlTab({
     super.key,
     required this.deviceData,
     required this.deviceRunning,
-    required this.setDeviceRunningStatus,
     required this.setDeviceDetails,
   });
 
@@ -366,7 +359,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   int selectedIndex = 0;
 
   bool _visible = false;
-  bool deviceRunning = false;
+  bool device1Running = false;
+  bool device2Running = false;
   bool socketConnected = true;
   String token = "";
   String themeChangeModeData = "3";
@@ -398,7 +392,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   @override
   void initState() {
     deviceData = widget.deviceData;
-    deviceRunning = widget.deviceRunning;
+    device1Running = deviceData!.appliances![0].a1![0].status=="1";
+    device2Running = deviceData!.appliances![0].a2![0].status=="1";
     blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
@@ -475,6 +470,43 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     if (res.update != null && res.update!.isNotEmpty) {
       for (var socketElement in res.update!) {
         if (socketElement.entityId!.id == widget.deviceData.id) {
+
+          if
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement
+                      .latest!
+                      .tIMESERIES!
+                      .a2st!
+                      .value!
+                      .isNotEmpty) {
+
+              setState(() {
+                device2Running =  socketElement.latest!.tIMESERIES!.a2st!.value == "1";
+              });
+            }
+
+        if (socketElement.latest != null &&
+            socketElement.latest!.tIMESERIES!.a1st != null &&
+            socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+            socketElement
+                .latest!
+                .tIMESERIES!
+                .a1st!
+                .value!
+                .isNotEmpty) {
+
+          setState(() {
+            device1Running = socketElement.latest!.tIMESERIES!.a2st!.value =="1" ;
+            BlocProvider.of<DeviceBloc>(
+              context,
+            ).add(ShowDeviceAuthLoaderEvent(false));
+          });
+        }
+
+
+
           if (socketElement.latest != null &&
               socketElement.latest!.tIMESERIES!.volr != null &&
               socketElement.latest!.tIMESERIES!.volr!.value != null &&
@@ -535,7 +567,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
 
     current = Current(b: cb, y: cy, r: cr);
-
+deviceData!.appliances![0].a1![0].status = device1Running ?"1":"0";
+deviceData!.appliances![0].a2![0].status = device2Running ?"1":"0";
     deviceData = DeviceHGWC3P2MV1(
       id: deviceData!.id,
       priority: deviceData!.priority,
@@ -941,9 +974,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget buildTabMotor1() {
     return DeviceControlMotorDetails(
       deviceData: deviceData!,
-      deviceRunning: deviceRunning,
+      deviceRunning: device1Running,
       deviceNo: 1,
-      setDeviceRunningStatus: widget.setDeviceRunningStatus,
       setDeviceDetails: widget.setDeviceDetails,
       blocContext: deviceBlocContext!,
     );
@@ -952,9 +984,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget buildTabMotor2() {
     return DeviceControlMotorDetails(
       deviceData: deviceData!,
-      deviceRunning: deviceRunning,
+      deviceRunning: device2Running,
       deviceNo: 2,
-      setDeviceRunningStatus: widget.setDeviceRunningStatus,
       setDeviceDetails: widget.setDeviceDetails,
       blocContext: deviceBlocContext!,
     );
@@ -977,7 +1008,6 @@ class DeviceControlMotorDetails extends StatefulWidget {
   final bool deviceRunning;
   final int deviceNo;
   final DeviceHGWC3P2MV1? deviceData;
-  final Function setDeviceRunningStatus;
   final Function setDeviceDetails;
   final BuildContext blocContext;
 
@@ -986,7 +1016,6 @@ class DeviceControlMotorDetails extends StatefulWidget {
     required this.deviceRunning,
     this.deviceData,
     required this.deviceNo,
-    required this.setDeviceRunningStatus,
     required this.setDeviceDetails,
     required this.blocContext,
   });
@@ -1055,6 +1084,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   void listenWebSocket() async {
     websocketSingleton!.websocketSubject.listen((event) {
+      log(event.toString());
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
@@ -1118,7 +1148,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               onTimer!.cancel();
             }
             if (mounted) {
-              widget.setDeviceRunningStatus(true);
               setState(() {
                 deviceRunning = true;
                 BlocProvider.of<DeviceBloc>(
@@ -1129,6 +1158,79 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             }
           }
 
+          if (((socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.a1st != null &&
+              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+              socketElement
+                  .latest!
+                  .tIMESERIES!
+                  .a1st!
+                  .value!
+                  .isNotEmpty &&
+              socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement
+                      .latest!
+                      .tIMESERIES!
+                      .a2st!
+                      .value!
+                      .isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
+                      "1")) &&
+              !deviceRunning) {
+            log("on");
+            if (onTimer != null) {
+              onTimer!.cancel();
+            }
+            if (mounted) {
+              setState(() {
+                deviceRunning = true;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+              player.play(AssetSource("audio/bell_sound.mpeg"));
+            }
+          }
+          if (((socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.a1st != null &&
+              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+              socketElement
+                  .latest!
+                  .tIMESERIES!
+                  .a1st!
+                  .value!
+                  .isNotEmpty &&
+              socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement
+                      .latest!
+                      .tIMESERIES!
+                      .a2st!
+                      .value!
+                      .isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
+                      "0")) &&
+              deviceRunning) {
+            log("off");
+            if (offTimer != null) {
+              offTimer!.cancel();
+            }
+
+            player.play(AssetSource("audio/double_beep.mp3"));
+            if (mounted) {
+              setState(() {
+                deviceRunning = false;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+            }
+          }
           if (((socketElement.latest != null &&
               socketElement.latest!.tIMESERIES!.a1sta != null &&
               socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
@@ -1157,7 +1259,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
             player.play(AssetSource("audio/double_beep.mp3"));
             if (mounted) {
-              widget.setDeviceRunningStatus(false);
 
               setState(() {
                 deviceRunning = false;
@@ -1193,6 +1294,31 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     setState(() {
       current = Current(r: cr, y: cy, b: cb);
     });
+
+    deviceData!.appliances![0].a1![0]!.current=current;
+    deviceData!.appliances![0].a2![0]!.current=current;
+    deviceData = DeviceHGWC3P2MV1(
+        id: deviceData!.id,
+        priority: deviceData!.priority,
+        name: deviceData!.name,
+        template: deviceData!.template,
+        fwVersion: deviceData!.fwVersion,
+        IPaddress: deviceData!.IPaddress,
+        mac: deviceData!.mac,
+        rssi: deviceData!.rssi,
+        wifiNetwork: deviceData!.wifiNetwork,
+        status: deviceData!.status,
+        lastConnected: deviceData!.lastConnected,
+        lastDisconnected: deviceData!.lastDisconnected,
+        appliances: deviceData!.appliances,
+        lastActive: deviceData!.lastActive,
+    );
+    if (mounted) {
+      setState(() {
+        deviceData;
+        widget.setDeviceDetails(deviceData);
+      });
+    }
   }
 
   @override
@@ -1229,7 +1355,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                     if (socketConnected) {
                       if (deviceRunning == false) {
                         DeviceONOFF request = DeviceONOFF(
-                          method: "a1On",
+                          method: widget.deviceNo == 1?"a1On":"a2On",
                           params: true,
                           persistent: false,
                           timeout: 5000,
@@ -1265,7 +1391,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                     if (socketConnected) {
                       if (deviceRunning == true) {
                         DeviceONOFF request = DeviceONOFF(
-                          method: "a1On",
+                          method: widget.deviceNo == 1?"a1On":"a2On",
                           params: false,
                           persistent: false,
                           timeout: 5000,
@@ -1379,7 +1505,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          if (widget.deviceNo == 1)
             deviceCurrentBuilder(
               bgColor: Colors.red,
               current:widget.deviceNo ==0?
@@ -1428,7 +1553,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             title: "Y",
           ),
           const SizedBox(width: 15),
-          if (widget.deviceNo == 1)
             deviceCurrentBuilder(
               bgColor: Colors.blue,
               current: widget.deviceNo ==0?

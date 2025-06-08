@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -155,6 +156,8 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State extends State<WidgetDetailsTemplat
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is GetDeviceOfflineCheckErrorState) {
+      log(state.error.toString()+"error");
+
       setState(() {
         deviceOnline = false;
       });
@@ -163,6 +166,8 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State extends State<WidgetDetailsTemplat
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
     if (state is GetDeviceOfflineCheckLoadedState) {
+      log("${state.checkResponse.value}error");
+
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
       });
@@ -1090,6 +1095,83 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 BlocProvider.of<DeviceBloc>(
                   context,
                 ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+            }
+          }
+          if (((socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.a1st != null &&
+              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+              socketElement
+                  .latest!
+                  .tIMESERIES!
+                  .a1st!
+                  .value!
+                  .isNotEmpty &&
+              socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement
+                      .latest!
+                      .tIMESERIES!
+                      .a2st!
+                      .value!
+                      .isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
+                      "0")) &&
+              deviceRunning) {
+            if (offTimer != null) {
+              offTimer!.cancel();
+            }
+
+            player.play(AssetSource("audio/double_beep.mp3"));
+            if (mounted) {
+              widget.setDeviceRunningStatus(false);
+
+              setState(() {
+                deviceRunning = false;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(false));
+              });
+            }
+          }
+          if (((socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.a1st != null &&
+              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+              socketElement
+                  .latest!
+                  .tIMESERIES!
+                  .a1st!
+                  .value!
+                  .isNotEmpty &&
+              socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement
+                      .latest!
+                      .tIMESERIES!
+                      .a2st!
+                      .value!
+                      .isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
+                      "1")) &&
+              deviceRunning) {
+            if (offTimer != null) {
+              offTimer!.cancel();
+            }
+
+            player.play(AssetSource("audio/bell_sound.mpeg"));
+
+            if (mounted) {
+              widget.setDeviceRunningStatus(true);
+
+              setState(() {
+                deviceRunning = true;
+                BlocProvider.of<DeviceBloc>(
+                  context,
+                ).add(ShowDeviceAuthLoaderEvent(true));
               });
             }
           }

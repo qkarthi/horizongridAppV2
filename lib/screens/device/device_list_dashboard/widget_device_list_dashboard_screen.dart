@@ -190,9 +190,9 @@ class _WidgetDeviceListDashboardScreenState
                 {
                   devicesElement.id.toString(): {
                     "TIME_SERIES":
-                        devicesElement.appliances!.length == 1
-                            ? [
+                             [
                               "a1sta",
+                              "a1st",
                               "volr",
                               "voly",
                               "volb",
@@ -200,16 +200,7 @@ class _WidgetDeviceListDashboardScreenState
                                   "cury",
                               "curr",
                             ]
-                            : [
-                              "a1sta",
-                              "a2sta"
-                                  "volr",
-                              "voly",
-                              "volb",
-                              "curb",
-                              "cury",
-                              "curr",
-                            ],
+
                   },
                 }.entries,
               );
@@ -254,20 +245,12 @@ class _WidgetDeviceListDashboardScreenState
                 {
                   devicesElement.id.toString(): {
                     "TIME_SERIES":
-                        devicesElement.appliances!.length == 1
-                            ? [
+                        [
                               "a1sta",
-                              "volr",
-                              "voly",
-                              "volb",
-                              "curb"
-                                  "cury",
-                              "curr",
-                            ]
-                            : [
-                              "a1sta",
-                              "a2sta"
-                                  "volr",
+                              "a1st",
+                              "a2sta",
+                              "a2st",
+                               "volr",
                               "voly",
                               "volb",
                               "curb",
@@ -1309,7 +1292,7 @@ class _WidgetDeviceListDashboardScreenState
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color:
-              checkMotorRunning(deviceDetails.id, 0)
+              checkMotorRunning(deviceDetails.id, 1)
                   ? Colors.green.shade300
                   : Colors.grey.shade100,
         ),
@@ -1318,7 +1301,7 @@ class _WidgetDeviceListDashboardScreenState
             Padding(
               padding: const EdgeInsets.only(top: 4.0, bottom: 4),
               child: Text(
-                "Template1",
+    deviceDetails.appliances![0].a2![0].name.toString(),
                 style: TextStyle(
                   color:
                       checkMotorRunning(deviceDetails.id, 1)
@@ -1355,7 +1338,7 @@ class _WidgetDeviceListDashboardScreenState
                               ? Colors.green.shade700
                               : Colors.grey,
                       fontSize:
-                          checkMotorRunning(deviceDetails.id, 0) ? 18 : 14,
+                          checkMotorRunning(deviceDetails.id, 1) ? 18 : 14,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1372,7 +1355,7 @@ class _WidgetDeviceListDashboardScreenState
                     "Mode : ",
                     style: TextStyle(
                       color:
-                          checkMotorRunning(deviceDetails.id, 0)
+                          checkMotorRunning(deviceDetails.id, 1)
                               ? Colors.white
                               : Colors.black,
                       fontSize: 14,
@@ -1391,7 +1374,7 @@ class _WidgetDeviceListDashboardScreenState
                         : "0",
                     style: TextStyle(
                       color:
-                          checkMotorRunning(deviceDetails.id, 0)
+                          checkMotorRunning(deviceDetails.id, 1)
                               ? Colors.white
                               : Colors.black,
 
@@ -1760,13 +1743,31 @@ class _WidgetDeviceListDashboardScreenState
         if (res.update != null && res.update!.isNotEmpty) {
           for (var socketElement in res.update!) {
             if (socketElement.latest != null &&
-                socketElement.latest!.tIMESERIES != null &&
-                socketElement.latest!.tIMESERIES!.a1sta != null) {
+                socketElement.latest!.tIMESERIES != null) {
               int deviceIndex = devicesStatus.indexWhere(
                 (element) => element.id == socketElement.entityId!.id,
               );
-              devicesStatus[deviceIndex].appliancesStatus![i].devicesStatus =
-                  socketElement.latest!.tIMESERIES!.a1sta!.value == "1";
+              if( socketElement.latest!.tIMESERIES!.a1sta != null) {
+                devicesStatus[deviceIndex].appliancesStatus![i].devicesStatus =
+                    socketElement.latest!.tIMESERIES!.a1sta!.value == "1";
+              }
+
+              if( socketElement.latest!.tIMESERIES!.a2sta != null) {
+                devicesStatus[deviceIndex].appliancesStatus![i].devicesStatus =
+                    socketElement.latest!.tIMESERIES!.a2sta!.value == "1";
+              }
+
+              if( socketElement.latest!.tIMESERIES!.a1st != null) {
+                devicesStatus[deviceIndex].appliancesStatus![0].devicesStatus =
+                    socketElement.latest!.tIMESERIES!.a1st!.value == "1";
+              }
+
+              if( socketElement.latest!.tIMESERIES!.a2st != null) {
+                devicesStatus[deviceIndex].appliancesStatus![1].devicesStatus =
+                    socketElement.latest!.tIMESERIES!.a2st!.value == "1";
+              }
+
+
               i++;
             }
           }

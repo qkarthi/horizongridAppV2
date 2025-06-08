@@ -122,6 +122,8 @@ class Latest {
 class TIMESERIES {
   TimeSeriesData? a1sta;
   TimeSeriesData? a2sta;
+  TimeSeriesData? a2st;
+  TimeSeriesData? a1st;
   TimeSeriesData? volb;
   TimeSeriesData? voly;
   TimeSeriesData? volr;
@@ -129,11 +131,13 @@ class TIMESERIES {
   TimeSeriesData? cury;
   TimeSeriesData? curr;
 
-  TIMESERIES({this.a1sta,this.a2sta,this.voly,this.volb,this.volr,this.curb,this.curr,this.cury});
+  TIMESERIES({this.a1sta,this.a2sta,this.voly,this.volb,this.volr,this.curb,this.curr,this.cury,this.a1st,this.a2st});
 
   TIMESERIES.fromJson(Map<String, dynamic> json) {
     a1sta = json['a1sta'] != null ? new TimeSeriesData.fromJson(json['a1sta']) : null;
-    a2sta = json['a2sta'] != null ? new TimeSeriesData.fromJson(json['a2sta']) : null;
+    a1sta = json['a1sta'] != null ? new TimeSeriesData.fromJson(json['a1sta']) : null;
+    a1st = json['a1st'] != null ? new TimeSeriesData.fromJson(json['a1st']) : null;
+    a2st = json['a2st'] != null ? new TimeSeriesData.fromJson(json['a2st']) : null;
     volb = json['volb'] != null ? new TimeSeriesData.fromJson(json['volb']) : null;
     voly = json['voly'] != null ? new TimeSeriesData.fromJson(json['voly']) : null;
     volr = json['volr'] != null ? new TimeSeriesData.fromJson(json['volr']) : null;
@@ -146,6 +150,8 @@ class TIMESERIES {
     final Map<String, dynamic> data = new Map<String, dynamic>();
       data['a1sta'] =  a1sta != null ?this.a1sta!.toJson():null;
       data['a2sta'] =  a2sta != null ?this.a2sta!.toJson():null;
+      data['a1st'] =  a2sta != null ?this.a1st!.toJson():null;
+      data['a2st'] =  a2sta != null ?this.a2st!.toJson():null;
       data['volb'] = volb != null ?this.volb!.toJson():null;
       data['voly'] = voly != null ?this.voly!.toJson():null;
       data['volr'] = volr != null ?this.volr!.toJson():null;
