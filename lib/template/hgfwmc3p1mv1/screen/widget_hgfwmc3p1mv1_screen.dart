@@ -1198,8 +1198,31 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         }
       }
     }
-    setState(() {
       current = Current(r: cr, y: cy, b: cb);
+
+    deviceData = DeviceFWMC3P1MV1(
+      id: deviceData!.id,
+      priority: deviceData!.priority,
+      name: deviceData!.name,
+      template: deviceData!.template,
+      fwVersion: deviceData!.fwVersion,
+      IPaddress: deviceData!.IPaddress,
+      mac: deviceData!.mac,
+      rssi: deviceData!.rssi,
+      wifiNetwork: deviceData!.wifiNetwork,
+      status: deviceData!.status,
+      lastConnected: deviceData!.lastConnected,
+      lastDisconnected: deviceData!.lastDisconnected,
+      current: Current(r: cr, y: cy, b: cb),
+      dcron: deviceData!.dcron,
+      lastActive: deviceData!.lastActive,
+      voltage: deviceData!.voltage,
+      appliances: deviceData!.appliances,
+    );
+
+    setState(() {
+      deviceData;
+      current;
     });
   }
 

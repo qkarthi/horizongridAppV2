@@ -948,11 +948,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
-    // current = Current(
-    //   b: deviceData!.c!.b,
-    //   y: deviceData!.current!.y,
-    //   r: deviceData!.current!.r,
-    // );
+    current = Current(
+      b: deviceData!.appliances![0].a1![0].current!.b,
+      y: deviceData!.appliances![0].a1![0].current!.y,
+      r: deviceData!.appliances![0].a1![0].current!.r,
+    );
 
     blinkingTimerInitialize();
     getThemeData();
@@ -1202,6 +1202,25 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     }
     setState(() {
       current = Current(r: cr, y: cy, b: cb);
+
+      deviceData = DeviceHGWC3P1MV2(
+        id: deviceData!.id,
+        priority: deviceData!.priority,
+        name: deviceData!.name,
+        template: deviceData!.template,
+        fwVersion: deviceData!.fwVersion,
+        mac: deviceData!.mac,
+        rssi: deviceData!.rssi,
+        wifiNetwork: deviceData!.wifiNetwork,
+        status: deviceData!.status,
+        lastConnected: deviceData!.lastConnected,
+        lastDisconnected: deviceData!.lastDisconnected,
+        lastActive: deviceData!.lastActive,
+        voltage: deviceData!.voltage,
+        appliances: deviceData!.appliances,
+      );
+      deviceData!.appliances![0].a1![0].current=current;
+
     });
   }
 

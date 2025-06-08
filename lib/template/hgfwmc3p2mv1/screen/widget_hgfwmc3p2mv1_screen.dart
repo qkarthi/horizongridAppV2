@@ -567,8 +567,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
 
     current = Current(b: cb, y: cy, r: cr);
-deviceData!.appliances![0].a1![0].status = device1Running ?"1":"0";
-deviceData!.appliances![0].a2![0].status = device2Running ?"1":"0";
+
     deviceData = DeviceHGWC3P2MV1(
       id: deviceData!.id,
       priority: deviceData!.priority,
@@ -586,6 +585,8 @@ deviceData!.appliances![0].a2![0].status = device2Running ?"1":"0";
       hwVersion: deviceData!.hwVersion,
       appliances: deviceData!.appliances,
     );
+    deviceData!.appliances![0].a1![0].status = device1Running ?"1":"0";
+    deviceData!.appliances![0].a2![0].status = device2Running ?"1":"0";
     if (mounted) {
       setState(() {
         deviceData;

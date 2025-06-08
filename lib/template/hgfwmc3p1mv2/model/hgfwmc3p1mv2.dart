@@ -234,7 +234,9 @@ class A1 {
     aplEventTs = json['aplEventTs'];
     dryrunTh = json['dryrunTh'];
     overloadTh = json['overloadTh'];
-    mode = json['mode'] != null ? new Mode.fromJson(json['mode']) : null;
+    mode= json['mode'] is Map<String, dynamic>
+        ? Mode.fromJson(json['mode'])
+        : (json['mode'] is Mode ? json['mode'] : null);
     current =
     json['current'] != null ? new Current.fromJson(json['current']) : null;
   }

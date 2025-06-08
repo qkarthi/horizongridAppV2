@@ -1,6 +1,6 @@
 enum ScreenTypeEnum { sm, md, lg }
 
-enum TemplateEnum { HGWWSV1_0, HGWC3P1MV1_0, generic, CODE_01, HGWC3P2MV1_0 }
+enum TemplateEnum { HGWWSV1_0, HGWC3P1MV1_0, HGWC3P1MV2_0,generic, CODE_01, HGWC3P2MV1_0 }
 
 extension TemplateEnumExtension on TemplateEnum {
   String get value {
@@ -9,6 +9,8 @@ extension TemplateEnumExtension on TemplateEnum {
         return 'HGWWSV1.0';
       case TemplateEnum.HGWC3P1MV1_0:
         return 'HGWC3P1MV1.0';
+      case TemplateEnum.HGWC3P1MV2_0:
+        return 'HGWC3P1MV2.0';
       case TemplateEnum.generic:
         return 'generic';
       case TemplateEnum.CODE_01:
