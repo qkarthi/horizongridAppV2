@@ -1184,7 +1184,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                           .isNotEmpty &&
                       socketElement.latest!.tIMESERIES!.a2st!.value! == "1")) &&
               !deviceRunning) {
-            log("on");
             if (onTimer != null) {
               onTimer!.cancel();
             }
@@ -1290,6 +1289,24 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.tIMESERIES!.curr!.value!.isNotEmpty) {
             cr = socketElement.latest!.tIMESERIES!.curr!.value!;
           }
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curd != null &&
+              socketElement.latest!.tIMESERIES!.curd!.value != null &&
+              socketElement.latest!.tIMESERIES!.curd!.value!.isNotEmpty) {
+            cb = socketElement.latest!.tIMESERIES!.curd!.value!;
+          }
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.cure != null &&
+              socketElement.latest!.tIMESERIES!.cure!.value != null &&
+              socketElement.latest!.tIMESERIES!.cure!.value!.isNotEmpty) {
+            cy = socketElement.latest!.tIMESERIES!.cure!.value!;
+          }
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.curf != null &&
+              socketElement.latest!.tIMESERIES!.curf!.value != null &&
+              socketElement.latest!.tIMESERIES!.curf!.value!.isNotEmpty) {
+            cr = socketElement.latest!.tIMESERIES!.curf!.value!;
+          }
         }
       }
     }
@@ -1297,8 +1314,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       current = Current(r: cr, y: cy, b: cb);
     });
 
-    deviceData!.appliances![0].a1![0].current = current;
-    deviceData!.appliances![0].a2![0].current = current;
+    log(current!.toJson().toString());
     deviceData = DeviceHGWC3P2MV1(
       id: deviceData!.id,
       priority: deviceData!.priority,
@@ -1315,6 +1331,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       appliances: deviceData!.appliances,
       lastActive: deviceData!.lastActive,
     );
+    deviceData!.appliances![0].a1![0].current = current;
+    deviceData!.appliances![0].a2![0].current = current;
+log(deviceData!.appliances![0].a2![0].current!.toJson().toString());
     if (mounted) {
       setState(() {
         deviceData;
