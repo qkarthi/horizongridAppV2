@@ -60,8 +60,6 @@ class DeviceRepo {
       },
       errparse: (response) {
         BaseResponseModel err = response;
-        log(err.error!.message.toString());
-        log(err.error!.code.toString());
         ErrorModel errResponse = err.error!;
         return errResponse;
       },

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -145,48 +146,50 @@ class _WidgetDeviceListDashboardScreenState
         }
         // Api Response
         deviceList!.deviceDetails!.sort(
-          (a, b) => (a.priority != null &&
-                      a.priority.toString().isNotEmpty &&
-                      a.priority != "0"
-                  ? a.priority is int
-                      ? a.priority
-                      : int.parse(a.priority)
+          (a, b) => (a['priority'] != null &&
+                      a['priority'].toString().isNotEmpty &&
+                      a['priority'] != "0"
+                  ? a['priority'] is int
+                      ? a['priority']
+                      : int.parse(a['priority'])
                   : 9999)
               .compareTo(
-                b.priority != null &&
-                        b.priority.toString().isNotEmpty &&
-                        b.priority != "0"
-                    ? b.priority is int
-                        ? b.priority
-                        : int.parse(b.priority)
+                b['priority'] != null &&
+                        b['priority'].toString().isNotEmpty &&
+                        b['priority'] != "0"
+                    ? b['priority'] is int
+                        ? b['priority']
+                        : int.parse(b['priority'])
                     : 9999,
               ),
         );
-        for (var devicesElement in deviceList!.deviceDetails!) {
-          devicesElement.status =
-              deviceOffline.contains(devicesElement.id)
+        for (var (devicesElement as Map<String, dynamic>)
+            in deviceList!.deviceDetails!) {
+          devicesElement['status'] =
+              deviceOffline.contains(devicesElement['id'])
                   ? false
-                  : devicesElement.status;
+                  : devicesElement['status'];
 
-          if (devicesElement.template.toString() ==
+          if (devicesElement['template'].toString() ==
               TemplateEnum.HGWC3P1MV1_0.value) {
             DeviceFWMC3P1MV1 deviceFWMC3P1MV1 = DeviceFWMC3P1MV1.fromJson(
-              devicesElement.toJson(),
+              devicesElement,
             );
-            if (deviceFWMC3P1MV1.appliances.isNotEmpty) {
-              for (var appliancesElement in devicesElement.appliances!) {
+            if (deviceFWMC3P1MV1.appliances!.isNotEmpty) {
+              for (var appliancesElement
+                  in devicesElement['appliances']! as List) {
                 for (
                   int index = 0;
-                  index < appliancesElement.a1!.length;
+                  index < appliancesElement['a1']!.length;
                   index++
                 ) {
                   devicesStatus.add(
                     ManageDevices(
-                      id: devicesElement.id.toString(),
+                      id: devicesElement['id'].toString(),
                       appliancesStatus: [
                         ManageDeviceApplianceStatus(
                           devicesStatus:
-                              appliancesElement.a1![index].status == "1",
+                              appliancesElement['a1']![index]['status'] == "1",
                           id: "a${index + 1}sta",
                         ),
                       ],
@@ -197,62 +200,7 @@ class _WidgetDeviceListDashboardScreenState
 
               data.addEntries(
                 {
-                  devicesElement.id.toString(): {
-                    "TIME_SERIES": [
-                      "a1sta",
-                      "a1st",
-                      "volr",
-                      "voly",
-                      "volb",
-                      "curb"
-                          "cury",
-                      "curr",
-                    ],
-                  },
-                }.entries,
-              );
-            } else {
-              devicesStatus.add(
-                ManageDevices(
-                  id: "0",
-                  appliancesStatus: [
-                    ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
-                  ],
-                ),
-              );
-            }
-          }
-
-          if (devicesElement.template.toString() ==
-              TemplateEnum.HGWC3P1MV2_0.value) {
-            DeviceHGWC3P1MV2 deviceHGWC3P1MV2 = DeviceHGWC3P1MV2.fromJson(
-              devicesElement.toJson(),
-            );
-            if (deviceHGWC3P1MV2.appliances!.isNotEmpty) {
-              for (var appliancesElement in devicesElement.appliances!) {
-                for (
-                  int index = 0;
-                  index < appliancesElement.a1!.length;
-                  index++
-                ) {
-                  devicesStatus.add(
-                    ManageDevices(
-                      id: devicesElement.id.toString(),
-                      appliancesStatus: [
-                        ManageDeviceApplianceStatus(
-                          devicesStatus:
-                              appliancesElement.a1![index].status == "1",
-                          id: "a${index + 1}sta",
-                        ),
-                      ],
-                    ),
-                  );
-                }
-              }
-
-              data.addEntries(
-                {
-                  devicesElement.id.toString(): {
+                  devicesElement['id'].toString(): {
                     "TIME_SERIES": [
                       "a1sta",
                       "a1st",
@@ -278,16 +226,71 @@ class _WidgetDeviceListDashboardScreenState
             }
           }
 
-          if (devicesElement.template.toString() ==
+          if (devicesElement['template'].toString() ==
+              TemplateEnum.HGWC3P1MV2_0.value) {
+            DeviceHGWC3P1MV2 deviceHGWC3P1MV2 = DeviceHGWC3P1MV2.fromJson(
+              devicesElement,
+            );
+            if (deviceHGWC3P1MV2.appliances!.isNotEmpty) {
+              for (var appliancesElement in devicesElement['appliances']) {
+                for (
+                  int index = 0;
+                  index < appliancesElement['a1']!.length;
+                  index++
+                ) {
+                  devicesStatus.add(
+                    ManageDevices(
+                      id: devicesElement['id'].toString(),
+                      appliancesStatus: [
+                        ManageDeviceApplianceStatus(
+                          devicesStatus:
+                              appliancesElement['a1'!][index]['status'] == "1",
+                          id: "a${index + 1}sta",
+                        ),
+                      ],
+                    ),
+                  );
+                }
+              }
+
+              data.addEntries(
+                {
+                  devicesElement['id'].toString(): {
+                    "TIME_SERIES": [
+                      "a1sta",
+                      "a1st",
+                      "volr",
+                      "voly",
+                      "volb",
+                      "curb",
+                      "cury",
+                      "curr",
+                    ],
+                  },
+                }.entries,
+              );
+            } else {
+              devicesStatus.add(
+                ManageDevices(
+                  id: "0",
+                  appliancesStatus: [
+                    ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+                  ],
+                ),
+              );
+            }
+          }
+
+          if (devicesElement['template'].toString() ==
               TemplateEnum.HGWC3P2MV1_0.value) {
             DeviceHGWC3P2MV1 deviceHGWC3P2MV1 = DeviceHGWC3P2MV1.fromJson(
-              devicesElement.toJson(),
+              devicesElement,
             );
             if (deviceHGWC3P2MV1.appliances != null &&
                 deviceHGWC3P2MV1.appliances!.isNotEmpty) {
               devicesStatus.add(
                 ManageDevices(
-                  id: devicesElement.id.toString(),
+                  id: devicesElement['id'].toString(),
                   appliancesStatus: [
                     ManageDeviceApplianceStatus(
                       devicesStatus:
@@ -305,7 +308,7 @@ class _WidgetDeviceListDashboardScreenState
 
               data.addEntries(
                 {
-                  devicesElement.id.toString(): {
+                  devicesElement['id'].toString(): {
                     "TIME_SERIES": [
                       "a1sta",
                       "a1st",
@@ -335,9 +338,9 @@ class _WidgetDeviceListDashboardScreenState
             devicesStatus.add(
               ManageDevices(
                 id:
-                    devicesElement.id != null &&
-                            devicesElement.id.toString().isNotEmpty
-                        ? devicesElement.id
+                    devicesElement['id'] != null &&
+                            devicesElement['id'].toString().isNotEmpty
+                        ? devicesElement['id']
                         : "0",
                 appliancesStatus: [
                   ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
@@ -614,89 +617,79 @@ class _WidgetDeviceListDashboardScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            deviceNameBuilder(deviceList!.deviceDetails![devicesIndex].name),
+            deviceNameBuilder(
+              (deviceList!.deviceDetails![devicesIndex]
+                  as Map<String, dynamic>)['name'],
+            ),
             SizedBox(height: 4),
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.HGWC3P1MV1_0.value)
-              deviceList!.deviceDetails![devicesIndex].status
+              deviceList!.deviceDetails![devicesIndex]['status']
                   ? templateHGFWMC3P1MV1(
                     DeviceFWMC3P1MV1.fromJson(
-                      convertMapIntoJson(
-                        deviceList!.deviceDetails![devicesIndex],
-                      ),
+                      deviceList!.deviceDetails![devicesIndex],
                     ),
                   )
                   : deviceOffStatusBuilder(
                     DeviceGeneric.fromJson(
-                      convertMapIntoJson(
-                        deviceList!.deviceDetails![devicesIndex],
-                      ),
+                      deviceList!.deviceDetails![devicesIndex],
                     ).lastDisconnected,
                     true,
                   ),
 
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.HGWC3P1MV2_0.value)
-              deviceList!.deviceDetails![devicesIndex].status
+              deviceList!.deviceDetails![devicesIndex]['status']
                   ? templateHGFWMC3P1MV2(
-                DeviceHGWC3P1MV2.fromJson(
-                  convertMapIntoJson(
-                    deviceList!.deviceDetails![devicesIndex],
-                  ),
-                ),
-              )
+                    DeviceHGWC3P1MV2.fromJson(
+                      deviceList!.deviceDetails![devicesIndex],
+                    ),
+                  )
                   : deviceOffStatusBuilder(
-                DeviceGeneric.fromJson(
-                  convertMapIntoJson(
-                    deviceList!.deviceDetails![devicesIndex],
+                    DeviceGeneric.fromJson(
+                      deviceList!.deviceDetails![devicesIndex],
+                    ).lastDisconnected,
+                    true,
                   ),
-                ).lastDisconnected,
-                true,
-              ),
 
-
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.HGWC3P2MV1_0.value)
-              deviceList!.deviceDetails![devicesIndex].status
+              deviceList!.deviceDetails![devicesIndex]['status']
                   ? templateHGFWMC3P2MV1(
                     DeviceHGWC3P2MV1.fromJson(
-                      convertMapIntoJson(
-                        deviceList!.deviceDetails![devicesIndex],
-                      ),
+                      deviceList!.deviceDetails![devicesIndex],
                     ),
                   )
                   : deviceOffStatusBuilder(
                     DeviceGeneric.fromJson(
-                      convertMapIntoJson(
-                        deviceList!.deviceDetails![devicesIndex],
-                      ),
+                      deviceList!.deviceDetails![devicesIndex],
                     ).lastDisconnected,
                     true,
                   ),
 
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.generic.value)
               deviceOffStatusBuilder(
                 DeviceGeneric.fromJson(
-                  convertMapIntoJson(deviceList!.deviceDetails![devicesIndex]),
+                  deviceList!.deviceDetails![devicesIndex],
                 ).lastDisconnected,
                 true,
               ),
 
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.CODE_01.value)
               deviceOffStatusBuilder(
                 DeviceCode01.fromJson(
-                  convertMapIntoJson(deviceList!.deviceDetails![devicesIndex]),
+                  deviceList!.deviceDetails![devicesIndex],
                 ).lastDisconnected,
                 true,
               ),
 
-            if (deviceList!.deviceDetails![devicesIndex].template ==
+            if (deviceList!.deviceDetails![devicesIndex]['template'] ==
                 TemplateEnum.HGWWSV1_0.value)
               templateHGFWWSV1(
                 DeviceWeatherStation.fromJson(
-                  convertMapIntoJson(deviceList!.deviceDetails![devicesIndex]),
+                  deviceList!.deviceDetails![devicesIndex],
                 ),
               ),
           ],
@@ -708,7 +701,7 @@ class _WidgetDeviceListDashboardScreenState
   Widget deviceNameBuilder(name) {
     return Center(
       child: Text(
-        name != null ? name : "-",
+        name ?? "-",
         style: TextStyle(
           color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,
@@ -1166,7 +1159,7 @@ class _WidgetDeviceListDashboardScreenState
   Widget templateHGFWMC3P1MV1(DeviceFWMC3P1MV1 deviceDetails) {
     return GestureDetector(
       onTap: () {
-        if (deviceDetails.status) {
+        if (deviceDetails.status!) {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1210,7 +1203,7 @@ class _WidgetDeviceListDashboardScreenState
             Padding(
               padding: const EdgeInsets.only(top: 4.0, bottom: 4),
               child: Text(
-                deviceDetails.appliances[0].a1[0].name ?? "-",
+                deviceDetails.appliances![0].a1![0].name ?? "-",
                 style: TextStyle(
                   color:
                       checkMotorRunning(deviceDetails.id, 0)
@@ -1253,8 +1246,13 @@ class _WidgetDeviceListDashboardScreenState
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+            Container(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8,left: 4,right: 4),
+              margin: const EdgeInsets.only(top: 8.0, bottom: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10)
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1263,25 +1261,24 @@ class _WidgetDeviceListDashboardScreenState
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
-                              : Colors.black,
+                              ? Colors.green.shade800
+
+                              : Colors.black54,
                       fontSize: 14,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Text(
-                    deviceDetails.appliances[0].a1[0].mode != null
-                        ? deviceDetails.appliances[0].a1[0].mode!.opearation
-                            .toString()
-                        : "0",
+                      getOperationModeDisplay( deviceDetails.appliances![0].a1![0].mode).capitalize(),
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
+                              ? Colors.green.shade800
+
                               : Colors.black,
 
-                      fontSize: 14,
+                      fontSize: 15,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1385,8 +1382,13 @@ class _WidgetDeviceListDashboardScreenState
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+            Container(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8,left: 4,right: 4),
+              margin: const EdgeInsets.only(top: 8.0, bottom: 4),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10)
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1395,22 +1397,21 @@ class _WidgetDeviceListDashboardScreenState
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
-                              : Colors.black,
+                              ? Colors.green.shade800
+
+                              : Colors.black54,
                       fontSize: 14,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Text(
-                    deviceDetails.appliances![0].a1![0].mode != null
-                        ? deviceDetails.appliances![0].a1![0].mode!.opearation
-                            .toString()
-                        : "0",
+                    getOperationModeDisplay(deviceDetails.appliances![0].a1![0].mode!.opearation).capitalize(),
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
+                              ? Colors.green.shade800
+
                               : Colors.black,
 
                       fontSize: 14,
@@ -1487,8 +1488,13 @@ class _WidgetDeviceListDashboardScreenState
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+            Container(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8,left: 4,right: 4),
+              margin: const EdgeInsets.only(top: 8.0, bottom: 4),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10)
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1497,22 +1503,22 @@ class _WidgetDeviceListDashboardScreenState
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
-                              : Colors.black,
+                              ? Colors.green.shade800
+
+                              : Colors.black54,
                       fontSize: 14,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Text(
-                    deviceDetails.appliances![0].a1![0].mode != null
-                        ? deviceDetails.appliances![0].a1![0].mode!.opearation
-                            .toString()
-                        : "0",
+
+                    getOperationModeDisplay(deviceDetails.appliances![0].a1![0].mode!.opearation).capitalize(),
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 0)
-                              ? Colors.white
+                              ? Colors.green.shade800
+
                               : Colors.black,
 
                       fontSize: 14,
@@ -1583,8 +1589,13 @@ class _WidgetDeviceListDashboardScreenState
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+            Container(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8,left: 4,right: 4),
+              margin: const EdgeInsets.only(top: 8.0, bottom: 4),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10)
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -1593,22 +1604,21 @@ class _WidgetDeviceListDashboardScreenState
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 1)
-                              ? Colors.white
-                              : Colors.black,
+                              ? Colors.green.shade800
+                              : Colors.black54,
                       fontSize: 14,
                       fontFamily: AppConstants.poppinsFamily,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Text(
-                    deviceDetails.appliances![0].a2![0].mode != null
-                        ? deviceDetails.appliances![0].a2![0].mode!.opearation
-                            .toString()
-                        : "0",
+
+                    getOperationModeDisplay(deviceDetails.appliances![0].a2![0].mode!.opearation).capitalize(),
+
                     style: TextStyle(
                       color:
                           checkMotorRunning(deviceDetails.id, 1)
-                              ? Colors.white
+                              ? Colors.green.shade800
                               : Colors.black,
 
                       fontSize: 14,
@@ -1820,35 +1830,38 @@ class _WidgetDeviceListDashboardScreenState
   setDropDownValuesFunction() {
     parentDropDown.clear();
     for (var devicesElement in deviceList!.deviceDetails!) {
-      if (devicesElement.priority != null && devicesElement.priority == 1) {
+      if (devicesElement['priority'] != null &&
+          devicesElement['priority'] == 1) {
         dropDownController1.setDropDown(
           DropDownValueModel(
-            name: devicesElement.name!.toString().capitalize(),
-            value: devicesElement.id,
+            name: devicesElement['name'!].toString().capitalize(),
+            value: devicesElement['id'],
           ),
         );
       }
-      if (devicesElement.priority != null && devicesElement.priority == 2) {
+      if (devicesElement['priority'] != null &&
+          devicesElement['priority'] == 2) {
         dropDownController2.setDropDown(
           DropDownValueModel(
-            name: devicesElement.name!.toString().capitalize(),
-            value: devicesElement.id,
+            name: devicesElement['name'!].toString().capitalize(),
+            value: devicesElement['id'],
           ),
         );
       }
-      if (devicesElement.priority != null && devicesElement.priority == 3) {
+      if (devicesElement['priority'] != null &&
+          devicesElement['priority'] == 3) {
         dropDownController3.setDropDown(
           DropDownValueModel(
-            name: devicesElement.name!.toString().capitalize(),
-            value: devicesElement.id,
+            name: devicesElement['name'].toString().capitalize(),
+            value: devicesElement['id'],
           ),
         );
       }
-      if (devicesElement.priority != null) {
+      if (devicesElement['priority'] != null) {
         parentDropDown.add(
           DropDownValueModelParent(
-            name: devicesElement.name.toString().capitalize(),
-            value: devicesElement.id.toString(),
+            name: devicesElement['name'].toString().capitalize(),
+            value: devicesElement['id'].toString(),
           ),
         );
       }
@@ -1933,7 +1946,7 @@ class _WidgetDeviceListDashboardScreenState
         deviceList!.deviceDetails!.isNotEmpty) {
       websocketSingleton = WebsocketSingleton(data);
       websocketSingleton!.initialize();
-      websocketSingleton!.websocketSubject.listen((event) {
+      websocketSingleton!.websocketListSubject.listen((event) {
         List<WebSocketResponse> socketResponse = [];
         if (websocketSingleton!.checkConnection() != null &&
             websocketSingleton!.checkConnection()!) {
@@ -2048,9 +2061,5 @@ class _WidgetDeviceListDashboardScreenState
             .appliancesStatus![applianceIndex]
             .devicesStatus
         : false;
-  }
-
-  convertMapIntoJson(map) {
-    return jsonDecode(jsonEncode(map));
   }
 }

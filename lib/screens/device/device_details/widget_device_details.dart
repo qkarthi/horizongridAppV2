@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +20,6 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
-
 import '../../../model/device/device_edit_request.dart';
 import '../../../model/device/device_list_response.dart';
 import '../../../utils/route_path.dart';
@@ -443,8 +441,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
     cy = deviceRunning ? deviceData!.current!.y : "0";
     websocketSingleton!.websocketSubject.listen((event) {
-      log(event.toString()+"subash");
-
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
@@ -1799,7 +1795,6 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
     setState(() {
       themeChangeModeData = themeMode ?? "3";
     });
-    log(themeChangeModeData.toString());
   }
 
   Map<String, bool> toggleStates = {
@@ -1930,7 +1925,6 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                   ? null
                                   : (value) {
                                     setState(() {
-                                      log(label);
                                       //toggleStates[label] = true;
                                       toggleStates.updateAll(
                                         (key, _) => key == label,

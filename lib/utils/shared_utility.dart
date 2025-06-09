@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import '../components/app_minimize.dart';
 import 'custom_colors.dart';
+import 'enums.dart';
 
 DateTime? currentBackPressTime;
 
@@ -23,6 +24,17 @@ Future<bool> checkNetwork() async {
   }
   return false;
 }
+
+String getOperationModeDisplay(String? modeStr) {
+  final modeIndex = int.tryParse(modeStr ?? '');
+
+  if (modeIndex != null && modeIndex >= 0 && modeIndex < Operation.values.length) {
+    return Operation.values[modeIndex].name.capitalize();
+  }
+
+  return "-"; // default if null, invalid, or out of bounds
+}
+
 
 willPopScope() {
   DateTime now = DateTime.now();

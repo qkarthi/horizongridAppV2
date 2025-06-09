@@ -16,7 +16,7 @@ class DeviceHGWC3P1MV2 {
   int? lastConnected;
   int? lastDisconnected;
   Voltage? voltage;
-  int? rtc;
+  dynamic? rtc;
   Scheduler? scheduler;
   List<Appliances>? appliances;
 

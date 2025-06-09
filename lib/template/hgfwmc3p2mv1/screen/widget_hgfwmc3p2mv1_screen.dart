@@ -1089,7 +1089,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   void listenWebSocket() async {
     websocketSingleton!.websocketSubject.listen((event) {
-      log(event.toString());
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(

@@ -82,12 +82,7 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
     } else if (state is GetAuthTokenLoadedState) {
       BlocProvider.of<AuthBloc>(context).add(ShowAuthLoaderEvent(false));
       if (state.resp.token!.isNotEmpty) {
-
-
-        log(state.resp.token!);
         session.saveString(PreferenceHelper.TOKEN,"${state.resp.token}");
-
-
         GoRouter.of(context)
             .pushReplacementNamed(
             RoutePath.deviceScreen);
