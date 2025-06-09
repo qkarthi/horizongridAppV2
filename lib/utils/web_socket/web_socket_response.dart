@@ -176,6 +176,7 @@ class TIMESERIES {
         json['curb'] != null ? new TimeSeriesData.fromJson(json['curb']) : null;
     cury =
         json['cury'] != null ? new TimeSeriesData.fromJson(json['cury']) : null;
+    curr = json['curr'] != null ? new TimeSeriesData.fromJson(json['curr']) : null;
     curd = json['curd'] != null ? new TimeSeriesData.fromJson(json['curd']) : null;
     cure = json['cure'] != null ? new TimeSeriesData.fromJson(json['cure']) : null;
     curf = json['curf'] != null ? new TimeSeriesData.fromJson(json['curf']) : null;
