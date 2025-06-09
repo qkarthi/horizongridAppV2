@@ -50,7 +50,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   int selectedIndex = 0;
   String themeChangeModeData = "3";
   bool isDark = false;
-  bool deviceOnline = true;
+  bool? deviceOnline;
   bool deviceRunning = false;
   bool internetConnected = true;
   DeviceHGWC3P2MV1? deviceData;
@@ -156,9 +156,10 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
         return internetConnected
-            ? deviceOnline
+            ? deviceOnline != null?
+            deviceOnline!
                 ? buildDeviceDetailsTab()
-                : deviceOfflineMsg()
+                : deviceOfflineMsg():Container()
             : internetConnectError(context);
       },
     );
@@ -1296,8 +1297,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       current = Current(r: cr, y: cy, b: cb);
     });
 
-    deviceData!.appliances![0].a1![0]!.current = current;
-    deviceData!.appliances![0].a2![0]!.current = current;
+    deviceData!.appliances![0].a1![0].current = current;
+    deviceData!.appliances![0].a2![0].current = current;
     deviceData = DeviceHGWC3P2MV1(
       id: deviceData!.id,
       priority: deviceData!.priority,
@@ -1514,32 +1515,32 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0]!.current !=
+                            deviceData!.appliances![0].a1![0].current !=
                                 null &&
-                            deviceData!.appliances![0].a1![0]!.current!.r !=
+                            deviceData!.appliances![0].a1![0].current!.r !=
                                 null &&
                             deviceData!
                                 .appliances![0]
-                                .a1![0]!
+                                .a1![0]
                                 .current!
                                 .r!
                                 .isNotEmpty
-                        ? deviceData!.appliances![0].a1![0]!.current!.r
+                        ? deviceData!.appliances![0].a1![0].current!.r
                             .toString()
                         : "0"
                     : deviceRunning &&
                         deviceData != null &&
                         deviceData!.appliances![0] != null &&
                         deviceData!.appliances![0].a2![0] != null &&
-                        deviceData!.appliances![0].a2![0]!.current != null &&
-                        deviceData!.appliances![0].a2![0]!.current!.r != null &&
+                        deviceData!.appliances![0].a2![0].current != null &&
+                        deviceData!.appliances![0].a2![0].current!.r != null &&
                         deviceData!
                             .appliances![0]
-                            .a2![0]!
+                            .a2![0]
                             .current!
                             .r!
                             .isNotEmpty
-                    ? deviceData!.appliances![0].a2![0]!.current!.r.toString()
+                    ? deviceData!.appliances![0].a2![0].current!.r.toString()
                     : "0",
             title: "R",
           ),
@@ -1552,32 +1553,32 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0]!.current !=
+                            deviceData!.appliances![0].a1![0].current !=
                                 null &&
-                            deviceData!.appliances![0].a1![0]!.current!.y !=
+                            deviceData!.appliances![0].a1![0].current!.y !=
                                 null &&
                             deviceData!
                                 .appliances![0]
-                                .a1![0]!
+                                .a1![0]
                                 .current!
                                 .y!
                                 .isNotEmpty
-                        ? deviceData!.appliances![0].a1![0]!.current!.y
+                        ? deviceData!.appliances![0].a1![0].current!.y
                             .toString()
                         : "0"
                     : deviceRunning &&
                         deviceData != null &&
                         deviceData!.appliances![0] != null &&
                         deviceData!.appliances![0].a2![0] != null &&
-                        deviceData!.appliances![0].a2![0]!.current != null &&
-                        deviceData!.appliances![0].a2![0]!.current!.y != null &&
+                        deviceData!.appliances![0].a2![0].current != null &&
+                        deviceData!.appliances![0].a2![0].current!.y != null &&
                         deviceData!
                             .appliances![0]
-                            .a2![0]!
+                            .a2![0]
                             .current!
                             .y!
                             .isNotEmpty
-                    ? deviceData!.appliances![0].a2![0]!.current!.y.toString()
+                    ? deviceData!.appliances![0].a2![0].current!.y.toString()
                     : "0",
             title: "Y",
           ),
@@ -1590,32 +1591,32 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0]!.current !=
+                            deviceData!.appliances![0].a1![0].current !=
                                 null &&
-                            deviceData!.appliances![0].a1![0]!.current!.b !=
+                            deviceData!.appliances![0].a1![0].current!.b !=
                                 null &&
                             deviceData!
                                 .appliances![0]
-                                .a1![0]!
+                                .a1![0]
                                 .current!
                                 .b!
                                 .isNotEmpty
-                        ? deviceData!.appliances![0].a1![0]!.current!.b
+                        ? deviceData!.appliances![0].a1![0].current!.b
                             .toString()
                         : "0"
                     : deviceRunning &&
                         deviceData != null &&
                         deviceData!.appliances![0] != null &&
                         deviceData!.appliances![0].a2![0] != null &&
-                        deviceData!.appliances![0].a2![0]!.current != null &&
-                        deviceData!.appliances![0].a2![0]!.current!.b != null &&
+                        deviceData!.appliances![0].a2![0].current != null &&
+                        deviceData!.appliances![0].a2![0].current!.b != null &&
                         deviceData!
                             .appliances![0]
-                            .a2![0]!
+                            .a2![0]
                             .current!
                             .b!
                             .isNotEmpty
-                    ? deviceData!.appliances![0].a2![0]!.current!.b.toString()
+                    ? deviceData!.appliances![0].a2![0].current!.b.toString()
                     : "0",
             title: "B",
           ),
