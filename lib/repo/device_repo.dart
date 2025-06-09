@@ -86,6 +86,28 @@ class DeviceRepo {
     );
   }
 
+
+  static updateSharedScope(deviceId, body) {
+    return HttpService(
+      url:
+      "${AppConstants.baseURL}${AppConstants.deviceEdit}$deviceId/SHARED_SCOPE",
+      body: body,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        return baseResponse;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+
+
+
   static getLogs(deviceId, queryParameter) {
     String queryString = Uri(queryParameters: queryParameter).query;
 

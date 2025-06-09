@@ -2996,7 +2996,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
 
                                   DeviceEditRequest editRequest =
                                       DeviceEditRequest(
-                                        dname: deviceNameController.text,
+                                        name: deviceNameController.text,
                                         prior: widget.details.priority,
                                         deviceId: deviceDetails!.id,
                                       );

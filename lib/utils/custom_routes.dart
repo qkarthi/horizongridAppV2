@@ -51,7 +51,7 @@ class CustomRouter {
         builder: (BuildContext context, GoRouterState state) {
           final deviceData =
               state.extra
-                  as DeviceDetailsListModel; // Use your actual data type
+                  as dynamic; // Use your actual data type
           return SchedulerList(deviceData: deviceData);
         },
       ),

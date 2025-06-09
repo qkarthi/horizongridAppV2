@@ -20,7 +20,7 @@ import '../../mode/scheduler_list/scheduler_list_layout.dart';
 
 class SchedulerList extends StatefulWidget {
   const SchedulerList({super.key,required this.deviceData});
-  final DeviceDetailsListModel? deviceData;
+  final dynamic deviceData;
 
   @override
   State<SchedulerList> createState() => _SchedulerListState();

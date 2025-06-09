@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
-import '../../../model/device/device_list_response.dart';
 import '../../../service/app_constants.dart';
+import '../../../template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import '../../../template/model/scheduler_response.dart';
 import '../../../utils/custom_colors.dart';
+import '../../../utils/enums.dart';
 import '../../../utils/shared_preference.dart';
 
 class WidgetSchedulerList extends StatefulWidget {
@@ -15,7 +18,7 @@ class WidgetSchedulerList extends StatefulWidget {
   });
 
   final int screenType;
-  final DeviceDetailsListModel? deviceData;
+  final dynamic deviceData;
 
   @override
   State<WidgetSchedulerList> createState() => _WidgetSchedulerListState();
@@ -24,14 +27,31 @@ class WidgetSchedulerList extends StatefulWidget {
 class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   bool isDark = false;
   String themeChangeModeData = "3";
-  List<Scheduler>? schedulerList = [];
+  Scheduler? scheduler;
+
+  DeviceHGWC3P1MV2? templateHGWC3P1MV2;
+  DeviceHGWC3P2MV1? templateHGWC3P2MV1;
 
   @override
   void initState() {
     getThemeData();
     super.initState();
 
-    schedulerList = widget.deviceData!.appliances![0].a1![0].scheduler;
+
+    if(widget.deviceData!.template.toString() ==
+        TemplateEnum.HGWC3P1MV2_0.value)
+      {
+        templateHGWC3P1MV2 = widget.deviceData;
+        scheduler = templateHGWC3P1MV2!.scheduler;
+      }
+    else if(widget.deviceData!.template.toString() ==
+        TemplateEnum.HGWC3P2MV1_0.value)
+      {
+        templateHGWC3P2MV1 = widget.deviceData;
+        scheduler = templateHGWC3P2MV1!.scheduler;
+      }
+
+    //schedulerList = widget.deviceData!.scheduler;
   }
 
   getThemeData() async {
@@ -77,9 +97,10 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
         Expanded(
           child: ListView.builder(
-            itemCount: schedulerList!.length,
-            physics: NeverScrollableScrollPhysics(),
+             itemCount:  scheduler!.asMap().length,
+            physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {
+
               return SleepWakeExpansionTile(
                 title: '08:15 AM - 12:30 PM',
                 icon: Icons.schedule,

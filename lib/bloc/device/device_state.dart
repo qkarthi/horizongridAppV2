@@ -7,6 +7,7 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:http/http.dart';
 
 import '../../model/device/device_list_response.dart';
+import '../../model/device/raw_dynamic_request.dart';
 import '../../model/log_response.dart';
 
 
@@ -108,6 +109,31 @@ class DeviceEditErrorState extends DeviceState {
   final String error;
 
   DeviceEditErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
+}
+
+
+class UpdateSharedScopeLoadingState extends DeviceState {
+  @override
+  List<Object?> get props => [];
+}
+
+class UpdateSharedScopeLoadedState extends DeviceState {
+  final BaseResponseModel response ;
+  final RawDynamic returnResp ;
+
+  UpdateSharedScopeLoadedState(this.response,this.returnResp);
+
+  @override
+  List<Object?> get props => [response];
+}
+
+class UpdateSharedScopeErrorState extends DeviceState {
+  final String error;
+
+  UpdateSharedScopeErrorState(this.error);
 
   @override
   List<Object?> get props => [error];

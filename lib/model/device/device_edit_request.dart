@@ -1,12 +1,12 @@
 class DeviceEditRequest {
   String? deviceId;
-  String? dname;
+  String? name;
   int? prior;
 
-  DeviceEditRequest({this.dname, this.prior,this.deviceId});
+  DeviceEditRequest({this.name, this.prior,this.deviceId});
 
   DeviceEditRequest.fromJson(Map<String, dynamic> json) {
-    dname = json['dname'];
+    name = json['name'];
     deviceId = json['deviceId'];
     prior = json['prior'];
   }
@@ -14,7 +14,7 @@ class DeviceEditRequest {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['deviceId'] = this.deviceId;
-    data['dname'] = this.dname;
+    data['name'] = this.name;
     data['prior'] = this.prior;
     return data;
   }

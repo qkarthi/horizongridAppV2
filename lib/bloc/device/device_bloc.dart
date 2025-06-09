@@ -18,6 +18,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<DeviceEditEvent>(deviceEdit);
     on<SocketConnectionEvent>(socketConnectionStatus);
     on<GetLogsEvent>(getDeviceLogs);
+    on<UpdateSharedScopeEvent>(updateSharedScope);
   }
 }
 
@@ -68,6 +69,23 @@ void deviceEdit(DeviceEditEvent event, Emitter<DeviceState> emit) async {
     }
   } catch (ex) {
     emit(DeviceEditErrorState(ex.toString()));
+  }
+}
+
+void updateSharedScope(UpdateSharedScopeEvent event, Emitter<DeviceState> emit) async {
+  try {
+    emit(UpdateSharedScopeLoadingState());
+    final data = await APIWeb().post(
+      DeviceRepo.updateSharedScope(event.deviceId, event.deviceEdit!.data),
+    );
+    if (data is ErrorModel) {
+      emit(UpdateSharedScopeErrorState(data.message!));
+    } else {
+      log("deviceEdit");
+      emit(UpdateSharedScopeLoadedState(data, event.returnResp!));
+    }
+  } catch (ex) {
+    emit(UpdateSharedScopeErrorState(ex.toString()));
   }
 }
 

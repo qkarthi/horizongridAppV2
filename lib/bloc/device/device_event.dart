@@ -3,6 +3,8 @@ import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 
+import '../../model/device/raw_dynamic_request.dart';
+
 abstract class DeviceEvent extends Equatable {}
 
 class GetDeviceListEvent extends DeviceEvent {
@@ -36,11 +38,24 @@ class DeviceOfflineCheckEvent extends DeviceEvent{
 }
 
 class DeviceEditEvent extends DeviceEvent{
-  final DeviceEditRequest deviceEdit;
+  final dynamic deviceEdit;
   final String deviceId;
   final int? index;
 
   DeviceEditEvent(this.deviceEdit,this.deviceId,this.index);
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [deviceEdit];
+
+}
+
+class UpdateSharedScopeEvent extends DeviceEvent{
+  final RawDynamic? deviceEdit;
+  final String deviceId;
+  final RawDynamic? returnResp;
+
+  UpdateSharedScopeEvent(this.deviceEdit,this.deviceId,this.returnResp);
 
   @override
   // TODO: implement props

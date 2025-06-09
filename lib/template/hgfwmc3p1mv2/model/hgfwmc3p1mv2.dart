@@ -1,3 +1,5 @@
+import '../../model/scheduler_response.dart';
+
 class DeviceHGWC3P1MV2 {
   String? id;
   String? template;
@@ -128,58 +130,6 @@ class Voltage {
   }
 }
 
-class Scheduler {
-  String? s0;
-  String? s1;
-  String? s2;
-  String? s3;
-  String? s4;
-  String? s5;
-  String? s6;
-  String? s7;
-  String? s8;
-  String? s9;
-
-  Scheduler(
-      {this.s0,
-        this.s1,
-        this.s2,
-        this.s3,
-        this.s4,
-        this.s5,
-        this.s6,
-        this.s7,
-        this.s8,
-        this.s9});
-
-  Scheduler.fromJson(Map<String, dynamic> json) {
-    s0 = json['s0'];
-    s1 = json['s1'];
-    s2 = json['s2'];
-    s3 = json['s3'];
-    s4 = json['s4'];
-    s5 = json['s5'];
-    s6 = json['s6'];
-    s7 = json['s7'];
-    s8 = json['s8'];
-    s9 = json['s9'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['s0'] = this.s0;
-    data['s1'] = this.s1;
-    data['s2'] = this.s2;
-    data['s3'] = this.s3;
-    data['s4'] = this.s4;
-    data['s5'] = this.s5;
-    data['s6'] = this.s6;
-    data['s7'] = this.s7;
-    data['s8'] = this.s8;
-    data['s9'] = this.s9;
-    return data;
-  }
-}
 
 class Appliances {
   List<A1>? a1;
