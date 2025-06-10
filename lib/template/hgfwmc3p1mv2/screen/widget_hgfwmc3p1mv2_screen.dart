@@ -561,6 +561,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         appliances: deviceData!.appliances, rtc: deviceData!.rtc,
         lastActive: deviceData!.lastActive,
     );
+    deviceData!.appliances![0]!.a1![0].current=current;
     if (mounted) {
       setState(() {
         deviceData;

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -84,11 +85,12 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     });
   }
 
-  setDeviceDetails(details,device1running,device2running) {
+  setDeviceDetails(DeviceHGWC3P2MV1 details, device1running, device2running) {
+    log(details.toJson().toString() + "subash111111");
     setState(() {
       deviceData = details;
-      device1Running=device1running;
-      device2Running=device2running;
+      device1Running = device1running;
+      device2Running = device2running;
     });
   }
 
@@ -100,17 +102,11 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 
   updateApplianceMode(applianceType, value) {
     setState(() {
-      if(applianceType == "a1ops")
-        {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation = value;
-
-        }
-      else if(applianceType == "a2ops")
-        {
-          widget.deviceData!.appliances![0].a2![0].mode!.opearation = value;
-
-        }
-
+      if (applianceType == "a1ops") {
+        widget.deviceData!.appliances![0].a1![0].mode!.opearation = value;
+      } else if (applianceType == "a2ops") {
+        widget.deviceData!.appliances![0].a2![0].mode!.opearation = value;
+      }
     });
   }
 
@@ -162,10 +158,11 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
         return internetConnected
-            ? deviceOnline != null?
-            deviceOnline!
-                ? buildDeviceDetailsTab()
-                : deviceOfflineMsg():Container()
+            ? deviceOnline != null
+                ? deviceOnline!
+                    ? buildDeviceDetailsTab()
+                    : deviceOfflineMsg()
+                : Container()
             : internetConnectError(context);
       },
     );
@@ -323,7 +320,10 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   // }
 
   Widget buildTabMode() {
-    return DeviceModeTab(deviceData: widget.deviceData!, updateApplianceMode: updateApplianceMode);
+    return DeviceModeTab(
+      deviceData: widget.deviceData!,
+      updateApplianceMode: updateApplianceMode,
+    );
   }
 
   Widget buildTabSettings() {
@@ -456,11 +456,18 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   }
 
   void listenWebSocket() async {
+    log(deviceData!.toJson().toString() + "subash");
     vr = deviceData!.voltage!.r;
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
+    voltage = Voltage(
+      r: vr,
+      y: vy,
+      b: vb,
+      hvTh: deviceData!.voltage!.hvTh!,
+      lvTh: deviceData!.voltage!.lvTh!,
+    );
 
-    // cy = deviceRunning ? deviceData!.current!.y : "0";
     websocketSingleton!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
@@ -604,8 +611,10 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     deviceData!.appliances![0].a2![0].status = device2Running ? "1" : "0";
     if (mounted) {
       setState(() {
+        voltage;
+        current;
         deviceData;
-        widget.setDeviceDetails(deviceData,device1Running,device2Running);
+        widget.setDeviceDetails(deviceData, device1Running, device2Running);
       });
     }
   }
@@ -1063,11 +1072,15 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   String? cr;
   String? cb;
   String? cy;
+  String? vy;
+  String? vr;
+  String? vb;
 
   @override
   void initState() {
     deviceData = widget.deviceData;
-    deviceRunning = widget.deviceNo == 1?widget.device1Running:widget.device2Running;
+    deviceRunning =
+        widget.deviceNo == 1 ? widget.device1Running : widget.device2Running;
 
     blinkingTimerInitialize();
     getThemeData();
@@ -1283,6 +1296,32 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             }
           }
           if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.volr != null &&
+              socketElement.latest!.tIMESERIES!.volr!.value != null &&
+              socketElement.latest!.tIMESERIES!.volr!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.volr!.value!) >
+                  0) {
+            vr = socketElement.latest!.tIMESERIES!.volr!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.voly != null &&
+              socketElement.latest!.tIMESERIES!.voly!.value != null &&
+              socketElement.latest!.tIMESERIES!.voly!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.voly!.value!) >
+                  0) {
+            vy = socketElement.latest!.tIMESERIES!.voly!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES!.volb != null &&
+              socketElement.latest!.tIMESERIES!.volb!.value != null &&
+              socketElement.latest!.tIMESERIES!.volb!.value!.isNotEmpty &&
+              double.parse(socketElement.latest!.tIMESERIES!.volb!.value!) >
+                  0) {
+            vb = socketElement.latest!.tIMESERIES!.volb!.value!;
+          }
+          if (socketElement.latest != null &&
               socketElement.latest!.tIMESERIES!.curb != null &&
               socketElement.latest!.tIMESERIES!.curb!.value != null &&
               socketElement.latest!.tIMESERIES!.curb!.value!.isNotEmpty) {
@@ -1339,6 +1378,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       rssi: deviceData!.rssi,
       wifiNetwork: deviceData!.wifiNetwork,
       status: deviceData!.status,
+      voltage: Voltage(
+        b: vb,
+        y: vy,
+        r: vr,
+        elStat: deviceData!.voltage!.elStat,
+        lvTh: deviceData!.voltage!.lvTh,
+        hvTh: deviceData!.voltage!.hvTh,
+      ),
       lastConnected: deviceData!.lastConnected,
       lastDisconnected: deviceData!.lastDisconnected,
       appliances: deviceData!.appliances,
@@ -1349,9 +1396,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     if (mounted) {
       setState(() {
         deviceData;
-        widget.setDeviceDetails(deviceData,
-            widget.deviceNo==1?deviceRunning:widget.device1Running,
-            widget.deviceNo==2?deviceRunning:widget.device2Running);
+        widget.setDeviceDetails(
+          deviceData,
+          widget.deviceNo == 1 ? deviceRunning : widget.device1Running,
+          widget.deviceNo == 2 ? deviceRunning : widget.device2Running,
+        );
       });
     }
   }
@@ -1548,8 +1597,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0].current !=
-                                null &&
+                            deviceData!.appliances![0].a1![0].current != null &&
                             deviceData!.appliances![0].a1![0].current!.r !=
                                 null &&
                             deviceData!
@@ -1567,12 +1615,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         deviceData!.appliances![0].a2![0] != null &&
                         deviceData!.appliances![0].a2![0].current != null &&
                         deviceData!.appliances![0].a2![0].current!.r != null &&
-                        deviceData!
-                            .appliances![0]
-                            .a2![0]
-                            .current!
-                            .r!
-                            .isNotEmpty
+                        deviceData!.appliances![0].a2![0].current!.r!.isNotEmpty
                     ? deviceData!.appliances![0].a2![0].current!.r.toString()
                     : "0",
             title: "R",
@@ -1586,8 +1629,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0].current !=
-                                null &&
+                            deviceData!.appliances![0].a1![0].current != null &&
                             deviceData!.appliances![0].a1![0].current!.y !=
                                 null &&
                             deviceData!
@@ -1605,12 +1647,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         deviceData!.appliances![0].a2![0] != null &&
                         deviceData!.appliances![0].a2![0].current != null &&
                         deviceData!.appliances![0].a2![0].current!.y != null &&
-                        deviceData!
-                            .appliances![0]
-                            .a2![0]
-                            .current!
-                            .y!
-                            .isNotEmpty
+                        deviceData!.appliances![0].a2![0].current!.y!.isNotEmpty
                     ? deviceData!.appliances![0].a2![0].current!.y.toString()
                     : "0",
             title: "Y",
@@ -1624,8 +1661,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                             deviceData != null &&
                             deviceData!.appliances![0] != null &&
                             deviceData!.appliances![0].a1![0] != null &&
-                            deviceData!.appliances![0].a1![0].current !=
-                                null &&
+                            deviceData!.appliances![0].a1![0].current != null &&
                             deviceData!.appliances![0].a1![0].current!.b !=
                                 null &&
                             deviceData!
@@ -1643,12 +1679,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         deviceData!.appliances![0].a2![0] != null &&
                         deviceData!.appliances![0].a2![0].current != null &&
                         deviceData!.appliances![0].a2![0].current!.b != null &&
-                        deviceData!
-                            .appliances![0]
-                            .a2![0]
-                            .current!
-                            .b!
-                            .isNotEmpty
+                        deviceData!.appliances![0].a2![0].current!.b!.isNotEmpty
                     ? deviceData!.appliances![0].a2![0].current!.b.toString()
                     : "0",
             title: "B",
@@ -1997,7 +2028,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 }
 
 class DeviceModeTab extends StatefulWidget {
-  const DeviceModeTab({super.key, required this.deviceData, required this.updateApplianceMode});
+  const DeviceModeTab({
+    super.key,
+    required this.deviceData,
+    required this.updateApplianceMode,
+  });
 
   final Function updateApplianceMode;
 
@@ -2054,27 +2089,27 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
       // widget.updateDeviceName(deviceNameController.text);
       //deviceDetails!.name = deviceNameController.text;
-      if(state.returnResp.data['type'] == "a1ops")
-        {
-          setState(() {
-            widget.deviceData!.appliances![0].a1![0].mode!.opearation = state.returnResp.data['id'];
-            toggleStates.updateAll((key, _) => key == state.returnResp.data['label']);
-          });
-          widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
-          Fluttertoast.showToast(msg: "Mode Changed Successfully");
-
-        }
-      else if(state.returnResp.data['type'] == "a2ops")
-        {
-          setState(() {
-            widget.deviceData!.appliances![0].a2![0].mode!.opearation = state.returnResp.data['id'];
-            toggleStates.updateAll((key, _) => key == state.returnResp.data['label']);
-          });
-          widget.updateApplianceMode("a2ops", state.returnResp.data['id']);
-          Fluttertoast.showToast(msg: "Mode Changed Successfully");
-        }
-
-
+      if (state.returnResp.data['type'] == "a1ops") {
+        setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
+              state.returnResp.data['id'];
+          toggleStates.updateAll(
+            (key, _) => key == state.returnResp.data['label'],
+          );
+        });
+        widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+      } else if (state.returnResp.data['type'] == "a2ops") {
+        setState(() {
+          widget.deviceData!.appliances![0].a2![0].mode!.opearation =
+              state.returnResp.data['id'];
+          toggleStates.updateAll(
+            (key, _) => key == state.returnResp.data['label'],
+          );
+        });
+        widget.updateApplianceMode("a2ops", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+      }
     }
   }
 
@@ -2339,7 +2374,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                             _showChangeModeDialog(context, "a2ops", id, label);
                           } else if (label == "Normal") {
                           } else if (label == "Count Down") {
-                          }  else if (label == "Schedule") {
+                          } else if (label == "Schedule") {
                             GoRouter.of(context).pushNamed(
                               RoutePath.scheduleListScreen,
                               extra: widget.deviceData,
@@ -2449,19 +2484,13 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               cancelText: 'Cancel',
               onConfirm: () async {
                 Navigator.of(context).pop();
-                RawDynamic request = RawDynamic(data: {
-                  type: id,
-                });
+                RawDynamic request = RawDynamic(data: {type: id});
 
-                RawDynamic returnRequest = RawDynamic(data: {
-                  'type': type,
-                  'id': id,
-                  'label': label
-                });
+                RawDynamic returnRequest = RawDynamic(
+                  data: {'type': type, 'id': id, 'label': label},
+                );
 
-                BlocProvider.of<DeviceBloc>(
-                  deviceBlocContext!,
-                ).add(
+                BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
                   UpdateSharedScopeEvent(
                     request,
                     widget.deviceData!.id!,
