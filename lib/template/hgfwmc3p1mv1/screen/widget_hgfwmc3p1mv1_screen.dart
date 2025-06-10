@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +23,6 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
-
 import '../../../model/device/device_list_response.dart' show Current, Voltage;
 
 class WidgetDetailsTemplateHGFWMC3P1MV1 extends StatefulWidget {
@@ -1625,7 +1623,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 widget.blocContext,
               ).add(ShowDeviceAuthLoaderEvent(true));
               Navigator.of(context).pop();
-              await Future.delayed(Duration(seconds: 5), () {});
+              await Future.delayed(Duration(seconds: 1), () {});
               offTimer = Timer(Duration(seconds: 20), () {
                 if (!offTimer!.isActive) {
                   BlocProvider.of<DeviceBloc>(
@@ -1674,7 +1672,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(true));
                 Navigator.of(context).pop();
 
-                await Future.delayed(Duration(seconds: 5), () {});
+                await Future.delayed(Duration(seconds: 1), () {});
 
                 onTimer = Timer(Duration(seconds: 20), () {
                   if (!onTimer!.isActive) {

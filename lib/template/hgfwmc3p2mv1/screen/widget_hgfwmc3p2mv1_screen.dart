@@ -1863,7 +1863,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 widget.blocContext,
               ).add(ShowDeviceAuthLoaderEvent(true));
               Navigator.of(context).pop();
-              await Future.delayed(Duration(seconds: 5), () {});
+              await Future.delayed(Duration(seconds: 1), () {});
               offTimer = Timer(Duration(seconds: 20), () {
                 if (!offTimer!.isActive) {
                   BlocProvider.of<DeviceBloc>(
@@ -1912,7 +1912,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(true));
                 Navigator.of(context).pop();
 
-                await Future.delayed(Duration(seconds: 5), () {});
+                await Future.delayed(Duration(seconds: 1), () {});
 
                 onTimer = Timer(Duration(seconds: 20), () {
                   if (!onTimer!.isActive) {
