@@ -686,53 +686,64 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
             ],
           ),
           const SizedBox(height: 15),
-          // Row(
-          //   crossAxisAlignment: CrossAxisAlignment.start,
-          //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-          //   children: [
-          //     // Expanded(
-          //     //   flex: 1,
-          //     //   child: deviceCurrentBuilder(
-          //     //     bgColor: Colors.red,
-          //     //     current:
-          //     //     deviceData != null &&
-          //     //         deviceData!.current != null &&
-          //     //         deviceData!.current!.r != null &&
-          //     //         deviceData!.current!.r!.isNotEmpty
-          //     //         ? deviceData!.current!.r.toString()
-          //     //         : "0",
-          //     //   ),
-          //     // ),
-          //     // const SizedBox(width: 15),
-          deviceCurrentBuilder(
-            bgColor: Color(0xFFFFAA32),
-            current:
-            deviceRunning &&
-                deviceData != null &&
-                deviceData!.appliances![0] != null &&
-                deviceData!.appliances![0].a1![0] != null &&
-                deviceData!.appliances![0].a1![0]!.current != null &&
-                deviceData!.appliances![0].a1![0]!.current!.r != null &&
-                deviceData!.appliances![0].a1![0]!.current!.r!.isNotEmpty
-                ?deviceData!.appliances![0].a1![0]!.current!.r.toString()
-                : "0",
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Expanded(
+                flex: 1,
+                child: deviceCurrentBuilder(
+                  title: "R",
+                  bgColor: Colors.red,
+                  current:
+                  deviceData != null &&
+                      deviceData != null &&
+                      deviceData!.appliances![0] != null &&
+                      deviceData!.appliances![0].a1![0] != null &&
+                      deviceData!.appliances![0].a1![0]!.current != null &&
+                      deviceData!.appliances![0].a1![0]!.current!.r != null &&
+                      deviceData!.appliances![0].a1![0]!.current!.r!.isNotEmpty
+                      ?deviceData!.appliances![0].a1![0]!.current!.r.toString()
+                      : "0",
+                ),
+              ),
+              const SizedBox(width: 15),
+          Expanded(
+            flex: 1,
+            child: deviceCurrentBuilder(
+              title: "Y",
+              bgColor: Color(0xFFFFAA32),
+              current:
+              deviceRunning &&
+                  deviceData != null &&
+                  deviceData!.appliances![0] != null &&
+                  deviceData!.appliances![0].a1![0] != null &&
+                  deviceData!.appliances![0].a1![0]!.current != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.y != null &&
+                  deviceData!.appliances![0].a1![0]!.current!.y!.isNotEmpty
+                  ?deviceData!.appliances![0].a1![0]!.current!.y.toString()
+                  : "0",
+            ),
           ),
-          //     // const SizedBox(width: 15),
-          //     // Expanded(
-          //     //   flex: 1,
-          //     //   child: deviceCurrentBuilder(
-          //     //     bgColor: Colors.blue,
-          //     //     current:
-          //     //     deviceData != null &&
-          //     //         deviceData!.current != null &&
-          //     //         deviceData!.current!.b != null &&
-          //     //         deviceData!.current!.b!.isNotEmpty
-          //     //         ? deviceData!.current!.b.toString()
-          //     //         : "0",
-          //     //   ),
-          //     // ),
-          //   ],
-          // ),
+              const SizedBox(width: 15),
+              Expanded(
+                flex: 1,
+                child: deviceCurrentBuilder(
+                  title: "B",
+                  bgColor: Colors.blue,
+                  current:
+                  deviceData != null &&
+                      deviceData!.appliances![0] != null &&
+                      deviceData!.appliances![0].a1![0] != null &&
+                      deviceData!.appliances![0].a1![0]!.current != null &&
+                      deviceData!.appliances![0].a1![0]!.current!.b != null &&
+                      deviceData!.appliances![0].a1![0]!.current!.b!.isNotEmpty
+                      ?deviceData!.appliances![0].a1![0]!.current!.b.toString()
+                      : "0",
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -796,7 +807,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  Widget deviceCurrentBuilder({Color? bgColor, String? current}) {
+  Widget deviceCurrentBuilder({Color? bgColor, String? current,String? title}) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 5, horizontal: 20),
       decoration: BoxDecoration(
@@ -811,7 +822,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           Padding(
             padding: const EdgeInsets.only(top: 3.0),
             child: Text(
-              'Amp : ',
+              '$title : ',
               style: TextStyle(
                 fontWeight: FontWeight.w500,
                 fontFamily: AppConstants.poppinsFamily,
@@ -1027,81 +1038,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     if (res.update != null && res.update!.isNotEmpty) {
       for (var socketElement in res.update!) {
         if (socketElement.entityId!.id == widget.deviceData!.id) {
-          if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1sta != null &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1sta!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value! == "1") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2sta!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value! ==
-                      "1")) &&
-              !deviceRunning) {
-            if (onTimer != null) {
-              onTimer!.cancel();
-            }
-            if (mounted) {
-              widget.setDeviceRunningStatus(true);
-              setState(() {
-                deviceRunning = true;
-                BlocProvider.of<DeviceBloc>(
-                  context,
-                ).add(ShowDeviceAuthLoaderEvent(false));
-              });
-              player.play(AssetSource("audio/bell_sound.mpeg"));
-            }
-          }
 
-          if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1sta != null &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1sta!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1sta!.value! == "0") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta != null &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2sta!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2sta!.value! ==
-                      "0")) &&
-              deviceRunning) {
-            if (offTimer != null) {
-              offTimer!.cancel();
-            }
-
-            player.play(AssetSource("audio/double_beep.mp3"));
-            if (mounted) {
-              widget.setDeviceRunningStatus(false);
-
-              setState(() {
-                deviceRunning = false;
-                BlocProvider.of<DeviceBloc>(
-                  context,
-                ).add(ShowDeviceAuthLoaderEvent(false));
-              });
-            }
-          }
           if (((socketElement.latest != null &&
               socketElement.latest!.tIMESERIES!.a1st != null &&
               socketElement.latest!.tIMESERIES!.a1st!.value != null &&
@@ -1161,7 +1098,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       .isNotEmpty &&
                   socketElement.latest!.tIMESERIES!.a2st!.value! ==
                       "1")) &&
-              deviceRunning) {
+              !deviceRunning) {
             if (offTimer != null) {
               offTimer!.cancel();
             }
@@ -1175,7 +1112,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 deviceRunning = true;
                 BlocProvider.of<DeviceBloc>(
                   context,
-                ).add(ShowDeviceAuthLoaderEvent(true));
+                ).add(ShowDeviceAuthLoaderEvent(false));
               });
             }
           }
@@ -1627,7 +1564,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             widget.blocContext,
           ).add(ShowDeviceAuthLoaderEvent(true));
           Navigator.of(context).pop();
-          await Future.delayed(Duration(seconds: 5), () {});
+          await Future.delayed(Duration(seconds: 1), () {});
           offTimer = Timer(Duration(seconds: 20), () {
             if (!offTimer!.isActive) {
               BlocProvider.of<DeviceBloc>(
@@ -1676,7 +1613,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             ).add(ShowDeviceAuthLoaderEvent(true));
             Navigator.of(context).pop();
 
-            await Future.delayed(Duration(seconds: 5), () {});
+            await Future.delayed(Duration(seconds: 1), () {});
 
             onTimer = Timer(Duration(seconds: 20), () {
               if (!onTimer!.isActive) {
