@@ -65,8 +65,51 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     });
   }
 
+  String formatRailwayTime(BuildContext context, int hour, int minute) {
+    final time = TimeOfDay(hour: hour, minute: minute);
+    return time.format(context);
+  }
+
+  bool isValidSchedule(String raw) {
+    if (!raw.startsWith("z") || raw.length < 18) return false;
+
+    final onHour = int.tryParse(raw.substring(3, 5)) ?? 0;
+    final onMin = int.tryParse(raw.substring(5, 7)) ?? 0;
+    final offHour = int.tryParse(raw.substring(7, 9)) ?? 0;
+    final offMin = int.tryParse(raw.substring(9, 11)) ?? 0;
+
+    final dayBits = raw.substring(11, 18); // SMTWTFS
+
+    final isTimeValid = !(onHour == 0 && onMin == 0 && offHour == 0 && offMin == 0);
+    final isDayValid = dayBits.contains('1'); // at least one day selected
+
+    return isTimeValid && isDayValid;
+  }
+
+  String decodeDayBits(String dayBits) {
+    const List<String> dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+    if (dayBits == '1111111') return 'Everyday';
+    if (dayBits == '0000000') return 'None';
+
+    List<String> selectedDays = [];
+
+    for (int i = 0; i < dayBits.length && i < 7; i++) {
+      if (dayBits[i] == '1') {
+        selectedDays.add(dayNames[i]);
+      }
+    }
+
+    return selectedDays.join(', ');
+  }
+
+
   @override
   Widget build(BuildContext context) {
+
+    final List<String> validSchedules = scheduler!.asMap().values
+        .where((entry) => isValidSchedule(entry))
+        .toList();
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
         themeChangeModeData == "1"
@@ -97,16 +140,38 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
         Expanded(
           child: ListView.builder(
-             itemCount:  scheduler!.asMap().length,
+             itemCount:  validSchedules.length,
             physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {
+              final schedMap = validSchedules.asMap(); // Convert to Map<String, String>
+              final key = schedMap.keys.elementAt(index);
+              final value = schedMap[key] ?? "";
+
+              final isEnabled = value[1] == "1";
+              final motor = value[2] == "1" ? "Motor 1" : value[2] == "2" ? "Motor 2" : "";
+
+              final onHour = int.parse(value.substring(3, 5));
+              final onMin = int.parse(value.substring(5, 7));
+              final offHour = int.parse(value.substring(7, 9));
+              final offMin = int.parse(value.substring(9, 11));
+
+              final onTime = TimeOfDay(hour: onHour, minute: onMin);
+              final offTime = TimeOfDay(hour: offHour, minute: offMin);
+
+              // final timeRange = "${onTime.format(context)} - ${offTime.format(context)}";
+              final timeText = "${formatRailwayTime(context, onHour, onMin)} - ${formatRailwayTime(context, offHour, offMin)}";
+
+              final dayBits = value.substring(11, 18);
+              final daysText = decodeDayBits(dayBits);
 
               return SleepWakeExpansionTile(
-                title: '08:15 AM - 12:30 PM',
+                title: timeText,
                 icon: Icons.schedule,
                 initiallyExpanded: true,
                 isDark: isDark,
-                time: "Everyday",
+                time: daysText, // Optionally parse days
+                isEnabled: isEnabled,
+                motor: motor,
               );
             },
           ),
@@ -130,6 +195,8 @@ class SleepWakeExpansionTile extends StatefulWidget {
   final bool initiallyExpanded;
   final bool isDark;
   final String time;
+  final bool isEnabled;
+  final String motor;
 
   const SleepWakeExpansionTile({
     super.key,
@@ -138,6 +205,8 @@ class SleepWakeExpansionTile extends StatefulWidget {
     this.initiallyExpanded = false,
     this.isDark = false,
     required this.time,
+    required this.isEnabled,
+    required this.motor,
   });
 
   @override
@@ -226,7 +295,7 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Motor1',
+                        widget.motor,
                         style: TextStyle(
                           color:
                               widget.isDark
@@ -238,12 +307,15 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                     ],
                   ),
                   Switch(
-                    value: true,
-                    onChanged: (value) {},
+                    value: widget.isEnabled,
+                    onChanged: (value) {
+                      // Optional: update logic
+                    },
                     activeColor: CustomColors.powerON,
                     inactiveThumbColor: CustomColors.powerOff,
                     inactiveTrackColor: Colors.white,
                   ),
+
                 ],
               ),
             ],
