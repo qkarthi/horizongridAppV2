@@ -2224,7 +2224,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                           ),
 
                           child: Padding(
-                            padding: const EdgeInsets.all(12.0),
+                            padding: const EdgeInsets.all(6.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -2375,7 +2375,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                           ),
 
                           child: Padding(
-                            padding: const EdgeInsets.all(12.0),
+                            padding: const EdgeInsets.all(6.0),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

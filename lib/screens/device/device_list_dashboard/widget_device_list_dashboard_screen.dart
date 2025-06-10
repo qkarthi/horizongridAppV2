@@ -1941,21 +1941,25 @@ class _WidgetDeviceListDashboardScreenState
     });
   }
 
-  void listenWebSocket() {
+  Future<void> listenWebSocket() async {
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
         deviceList!.deviceDetails!.isNotEmpty) {
       websocketSingleton = WebsocketSingleton(data);
-      websocketSingleton!.initialize();
-      if (mounted) {
-        setState(() {
-          socketConnected =  websocketSingleton!.checkConnection()!;
-          BlocProvider.of<DeviceBloc>(
-            context,
-          ).add(SocketConnectionEvent(socketConnected));
-        });
-      }
 
+
+      websocketSingleton!.initialize();
+
+      await Future.delayed(Duration(seconds: 2),(){
+        if (mounted) {
+          setState(() {
+            socketConnected =  websocketSingleton!.checkConnection()!;
+            BlocProvider.of<DeviceBloc>(
+              context,
+            ).add(SocketConnectionEvent(socketConnected));
+          });
+        }
+      });
       websocketSingleton!.websocketListSubject.listen((event) {
         List<WebSocketResponse> socketResponse = [];
         if (websocketSingleton!.checkConnection() != null &&
