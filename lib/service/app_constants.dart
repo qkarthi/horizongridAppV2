@@ -35,6 +35,7 @@ static String appVersion= "1.5.4kighfx";
   static const getUserDetails = "auth/user";
   static const getDevices= "tenant/deviceInfos?page=0&pageSize=100";
   static const getDeviceList = "getData";
+  static const schedule = "schedule";
   static const logOut = "auth/logout";
 
 

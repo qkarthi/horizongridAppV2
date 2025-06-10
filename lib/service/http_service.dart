@@ -29,14 +29,14 @@ class APIWeb {
       if (isNetworkConnected) {
         var request = http.Request(
             'GET',
-            Uri.parse("${AppConstants.baseSecondURL}getData"),
+            Uri.parse(resource.url!),
           )
           ..headers.addAll({
             "Authorization":
                 "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
             HttpHeaders.contentTypeHeader: "application/json",
           });
-        var params = {};
+        var params = resource.body;
         request.body = jsonEncode(params);
         final response = await request.send().timeout(
           const Duration(seconds: 100),

@@ -42,6 +42,29 @@ class GetDeviceListErrorState extends DeviceState {
   List<Object?> get props => [error];
 }
 
+class GetScheduleLoadingState extends DeviceState {
+  @override
+  List<Object?> get props => [];
+}
+
+class GetScheduleLoadedState extends DeviceState {
+  final Scheduler resp;
+
+  GetScheduleLoadedState(this.resp);
+
+  @override
+  List<Object?> get props => [resp];
+}
+
+class GetScheduleErrorState extends DeviceState {
+  final String error;
+
+  GetScheduleErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
+}
+
 class GetDeviceONOFFLoadingState extends DeviceState {
   @override
   List<Object?> get props => [];
