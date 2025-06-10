@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
+import '../../../bloc/device/device_bloc.dart';
+import '../../../bloc/device/device_event.dart';
+import '../../../bloc/device/device_state.dart';
 import '../../../service/app_constants.dart';
 import '../../../template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
 import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
@@ -31,6 +35,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
+  BuildContext? deviceBlocContext;
 
   @override
   void initState() {
@@ -53,6 +58,36 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
     //schedulerList = widget.deviceData!.scheduler;
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        listenerDevice(context, state);
+      },
+      builder: (context, DeviceState state) {
+        deviceBlocContext = context;
+        return buildContent(context);
+      },
+    );
+  }
+
+  listenerDevice(context, state) {
+    if (state is GetDeviceOfflineCheckLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    }
+    if (state is GetDeviceOfflineCheckErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is GetDeviceOfflineCheckLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+  }
+
 
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
@@ -103,9 +138,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     return selectedDays.join(', ');
   }
 
-
-  @override
-  Widget build(BuildContext context) {
+  Widget buildContent(BuildContext context) {
 
     final List<String> validSchedules = scheduler!.asMap().values
         .where((entry) => isValidSchedule(entry))

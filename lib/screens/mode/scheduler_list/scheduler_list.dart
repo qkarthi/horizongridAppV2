@@ -71,7 +71,13 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
         providers: [BlocProvider<DeviceBloc>(create: (context) => DeviceBloc())],
         child: BlocConsumer<DeviceBloc, DeviceState>(
 
-          listener: (context, state) {},
+          listener: (context, state) {
+            if (state is ShowDeviceLoaderLoadedState) {
+              setState(() {
+                showLoading = state.showLoader;
+              });
+            }
+          },
           builder: (context, DeviceState state) {
             return buildScreenTypeLayout();
           },
@@ -123,6 +129,16 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
                 : CustomColors.darkPrimaryColor,
           ),
           child: Scaffold(
+            floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+            floatingActionButton: FloatingActionButton(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              onPressed: () {
+                setState(() {
+                });
+              },
+              child: Icon(Icons.add),
+            ),
             key: _scaffoldState,
             backgroundColor: isDark ? CustomColors.primaryColor : Colors.white,
             endDrawerEnableOpenDragGesture: true,
