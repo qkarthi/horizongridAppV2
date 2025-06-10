@@ -84,9 +84,11 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     });
   }
 
-  setDeviceDetails(details) {
+  setDeviceDetails(details,device1running,device2running) {
     setState(() {
       deviceData = details;
+      device1Running=device1running;
+      device2Running=device2running;
     });
   }
 
@@ -603,7 +605,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     if (mounted) {
       setState(() {
         deviceData;
-        widget.setDeviceDetails(deviceData);
+        widget.setDeviceDetails(deviceData,device1Running,device2Running);
       });
     }
   }
@@ -988,7 +990,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget buildTabMotor1() {
     return DeviceControlMotorDetails(
       deviceData: deviceData!,
-      deviceRunning: device1Running,
+      device1Running: device1Running,
+      device2Running: device2Running,
       deviceNo: 1,
       setDeviceDetails: widget.setDeviceDetails,
       blocContext: deviceBlocContext!,
@@ -998,7 +1001,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget buildTabMotor2() {
     return DeviceControlMotorDetails(
       deviceData: deviceData!,
-      deviceRunning: device2Running,
+      device2Running: device2Running,
+      device1Running: device1Running,
       deviceNo: 2,
       setDeviceDetails: widget.setDeviceDetails,
       blocContext: deviceBlocContext!,
@@ -1019,7 +1023,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 }
 
 class DeviceControlMotorDetails extends StatefulWidget {
-  final bool deviceRunning;
+  final bool device2Running;
+  final bool device1Running;
   final int deviceNo;
   final DeviceHGWC3P2MV1? deviceData;
   final Function setDeviceDetails;
@@ -1027,7 +1032,8 @@ class DeviceControlMotorDetails extends StatefulWidget {
 
   const DeviceControlMotorDetails({
     super.key,
-    required this.deviceRunning,
+    required this.device1Running,
+    required this.device2Running,
     this.deviceData,
     required this.deviceNo,
     required this.setDeviceDetails,
@@ -1061,7 +1067,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   @override
   void initState() {
     deviceData = widget.deviceData;
-    deviceRunning = widget.deviceRunning;
+    deviceRunning = widget.deviceNo == 1?widget.device1Running:widget.device2Running;
 
     blinkingTimerInitialize();
     getThemeData();
@@ -1340,11 +1346,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     );
     deviceData!.appliances![0].a1![0].current = current;
     deviceData!.appliances![0].a2![0].current = current;
-log(deviceData!.appliances![0].a2![0].current!.toJson().toString());
     if (mounted) {
       setState(() {
         deviceData;
-        widget.setDeviceDetails(deviceData);
+        widget.setDeviceDetails(deviceData,
+            widget.deviceNo==1?deviceRunning:widget.device1Running,
+            widget.deviceNo==2?deviceRunning:widget.device2Running);
       });
     }
   }
