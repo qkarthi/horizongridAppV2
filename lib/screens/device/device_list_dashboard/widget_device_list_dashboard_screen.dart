@@ -1640,7 +1640,8 @@ class _WidgetDeviceListDashboardScreenState
           MaterialPageRoute(
             builder:
                 (context) => DeviceTemplateHGFWMC3P2MV1Details(
-                  deviceRunning: checkMotorRunning(deviceDetails.id, 0),
+                  device1Running: checkMotorRunning(deviceDetails.id, 0),
+                  device2Running: checkMotorRunning(deviceDetails.id, 1),
                   deviceData: deviceDetails,
                   webSocketConnected: socketConnected,
                 ),

@@ -28,12 +28,14 @@ import '../../../model/device/raw_dynamic_request.dart';
 
 class WidgetDetailsTemplateHGFWMC3P2MV1 extends StatefulWidget {
   final int screenType;
-  final bool deviceRunning;
+  final bool device1Running;
+  final bool device2Running;
   final DeviceHGWC3P2MV1? deviceData;
 
   const WidgetDetailsTemplateHGFWMC3P2MV1({
     super.key,
-    required this.deviceRunning,
+    required this.device1Running,
+    required this.device2Running,
     required this.screenType,
     this.deviceData,
   });
@@ -51,7 +53,8 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   String themeChangeModeData = "3";
   bool isDark = false;
   bool? deviceOnline;
-  bool deviceRunning = false;
+  bool device1Running = false;
+  bool device2Running = false;
   bool internetConnected = true;
   DeviceHGWC3P2MV1? deviceData;
   ConnectionStatusSingleton connectivity =
@@ -60,7 +63,8 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 
   @override
   void initState() {
-    deviceRunning = widget.deviceRunning;
+    device1Running = widget.device1Running;
+    device1Running = widget.device2Running;
     deviceData = widget.deviceData;
     getThemeData();
     checkNetwork();
@@ -306,7 +310,8 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   Widget buildTabControl() {
     return DeviceControlTab(
       deviceData: deviceData!,
-      deviceRunning: deviceRunning,
+      device1Running: device1Running,
+      device2Running: device2Running,
       setDeviceDetails: setDeviceDetails,
     );
   }
@@ -358,13 +363,15 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 //Device On,Off functions tab
 class DeviceControlTab extends StatefulWidget {
   final DeviceHGWC3P2MV1 deviceData;
-  final bool deviceRunning;
+  final bool device1Running;
+  final bool device2Running;
   final Function setDeviceDetails;
 
   const DeviceControlTab({
     super.key,
     required this.deviceData,
-    required this.deviceRunning,
+    required this.device1Running,
+    required this.device2Running,
     required this.setDeviceDetails,
   });
 
@@ -412,8 +419,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   @override
   void initState() {
     deviceData = widget.deviceData;
-    device1Running = deviceData!.appliances![0].a1![0].status == "1";
-    device2Running = deviceData!.appliances![0].a2![0].status == "1";
+    device1Running = widget.device1Running;
+    device2Running = widget.device2Running;
     blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
