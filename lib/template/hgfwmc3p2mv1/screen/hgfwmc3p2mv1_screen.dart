@@ -23,13 +23,15 @@ import '../../../model/device/device_list_response.dart';
 import 'hgfwmc3p2mv1_screen_layouts.dart';
 
 class DeviceTemplateHGFWMC3P2MV1Details extends StatefulWidget {
-  final bool deviceRunning;
+  final bool device1Running;
+  final bool device2Running;
   final bool webSocketConnected;
   final DeviceHGWC3P2MV1? deviceData;
 
   const DeviceTemplateHGFWMC3P2MV1Details({
     super.key,
-    required this.deviceRunning,
+    required this.device1Running,
+    required this.device2Running,
     required this.webSocketConnected,
     this.deviceData,
   });
@@ -299,16 +301,19 @@ class _DeviceTemplateHGFWMC3P2MV1DetailsState extends State<DeviceTemplateHGFWMC
               children: [
                 screenType == ScreenTypeEnum.sm.index
                     ? buildContentSmall(
-                  widget.deviceRunning,
+                  widget.device1Running,
+                  widget.device2Running,
                   widget.deviceData,
                 )
                     : (screenType == ScreenTypeEnum.md.index
                     ? buildContentMedium(
-                  widget.deviceRunning,
+                  widget.device1Running,
+                  widget.device2Running,
                   widget.deviceData,
                 )
                     : buildContentLarge(
-                  widget.deviceRunning,
+                  widget.device1Running,
+                  widget.device2Running,
                   widget.deviceData,
                 )),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
