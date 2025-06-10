@@ -1,11 +1,15 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
 import '../../../bloc/device/device_bloc.dart';
 import '../../../bloc/device/device_event.dart';
 import '../../../bloc/device/device_state.dart';
+import '../../../model/device/raw_dynamic_request.dart';
 import '../../../service/app_constants.dart';
 import '../../../template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
 import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
@@ -32,6 +36,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   bool isDark = false;
   String themeChangeModeData = "3";
   Scheduler? scheduler;
+  String? deviceId;
 
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
@@ -48,12 +53,14 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       {
         templateHGWC3P1MV2 = widget.deviceData;
         scheduler = templateHGWC3P1MV2!.scheduler;
+        deviceId = templateHGWC3P1MV2!.id;
       }
     else if(widget.deviceData!.template.toString() ==
         TemplateEnum.HGWC3P2MV1_0.value)
       {
         templateHGWC3P2MV1 = widget.deviceData;
         scheduler = templateHGWC3P2MV1!.scheduler;
+        deviceId = templateHGWC3P2MV1!.id;
       }
 
     //schedulerList = widget.deviceData!.scheduler;
@@ -73,18 +80,22 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   }
 
   listenerDevice(context, state) {
-    if (state is GetDeviceOfflineCheckLoadingState) {
+
+
+    if (state is UpdateSharedScopeLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
-    if (state is GetDeviceOfflineCheckErrorState) {
+    if (state is UpdateSharedScopeErrorState) {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
-    if (state is GetDeviceOfflineCheckLoadedState) {
+    if (state is UpdateSharedScopeLoadedState) {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
+      Fluttertoast.showToast(msg: "Schedule Updated Successfully");
+
     }
   }
 
@@ -198,6 +209,10 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               final daysText = decodeDayBits(dayBits);
 
               return SleepWakeExpansionTile(
+                value: value,
+                index: index,
+                blocContext : deviceBlocContext!,
+                deviceId: deviceId!,
                 title: timeText,
                 icon: Icons.schedule,
                 initiallyExpanded: true,
@@ -223,6 +238,10 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 }
 
 class SleepWakeExpansionTile extends StatefulWidget {
+  final String value;
+  final int index;
+  final BuildContext blocContext;
+  final String deviceId;
   final String title;
   final IconData icon;
   final bool initiallyExpanded;
@@ -233,6 +252,10 @@ class SleepWakeExpansionTile extends StatefulWidget {
 
   const SleepWakeExpansionTile({
     super.key,
+    required this.value,
+    required this.index,
+    required this.blocContext,
+    required this.deviceId,
     required this.title,
     required this.icon,
     this.initiallyExpanded = false,
@@ -342,6 +365,7 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                   Switch(
                     value: widget.isEnabled,
                     onChanged: (value) {
+                          _showEnableDisableDialog(context, "s${widget.index}", updateSecondChar(widget.value, value), value == true? "Enable" : "Disable");
                       // Optional: update logic
                     },
                     activeColor: CustomColors.powerON,
@@ -357,4 +381,148 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
       ),
     );
   }
+
+  String updateSecondChar(String input, bool switchValue) {
+    if (input.length < 2) return input; // safety check
+
+    String newChar = switchValue ? '1' : '0';
+
+    // Replace second character (index 1)
+    String updated = input[0] + newChar + input.substring(2);
+    return updated;
+  }
+
+
+  void _showEnableDisableDialog(BuildContext context, type, val, enableOrDisableText) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => Container(
+        child: buildDialog(
+          context,
+          icon: Icons.power_settings_new,
+          iconColor: Colors.green,
+          title: '$enableOrDisableText Schedule?',
+          message: 'Are you sure you want to $enableOrDisableText the schedule?',
+          confirmText: 'Confirm',
+          cancelText: 'Cancel',
+          onConfirm: () async {
+            Navigator.of(context).pop();
+            RawDynamic request = RawDynamic(data: {
+              type: val,
+            });
+
+            RawDynamic returnRequest = RawDynamic(data: {
+              'type': type,
+
+            });
+
+            BlocProvider.of<DeviceBloc>(
+              widget.blocContext,
+            ).add(
+              UpdateSharedScopeEvent(
+                request,
+                widget.deviceId,
+                returnRequest,
+              ),
+            );
+          },
+          onCancel: () {
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Mode remains same'),
+                duration: Duration(milliseconds: 750),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  AlertDialog buildDialog(
+      BuildContext context, {
+        required IconData icon,
+        required Color iconColor,
+        required String title,
+        required String message,
+        required String confirmText,
+        required String cancelText,
+        required VoidCallback onConfirm,
+        required VoidCallback onCancel,
+      }) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
+      contentPadding: EdgeInsets.only(left: 12, right: 12),
+      actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
+      backgroundColor: Colors.white,
+      title: Container(
+        padding: EdgeInsets.only(top: 15, bottom: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+          ),
+          color: Colors.white,
+        ),
+        child: Column(
+          children: [
+            // Icon(icon, color: iconColor, size: 40),
+            SizedBox(height: 10),
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+          ],
+        ),
+      ),
+      content: Container(
+        padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
+        decoration: BoxDecoration(color: Colors.white),
+        child: Text(message, textAlign: TextAlign.center),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
+      actions: [
+        Container(
+          padding: EdgeInsets.only(top: 10, bottom: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(20),
+            ),
+            color: Colors.white,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: iconColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onConfirm,
+                child: Text(confirmText),
+              ),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onCancel,
+                child: Text(cancelText),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
 }

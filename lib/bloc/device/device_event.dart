@@ -63,6 +63,17 @@ class UpdateSharedScopeEvent extends DeviceEvent{
 
 }
 
+class GetScheduleEvent extends DeviceEvent{
+  final RawDynamic? bodyReq;
+
+  GetScheduleEvent(this.bodyReq);
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [bodyReq];
+
+}
+
 
 class ShowDeviceAuthLoaderEvent extends DeviceEvent {
   final bool showLoader;

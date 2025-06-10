@@ -19,6 +19,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<SocketConnectionEvent>(socketConnectionStatus);
     on<GetLogsEvent>(getDeviceLogs);
     on<UpdateSharedScopeEvent>(updateSharedScope);
+    on<GetScheduleEvent>(getSchedules);
   }
 }
 
@@ -31,7 +32,7 @@ void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
     } else {
       emit(GetDeviceListLoadedState(data));
     }
-  } catch (ex,stack) {
+  } catch (ex, stack) {
     emit(GetDeviceListErrorState(ex.toString()));
   }
 }
@@ -72,7 +73,10 @@ void deviceEdit(DeviceEditEvent event, Emitter<DeviceState> emit) async {
   }
 }
 
-void updateSharedScope(UpdateSharedScopeEvent event, Emitter<DeviceState> emit) async {
+void updateSharedScope(
+  UpdateSharedScopeEvent event,
+  Emitter<DeviceState> emit,
+) async {
   try {
     emit(UpdateSharedScopeLoadingState());
     final data = await APIWeb().post(
@@ -86,6 +90,22 @@ void updateSharedScope(UpdateSharedScopeEvent event, Emitter<DeviceState> emit) 
     }
   } catch (ex) {
     emit(UpdateSharedScopeErrorState(ex.toString()));
+  }
+}
+
+void getSchedules(GetScheduleEvent event, Emitter<DeviceState> emit) async {
+  try {
+    emit(GetScheduleLoadingState());
+    final data = await APIWeb().getDeviceList(
+      DeviceRepo.getSchedule(event.bodyReq!.data),
+    );
+    if (data is ErrorModel) {
+      emit(GetScheduleErrorState(data.message!));
+    } else {
+      emit(GetScheduleLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetScheduleErrorState(ex.toString()));
   }
 }
 

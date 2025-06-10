@@ -12,9 +12,30 @@ class DeviceRepo {
   static getDeviceList() {
     return HttpService(
       url: AppConstants.baseSecondURL + AppConstants.getDeviceList,
+      body: {},
       parse: (response) {
         BaseResponseModel baseResponse = response;
         DeviceListResponseModel temp = DeviceListResponseModel.fromJson(
+          baseResponse.data,
+        );
+        return temp;
+      },
+      errparse: (response) {
+        BaseResponseModel err = response;
+
+        ErrorModel errResponse = err.error!;
+        return errResponse;
+      },
+    );
+  }
+
+  static getSchedule(body) {
+    return HttpService(
+      url: AppConstants.baseSecondURL + AppConstants.schedule,
+      body: body,
+      parse: (response) {
+        BaseResponseModel baseResponse = response;
+        Scheduler temp = Scheduler.fromJson(
           baseResponse.data,
         );
         return temp;
