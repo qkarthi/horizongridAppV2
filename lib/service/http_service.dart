@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/service/response/error_response.dart';
 import 'package:http/http.dart' as http;
+
 import '../main.dart';
 import '../utils/shared_preference.dart';
 import '../utils/shared_utility.dart';
@@ -20,34 +22,30 @@ class HttpService<T> {
 }
 
 class APIWeb {
-
   Future<T> getDeviceList<T>(HttpService<T> resource) async {
     try {
       bool isNetworkConnected = await checkNetwork();
 
       if (isNetworkConnected) {
-
-            var request = http.Request(
-                'GET',
-                Uri.parse("${AppConstants.baseSecondURL}getData"),
-              )
-              ..headers.addAll({
-                "Authorization": "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
-                HttpHeaders.contentTypeHeader: "application/json",
-              });
-            var params = {};
-            request.body = jsonEncode(params);
-            final response = await request.send().timeout(
-              const Duration(seconds: 100),
-            );
-            dynamic body = await response.stream.bytesToString();
-
+        var request = http.Request(
+            'GET',
+            Uri.parse("${AppConstants.baseSecondURL}getData"),
+          )
+          ..headers.addAll({
+            "Authorization":
+                "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
+            HttpHeaders.contentTypeHeader: "application/json",
+          });
+        var params = {};
+        request.body = jsonEncode(params);
+        final response = await request.send().timeout(
+          const Duration(seconds: 100),
+        );
+        dynamic body = await response.stream.bytesToString();
 
         dynamic res;
-
         var responseJson = jsonDecode(body);
         if (response.statusCode == 200) {
-
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {
           final data = ErrorResponseModel.fromJson(responseJson);
@@ -61,7 +59,7 @@ class APIWeb {
       } else {
         return buildExceptionMessage(resource, "Enable your internet", 700);
       }
-    } catch (ex) {
+    } catch (ex,stack) {
       return buildExceptionMessage(resource, ex.toString(), 600);
     }
   }
@@ -71,15 +69,12 @@ class APIWeb {
       bool isNetworkConnected = await checkNetwork();
 
       if (isNetworkConnected) {
-
-        var request = http.Request(
-          'GET',
-          Uri.parse(resource.url!),
-        )..headers.addAll({
-          "Content-Type": "application/json",
-          "Authorization":
-          "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
-        });
+        var request = http.Request('GET', Uri.parse(resource.url!))
+          ..headers.addAll({
+            "Content-Type": "application/json",
+            "Authorization":
+                "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
+          });
         var params = {};
 
         final response = await request.send().timeout(
@@ -87,16 +82,13 @@ class APIWeb {
         );
         dynamic body = await response.stream.bytesToString();
 
-
         dynamic res;
 
-
-        Map<String,dynamic> responseJson={};
-        if(body.toString().isNotEmpty){
+        Map<String, dynamic> responseJson = {};
+        if (body.toString().isNotEmpty) {
           responseJson = jsonDecode(body);
         }
 
-        log(body+"getdata");
         // request.body = jsonEncode(params);
         // http.Response response = (await request.send().timeout(const Duration(seconds: 100))) as http.Response;
         //
@@ -137,13 +129,10 @@ class APIWeb {
       bool isNetworkConnected = await checkNetwork();
 
       if (isNetworkConnected) {
-
-        var request = http.Request(
-          'POST',
-          Uri.parse(resource.url!),
-        )
+        var request = http.Request('POST', Uri.parse(resource.url!))
           ..headers.addAll({
-            "Authorization": "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
+            "Authorization":
+                "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
             HttpHeaders.contentTypeHeader: "application/json",
             "callMethod": "DOCTOR_AVAILABILITY",
           });
@@ -155,23 +144,19 @@ class APIWeb {
         dynamic body = await response.stream.bytesToString();
         dynamic res;
         log(body.toString());
-        log(response.statusCode.toString()+"Response");
-        Map<String,dynamic> responseJson={};
-        if(body.toString().isNotEmpty){
-         responseJson = jsonDecode(body);
+        log(response.statusCode.toString() + "Response");
+        Map<String, dynamic> responseJson = {};
+        if (body.toString().isNotEmpty) {
+          responseJson = jsonDecode(body);
         }
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
-
         } else {
           final data = ErrorResponseModel.fromJson(responseJson);
 
-          if(data.status == 401 && data.errorCode == 11)
-          {
+          if (data.status == 401 && data.errorCode == 11) {
             return buildTokenExpiredNavigator(resource);
-          }
-          else
-          {
+          } else {
             res = resource.errparse!(
               BaseResponseModel.error(
                 ErrorModel(message: data.message ?? "", code: data.status),
@@ -194,14 +179,21 @@ class APIWeb {
 
     NavigationService.goToLogin();
 
-    Fluttertoast.showToast(msg: "Session expired, Please login again to continue.");
+    Fluttertoast.showToast(
+      msg: "Session expired, Please login again to continue.",
+    );
     buildTokenExpiredErrorResponse(resource);
   }
 
   buildTokenExpiredErrorResponse(dynamic resource) {
-    return resource.errparse!(BaseResponseModel.error(
-      ErrorModel(message:  "Session expired, Please login again to continue.", code: 401),
-    ),);
+    return resource.errparse!(
+      BaseResponseModel.error(
+        ErrorModel(
+          message: "Session expired, Please login again to continue.",
+          code: 401,
+        ),
+      ),
+    );
   }
 
   buildExceptionMessage(resource, message, statusCode) {

@@ -8,12 +8,7 @@ class DeviceListResponseModel {
     userDetails = json['userDetails'] != null
         ? UserPersonalDetailModel.fromJson(json['userDetails'])
         : null;
-    if (json['deviceDetails'] != null) {
-      deviceDetails = <DeviceDetailsListModel>[];
-      json['deviceDetails'].forEach((v) {
-        deviceDetails!.add(DeviceDetailsListModel.fromJson(v));
-      });
-    }
+    deviceDetails=json['deviceDetails'];
   }
 
   Map<String, dynamic> toJson() {

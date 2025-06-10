@@ -31,7 +31,7 @@ void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
     } else {
       emit(GetDeviceListLoadedState(data));
     }
-  } catch (ex) {
+  } catch (ex,stack) {
     emit(GetDeviceListErrorState(ex.toString()));
   }
 }

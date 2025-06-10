@@ -48,7 +48,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
   int selectedIndex = 0;
   String themeChangeModeData = "3";
   bool isDark = false;
-  bool deviceOnline = true;
+  bool? deviceOnline;
   bool deviceRunning = false;
   bool internetConnected = true;
   DeviceHGWC3P1MV2? deviceData;
@@ -144,9 +144,10 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
         return internetConnected
-            ? !deviceOnline
+            ? deviceOnline != null?
+            deviceOnline!
             ? buildDeviceDetailsTab()
-            : deviceOfflineMsg()
+            : deviceOfflineMsg():Container()
             : internetConnectError(context);
       },
     );

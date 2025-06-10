@@ -1,204 +1,164 @@
 import 'package:horizon_grid_app/model/device/device_list_response.dart';
 
+
 class DeviceFWMC3P1MV1 {
-  final String id;
-   dynamic priority;
-   String? name;
-  final String template;
-  final String fwVersion;
-  final String IPaddress;
-  final String mac;
-  final dynamic rssi;
-  final String wifiNetwork;
-  final dynamic dcron;
-  final bool status;
-  final int lastActive;
-  final int lastConnected;
-  final int lastDisconnected;
-  final Voltage? voltage;
-  final Current? current;
-  final List<ApplianceWrapper> appliances;
+  String? id;
+  String? template;
+  String? hwVersion;
+  String? fwVersion;
+  String? name;
+  int? priority;
+  String? IPaddress;
+  String? mac;
+  int? rssi;
+  String? wifiNetwork;
+  bool? status;
+  int? lastActive;
+  int? lastConnected;
+  int? lastDisconnected;
+  Voltage? voltage;
+  dynamic? rtc;
+  Current? current;
+  List<ApplianceModel>? appliances;
 
   DeviceFWMC3P1MV1({
-    required this.id,
-    required this.priority,
-    required this.name,
-    required this.template,
-    required this.fwVersion,
-    required this.IPaddress,
-    required this.mac,
-    required this.rssi,
-    required this.wifiNetwork,
-    required this.dcron,
-    required this.status,
-    required this.lastActive,
-    required this.lastConnected,
-    required this.lastDisconnected,
-    required this.voltage,
-    required this.current,
-    required this.appliances,
+    this.id,
+    this.template,
+    this.hwVersion,
+    this.fwVersion,
+    this.name,
+    this.priority,
+    this.IPaddress,
+    this.mac,
+    this.rssi,
+    this.wifiNetwork,
+    this.status,
+    this.lastActive,
+    this.lastConnected,
+    this.lastDisconnected,
+    this.voltage,
+    this.rtc,
+    this.current,
+    this.appliances,
   });
 
   factory DeviceFWMC3P1MV1.fromJson(Map<String, dynamic> json) {
     return DeviceFWMC3P1MV1(
       id: json['id'],
-      priority: json['priority'],
-      name: json['name'],
       template: json['template'],
+      hwVersion: json['hwVersion'],
       fwVersion: json['fwVersion'],
+      name: json['name'],
+      priority: json['priority'],
       IPaddress: json['IPaddress'],
       mac: json['mac'],
       rssi: json['rssi'],
       wifiNetwork: json['wifiNetwork'],
-      dcron: json['dcron'],
       status: json['status'],
       lastActive: json['lastActive'],
       lastConnected: json['lastConnected'],
       lastDisconnected: json['lastDisconnected'],
-      voltage: Voltage.fromJson(json['voltage']),
-      current: json['current'] != null ?Current.fromJson(json['current']):null,
-      appliances: (json['appliances'] as List)
-          .map((e) => ApplianceWrapper.fromJson(e))
-          .toList(),
+      voltage: json['voltage'] != null ? Voltage.fromJson(json['voltage']) : null,
+      rtc: json['rtc'],
+      current: json['current'] != null ? Current.fromJson(json['current']) : null,
+      appliances: json['appliances'] != null
+          ? (json['appliances'] as List).map((e) => ApplianceModel.fromJson(e)).toList()
+          : null,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'priority': priority,
-    'name': name,
     'template': template,
+    'hwVersion': hwVersion,
     'fwVersion': fwVersion,
+    'name': name,
+    'priority': priority,
     'IPaddress': IPaddress,
     'mac': mac,
     'rssi': rssi,
     'wifiNetwork': wifiNetwork,
-    'dcron': dcron,
     'status': status,
     'lastActive': lastActive,
     'lastConnected': lastConnected,
     'lastDisconnected': lastDisconnected,
-    'voltage': voltage!.toJson(),
-    'current': current!.toJson(),
-    'appliances': appliances.map((e) => e.toJson()).toList(),
+    'voltage': voltage?.toJson(),
+    'rtc': rtc,
+    'current': current?.toJson(),
+    'appliances': appliances?.map((e) => e.toJson()).toList(),
   };
 }
 
-class Voltage {
-  final String? r;
-  final String? y;
-  final String? b;
-  final String? hv;
-  final String? lv;
 
-  Voltage({
-    required this.r,
-    required this.y,
-    required this.b,
-    required this.hv,
-    required this.lv,
+
+
+class ApplianceModel {
+  List<A1Model>? a1;
+
+  ApplianceModel({this.a1});
+
+  factory ApplianceModel.fromJson(Map<String, dynamic> json) {
+    return ApplianceModel(
+      a1: json['a1'] != null
+          ? (json['a1'] as List).map((e) => A1Model.fromJson(e)).toList()
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'a1': a1?.map((e) => e.toJson()).toList(),
+  };
+}
+
+class A1Model {
+  String? name;
+  int? icon;
+  String? status;
+  int? staEventTs;
+  String? dryrun;
+  String? overload;
+  int? autoOn;
+  int? startupDelay;
+  String? mode;
+  List<SchedulerModel>? scheduler;
+  TimerModel? timer;
+  String? a1aon;
+
+  A1Model({
+    this.name,
+    this.icon,
+    this.status,
+    this.staEventTs,
+    this.dryrun,
+    this.overload,
+    this.autoOn,
+    this.startupDelay,
+    this.mode,
+    this.scheduler,
+    this.timer,
+    this.a1aon,
   });
 
-  factory Voltage.fromJson(Map<String, dynamic> json) => Voltage(
-    r: json['r'],
-    y: json['y'],
-    b: json['b'],
-    hv: json['hv'],
-    lv: json['lv'],
-  );
-
-  Map<String, dynamic> toJson() => {
-    'r': r,
-    'y': y,
-    'b': b,
-    'hv': hv,
-    'lv': lv,
-  };
-}
-
-class Current {
-   String? b;
-   String? r;
-   String? y;
-
-  Current({required this.b,this.y,this.r});
-
-  factory Current.fromJson(
-      Map<String, dynamic> json) => Current(
-    b: json['b'],
-    r: json['r'],
-    y: json['y'],
-  );
-
-  Map<String, dynamic> toJson() => {
-    'b': b,
-    'r': r,
-    'y': y,
-  };
-}
-
-class ApplianceWrapper {
-  final List<Appliance> a1;
-
-  ApplianceWrapper({required this.a1});
-
-  factory ApplianceWrapper.fromJson(Map<String, dynamic> json) =>
-      ApplianceWrapper(
-        a1: (json['a1'] as List)
-            .map((item) => Appliance.fromJson(item))
-            .toList(),
-      );
-
-  Map<String, dynamic> toJson() => {
-    'a1': a1.map((e) => e.toJson()).toList(),
-  };
-}
-
-class Appliance {
-  final String name;
-  final dynamic icon;
-  final String status;
-  final int? staEventTs;
-  final String? dryrun;
-  final String? overload;
-  final dynamic? autoOn;
-  final int? startupDelay;
-  final Mode? mode;
-  final List<Scheduler>? scheduler;
-  final TimerClass? timer;
-  final String? a1aon;
-
-  Appliance({
-    required this.name,
-    required this.icon,
-    required this.status,
-    required this.staEventTs,
-    required this.dryrun,
-    required this.overload,
-    required this.autoOn,
-    required this.startupDelay,
-    required this.mode,
-    required this.scheduler,
-    required this.timer,
-    required this.a1aon,
-  });
-
-  factory Appliance.fromJson(Map<String, dynamic> json) => Appliance(
-    name: json['name'],
-    icon: json['icon'],
-    status: json['status'],
-    staEventTs: json['staEventTs'],
-    dryrun: json['dryrun'],
-    overload: json['overload'],
-    autoOn: json['autoOn'],
-    startupDelay: json['startupDelay'],
-    mode: json['mode'] != null && json['mode'] != "0" ?Mode.fromJson(json['mode']):null,
-    scheduler:json['scheduler'] != null ? (json['scheduler'] as List)
-        .map((s) => Scheduler.fromJson(s))
-        .toList():[],
-    timer: json['timer'] != null ?TimerClass.fromJson(json['timer']):null,
-    a1aon: json['a1aon'],
-  );
+  factory A1Model.fromJson(Map<String, dynamic> json) {
+    return A1Model(
+      name: json['name'],
+      icon: json['icon'],
+      status: json['status'],
+      staEventTs: json['staEventTs'],
+      dryrun: json['dryrun'],
+      overload: json['overload'],
+      autoOn: json['autoOn'],
+      startupDelay: json['startupDelay'],
+      mode: json['mode'],
+      scheduler: json['scheduler'] != null
+          ? (json['scheduler'] as List)
+          .map((e) => SchedulerModel.fromJson(e))
+          .toList()
+          : null,
+      timer: json['timer'] != null ? TimerModel.fromJson(json['timer']) : null,
+      a1aon: json['a1aon'],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -210,37 +170,32 @@ class Appliance {
     'autoOn': autoOn,
     'startupDelay': startupDelay,
     'mode': mode,
-    'scheduler':scheduler != null ? scheduler!.map((e) => e.toJson()).toList():null,
+    'scheduler': scheduler?.map((e) => e.toJson()).toList(),
     'timer': timer?.toJson(),
     'a1aon': a1aon,
   };
 }
 
-class Scheduler {
-  final String s1;
-  final String s2;
-  final String s3;
-  final String s4;
-  final String s5;
-  final String s6;
+class SchedulerModel {
+  String? s1;
+  String? s2;
+  String? s3;
+  String? s4;
+  String? s5;
+  String? s6;
 
-  Scheduler({
-    required this.s1,
-    required this.s2,
-    required this.s3,
-    required this.s4,
-    required this.s5,
-    required this.s6,
-  });
+  SchedulerModel({this.s1, this.s2, this.s3, this.s4, this.s5, this.s6});
 
-  factory Scheduler.fromJson(Map<String, dynamic> json) => Scheduler(
-    s1: json['s1'],
-    s2: json['s2'],
-    s3: json['s3'],
-    s4: json['s4'],
-    s5: json['s5'],
-    s6: json['s6'],
-  );
+  factory SchedulerModel.fromJson(Map<String, dynamic> json) {
+    return SchedulerModel(
+      s1: json['s1'],
+      s2: json['s2'],
+      s3: json['s3'],
+      s4: json['s4'],
+      s5: json['s5'],
+      s6: json['s6'],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     's1': s1,
@@ -252,19 +207,18 @@ class Scheduler {
   };
 }
 
-class TimerClass {
-  final String basicTimer;
-  final String cyclic;
+class TimerModel {
+  String? basicTimer;
+  String? cyclic;
 
-  TimerClass({
-    required this.basicTimer,
-    required this.cyclic,
-  });
+  TimerModel({this.basicTimer, this.cyclic});
 
-  factory TimerClass.fromJson(Map<String, dynamic> json) => TimerClass(
-    basicTimer: json['basicTimer'],
-    cyclic: json['cyclic'],
-  );
+  factory TimerModel.fromJson(Map<String, dynamic> json) {
+    return TimerModel(
+      basicTimer: json['basicTimer'],
+      cyclic: json['cyclic'],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'basicTimer': basicTimer,

@@ -27,6 +27,7 @@ class WebsocketSingleton {
   int repeatedConnect=0;
 
   final websocketSubject = PublishSubject<dynamic>();
+  final websocketListSubject = PublishSubject<dynamic>();
   final websocketErrorSubject = PublishSubject<dynamic>();
 
   // Initialize WebSocket connection
@@ -68,6 +69,9 @@ class WebsocketSingleton {
           repeatedConnect=0;
           socketConnected = true;
           websocketSubject.add(event);
+          if (hasValidTimeSeriesUpdate(event)) {
+            websocketListSubject.add(event);
+          }
         },
         onDone: () {
           socketConnected = false;
@@ -185,4 +189,23 @@ class WebsocketSingleton {
       return false;
     }
   }
+
+  bool hasValidTimeSeriesUpdate(String event) {
+    try {
+      final data = jsonDecode(event) as Map<String, dynamic>;
+      final latest = (data['update'] as List?)?.first as Map<String, dynamic>?;
+      final timeSeries = latest?['latest']?['TIME_SERIES'] as Map<String, dynamic>?;
+
+      if (timeSeries == null) return false;
+
+      return timeSeries['a1sta'] != null ||
+          timeSeries['a2sta'] != null ||
+          timeSeries['a1st'] != null ||
+          timeSeries['a2st'] != null;
+    } catch (e) {
+      print('Error parsing event: $e');
+      return false;
+    }
+  }
+
 }

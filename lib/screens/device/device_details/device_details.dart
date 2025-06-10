@@ -120,7 +120,6 @@ class _DeviceDetailsState extends State<DeviceDetails>
               });
             }
             if (state is GetDeviceOfflineCheckErrorState) {
-              log(state.error.toString());
               setState(() {
                 deviceOnline = false;
               });
