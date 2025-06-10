@@ -406,7 +406,7 @@ class _WidgetDeviceListDashboardScreenState
     if (state is DeviceEditLoadingState) {
       BlocProvider.of<DeviceBloc>(
         context,
-      ).add(ShowDeviceAuthLoaderEvent(false));
+      ).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is DeviceEditErrorState) {
       BlocProvider.of<DeviceBloc>(
@@ -1947,6 +1947,15 @@ class _WidgetDeviceListDashboardScreenState
         deviceList!.deviceDetails!.isNotEmpty) {
       websocketSingleton = WebsocketSingleton(data);
       websocketSingleton!.initialize();
+      if (mounted) {
+        setState(() {
+          socketConnected =  websocketSingleton!.checkConnection()!;
+          BlocProvider.of<DeviceBloc>(
+            context,
+          ).add(SocketConnectionEvent(socketConnected));
+        });
+      }
+
       websocketSingleton!.websocketListSubject.listen((event) {
         List<WebSocketResponse> socketResponse = [];
         if (websocketSingleton!.checkConnection() != null &&

@@ -38,8 +38,6 @@ static String appVersion= "1.5.4";
   static const logOut = "auth/logout";
 
 
-
-
   //font family
   static const poppinsFamily = "Poppins";
 

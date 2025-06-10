@@ -64,7 +64,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   @override
   void initState() {
     device1Running = widget.device1Running;
-    device1Running = widget.device2Running;
+    device2Running = widget.device2Running;
     deviceData = widget.deviceData;
     getThemeData();
     checkNetwork();
