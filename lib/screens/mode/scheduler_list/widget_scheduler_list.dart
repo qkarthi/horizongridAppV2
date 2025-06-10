@@ -17,6 +17,7 @@ import '../../../template/model/scheduler_response.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/enums.dart';
 import '../../../utils/shared_preference.dart';
+import '../scheduler_shared_utility.dart';
 
 class WidgetSchedulerList extends StatefulWidget {
   const WidgetSchedulerList({
@@ -36,6 +37,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   bool isDark = false;
   String themeChangeModeData = "3";
   Scheduler? scheduler;
+  List<String> validSchedules = [];
   String? deviceId;
 
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
@@ -47,22 +49,20 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     getThemeData();
     super.initState();
 
+    if (widget.deviceData!.template.toString() ==
+        TemplateEnum.HGWC3P1MV2_0.value) {
+      templateHGWC3P1MV2 = widget.deviceData;
+      // scheduler = templateHGWC3P1MV2!.scheduler;
+      deviceId = templateHGWC3P1MV2!.id;
+    } else if (widget.deviceData!.template.toString() ==
+        TemplateEnum.HGWC3P2MV1_0.value) {
+      templateHGWC3P2MV1 = widget.deviceData;
+      //scheduler = templateHGWC3P2MV1!.scheduler;
+      deviceId = templateHGWC3P2MV1!.id;
+    }
 
-    if(widget.deviceData!.template.toString() ==
-        TemplateEnum.HGWC3P1MV2_0.value)
-      {
-        templateHGWC3P1MV2 = widget.deviceData;
-        scheduler = templateHGWC3P1MV2!.scheduler;
-        deviceId = templateHGWC3P1MV2!.id;
-      }
-    else if(widget.deviceData!.template.toString() ==
-        TemplateEnum.HGWC3P2MV1_0.value)
-      {
-        templateHGWC3P2MV1 = widget.deviceData;
-        scheduler = templateHGWC3P2MV1!.scheduler;
-        deviceId = templateHGWC3P2MV1!.id;
-      }
-
+    RawDynamic request = RawDynamic(data: {'id': deviceId});
+    BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
     //schedulerList = widget.deviceData!.scheduler;
   }
 
@@ -80,8 +80,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   }
 
   listenerDevice(context, state) {
-
-
     if (state is UpdateSharedScopeLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
@@ -96,9 +94,34 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       ).add(ShowDeviceAuthLoaderEvent(false));
       Fluttertoast.showToast(msg: "Schedule Updated Successfully");
 
+      RawDynamic request = RawDynamic(data: {'id': deviceId});
+      BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
+
+    }
+
+    if (state is GetScheduleLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    }
+    if (state is GetScheduleErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is GetScheduleLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+
+      scheduler = state.resp;
+
+      validSchedules =
+      scheduler!
+          .asMap()
+          .values
+          .where((entry) => isValidSchedule(entry))
+          .toList();
     }
   }
-
 
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
@@ -116,21 +139,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     return time.format(context);
   }
 
-  bool isValidSchedule(String raw) {
-    if (!raw.startsWith("z") || raw.length < 18) return false;
 
-    final onHour = int.tryParse(raw.substring(3, 5)) ?? 0;
-    final onMin = int.tryParse(raw.substring(5, 7)) ?? 0;
-    final offHour = int.tryParse(raw.substring(7, 9)) ?? 0;
-    final offMin = int.tryParse(raw.substring(9, 11)) ?? 0;
-
-    final dayBits = raw.substring(11, 18); // SMTWTFS
-
-    final isTimeValid = !(onHour == 0 && onMin == 0 && offHour == 0 && offMin == 0);
-    final isDayValid = dayBits.contains('1'); // at least one day selected
-
-    return isTimeValid && isDayValid;
-  }
 
   String decodeDayBits(String dayBits) {
     const List<String> dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -150,10 +159,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   }
 
   Widget buildContent(BuildContext context) {
-
-    final List<String> validSchedules = scheduler!.asMap().values
-        .where((entry) => isValidSchedule(entry))
-        .toList();
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
         themeChangeModeData == "1"
@@ -184,15 +189,21 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
         Expanded(
           child: ListView.builder(
-             itemCount:  validSchedules.length,
+            itemCount: validSchedules.length,
             physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {
-              final schedMap = validSchedules.asMap(); // Convert to Map<String, String>
+              final schedMap =
+                  validSchedules.asMap(); // Convert to Map<String, String>
               final key = schedMap.keys.elementAt(index);
               final value = schedMap[key] ?? "";
 
               final isEnabled = value[1] == "1";
-              final motor = value[2] == "1" ? "Motor 1" : value[2] == "2" ? "Motor 2" : "";
+              final motor =
+                  value[2] == "1"
+                      ? "Motor 1"
+                      : value[2] == "2"
+                      ? "Motor 2"
+                      : "";
 
               final onHour = int.parse(value.substring(3, 5));
               final onMin = int.parse(value.substring(5, 7));
@@ -203,7 +214,8 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               final offTime = TimeOfDay(hour: offHour, minute: offMin);
 
               // final timeRange = "${onTime.format(context)} - ${offTime.format(context)}";
-              final timeText = "${formatRailwayTime(context, onHour, onMin)} - ${formatRailwayTime(context, offHour, offMin)}";
+              final timeText =
+                  "${formatRailwayTime(context, onHour, onMin)} - ${formatRailwayTime(context, offHour, offMin)}";
 
               final dayBits = value.substring(11, 18);
               final daysText = decodeDayBits(dayBits);
@@ -211,13 +223,14 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               return SleepWakeExpansionTile(
                 value: value,
                 index: index,
-                blocContext : deviceBlocContext!,
+                blocContext: deviceBlocContext!,
                 deviceId: deviceId!,
                 title: timeText,
                 icon: Icons.schedule,
                 initiallyExpanded: true,
                 isDark: isDark,
-                time: daysText, // Optionally parse days
+                time: daysText,
+                // Optionally parse days
                 isEnabled: isEnabled,
                 motor: motor,
               );
@@ -365,14 +378,18 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                   Switch(
                     value: widget.isEnabled,
                     onChanged: (value) {
-                          _showEnableDisableDialog(context, "s${widget.index}", updateSecondChar(widget.value, value), value == true? "Enable" : "Disable");
+                      _showEnableDisableDialog(
+                        context,
+                        "s${widget.index}",
+                        updateSecondChar(widget.value, value),
+                        value == true ? "Enable" : "Disable",
+                      );
                       // Optional: update logic
                     },
                     activeColor: CustomColors.powerON,
                     inactiveThumbColor: CustomColors.powerOff,
                     inactiveTrackColor: Colors.white,
                   ),
-
                 ],
               ),
             ],
@@ -392,67 +409,65 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
     return updated;
   }
 
-
-  void _showEnableDisableDialog(BuildContext context, type, val, enableOrDisableText) {
+  void _showEnableDisableDialog(
+    BuildContext context,
+    type,
+    val,
+    enableOrDisableText,
+  ) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
           (context) => Container(
-        child: buildDialog(
-          context,
-          icon: Icons.power_settings_new,
-          iconColor: Colors.green,
-          title: '$enableOrDisableText Schedule?',
-          message: 'Are you sure you want to $enableOrDisableText the schedule?',
-          confirmText: 'Confirm',
-          cancelText: 'Cancel',
-          onConfirm: () async {
-            Navigator.of(context).pop();
-            RawDynamic request = RawDynamic(data: {
-              type: val,
-            });
+            child: buildDialog(
+              context,
+              icon: Icons.power_settings_new,
+              iconColor: Colors.green,
+              title: '$enableOrDisableText Schedule?',
+              message:
+                  'Are you sure you want to $enableOrDisableText the schedule?',
+              confirmText: 'Confirm',
+              cancelText: 'Cancel',
+              onConfirm: () async {
+                Navigator.of(context).pop();
+                RawDynamic request = RawDynamic(data: {type: val});
 
-            RawDynamic returnRequest = RawDynamic(data: {
-              'type': type,
+                RawDynamic returnRequest = RawDynamic(data: {'type': type});
 
-            });
-
-            BlocProvider.of<DeviceBloc>(
-              widget.blocContext,
-            ).add(
-              UpdateSharedScopeEvent(
-                request,
-                widget.deviceId,
-                returnRequest,
-              ),
-            );
-          },
-          onCancel: () {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Mode remains same'),
-                duration: Duration(milliseconds: 750),
-              ),
-            );
-          },
-        ),
-      ),
+                BlocProvider.of<DeviceBloc>(widget.blocContext).add(
+                  UpdateSharedScopeEvent(
+                    request,
+                    widget.deviceId,
+                    returnRequest,
+                  ),
+                );
+              },
+              onCancel: () {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Mode remains same'),
+                    duration: Duration(milliseconds: 750),
+                  ),
+                );
+              },
+            ),
+          ),
     );
   }
 
   AlertDialog buildDialog(
-      BuildContext context, {
-        required IconData icon,
-        required Color iconColor,
-        required String title,
-        required String message,
-        required String confirmText,
-        required String cancelText,
-        required VoidCallback onConfirm,
-        required VoidCallback onCancel,
-      }) {
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmText,
+    required String cancelText,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
@@ -524,5 +539,4 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
       ],
     );
   }
-
 }

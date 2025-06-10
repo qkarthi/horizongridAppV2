@@ -10,13 +10,14 @@ import '../../../bloc/device/device_state.dart';
 import '../../../components/responsive/orientation_layout.dart';
 import '../../../components/responsive/screen_type_layouts.dart';
 import '../../../components/text_scale_factor_clamper.dart';
-import '../../../model/device/device_list_response.dart';
+import '../../../template/model/scheduler_response.dart';
 import '../../../utils/custom_colors.dart';
 import '../../../utils/custom_images.dart';
 import '../../../utils/enums.dart';
 import '../../../utils/shared_preference.dart';
 import '../../../utils/shared_utility.dart';
 import '../../mode/scheduler_list/scheduler_list_layout.dart';
+import '../scheduler_shared_utility.dart';
 
 class SchedulerList extends StatefulWidget {
   const SchedulerList({super.key,required this.deviceData});
@@ -31,6 +32,8 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
   String themeChangeModeData = "3";
   late AnimationController _controller;
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
+  Scheduler? scheduler;
+  List<String> validSchedules = [];
 
   @override
   void initState() {
@@ -40,10 +43,6 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
       vsync: this,
     )..repeat();
     getThemeData();
-
-    log(widget.deviceData!.toJson().toString() + "wewew");
-
-
     super.initState();
   }
 
@@ -76,6 +75,17 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
               setState(() {
                 showLoading = state.showLoader;
               });
+            }
+
+            if (state is GetScheduleLoadedState) {
+              scheduler = state.resp;
+
+              validSchedules =
+                  scheduler!
+                      .asMap()
+                      .values
+                      .where((entry) => isValidSchedule(entry))
+                      .toList();
             }
           },
           builder: (context, DeviceState state) {
@@ -130,7 +140,8 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
           ),
           child: Scaffold(
             floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-            floatingActionButton: FloatingActionButton(
+
+            floatingActionButton: validSchedules.isNotEmpty && validSchedules.length < 10 ? FloatingActionButton(
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,
               onPressed: () {
@@ -138,7 +149,7 @@ class _SchedulerListState extends State<SchedulerList> with SingleTickerProvider
                 });
               },
               child: Icon(Icons.add),
-            ),
+            ) : null,
             key: _scaffoldState,
             backgroundColor: isDark ? CustomColors.primaryColor : Colors.white,
             endDrawerEnableOpenDragGesture: true,

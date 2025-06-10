@@ -2,11 +2,12 @@ import 'dart:developer';
 
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 
-import '../model/device/device_list_response.dart';
+import '../model/device/device_list_response.dart' as device_list;
 import '../model/log_response.dart';
 import '../service/app_constants.dart';
 import '../service/http_service.dart';
 import '../service/response/base_response.dart';
+import '../template/model/scheduler_response.dart';
 
 class DeviceRepo {
   static getDeviceList() {
@@ -15,7 +16,7 @@ class DeviceRepo {
       body: {},
       parse: (response) {
         BaseResponseModel baseResponse = response;
-        DeviceListResponseModel temp = DeviceListResponseModel.fromJson(
+        device_list.DeviceListResponseModel temp = device_list.DeviceListResponseModel.fromJson(
           baseResponse.data,
         );
         return temp;
