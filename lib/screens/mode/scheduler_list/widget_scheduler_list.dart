@@ -39,6 +39,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   Scheduler? scheduler;
   List<String> validSchedules = [];
   String? deviceId;
+  bool? is2motor;
 
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
@@ -52,11 +53,13 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     if (widget.deviceData!.template.toString() ==
         TemplateEnum.HGWC3P1MV2_0.value) {
       templateHGWC3P1MV2 = widget.deviceData;
+      is2motor = false;
       // scheduler = templateHGWC3P1MV2!.scheduler;
       deviceId = templateHGWC3P1MV2!.id;
     } else if (widget.deviceData!.template.toString() ==
         TemplateEnum.HGWC3P2MV1_0.value) {
       templateHGWC3P2MV1 = widget.deviceData;
+      is2motor = true;
       //scheduler = templateHGWC3P2MV1!.scheduler;
       deviceId = templateHGWC3P2MV1!.id;
     }
@@ -96,7 +99,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
       RawDynamic request = RawDynamic(data: {'id': deviceId});
       BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
-
     }
 
     if (state is GetScheduleLoadingState) {
@@ -115,11 +117,12 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       scheduler = state.resp;
 
       validSchedules =
-      scheduler!
-          .asMap()
-          .values
-          .where((entry) => isValidSchedule(entry))
-          .toList();
+          scheduler!
+              .asMap()
+              .values
+              .where((entry) => isValidSchedule(entry))
+              .toList();
+
     }
   }
 
@@ -139,10 +142,8 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     return time.format(context);
   }
 
-
-
   String decodeDayBits(String dayBits) {
-    const List<String> dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const List<String> dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     if (dayBits == '1111111') return 'Everyday';
     if (dayBits == '0000000') return 'None';
@@ -221,6 +222,8 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               final daysText = decodeDayBits(dayBits);
 
               return SleepWakeExpansionTile(
+                is2motor: is2motor!,
+                validSchedules: validSchedules,
                 value: value,
                 index: index,
                 blocContext: deviceBlocContext!,
@@ -251,6 +254,8 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 }
 
 class SleepWakeExpansionTile extends StatefulWidget {
+  final bool is2motor;
+  final List<String> validSchedules;
   final String value;
   final int index;
   final BuildContext blocContext;
@@ -265,6 +270,8 @@ class SleepWakeExpansionTile extends StatefulWidget {
 
   const SleepWakeExpansionTile({
     super.key,
+    required this.is2motor,
+    required this.validSchedules,
     required this.value,
     required this.index,
     required this.blocContext,
@@ -303,7 +310,20 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          GoRouter.of(context).push(RoutePath.schedulePageScreen);
+          GoRouter.of(context)
+              .push(
+                RoutePath.schedulePageScreen,
+                extra: RawDynamic(
+                  data: {
+                    "deviceId": widget.deviceId,
+                    "is2motor": widget.is2motor,
+                    "validSchedules": widget.validSchedules,
+                    "selectedSchedule": widget.value,
+                    "index": widget.index,
+                  },
+                ),
+              )
+              .then((value) => value != null ? _pageReload() : null);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -397,6 +417,11 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
         ),
       ),
     );
+  }
+
+  _pageReload() {
+    RawDynamic request = RawDynamic(data: {'id': widget.deviceId});
+    BlocProvider.of<DeviceBloc>(widget.blocContext).add(GetScheduleEvent(request));
   }
 
   String updateSecondChar(String input, bool switchValue) {

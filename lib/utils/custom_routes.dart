@@ -4,6 +4,7 @@ import 'package:horizon_grid_app/model/device/device_list_response.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 
 import '../main.dart';
+import '../model/device/raw_dynamic_request.dart';
 import '../screens/account/change_password/change_password.dart';
 import '../screens/account/login/login_screen.dart';
 import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
@@ -50,8 +51,7 @@ class CustomRouter {
         name: RoutePath.scheduleListScreen,
         builder: (BuildContext context, GoRouterState state) {
           final deviceData =
-              state.extra
-                  as dynamic; // Use your actual data type
+              state.extra as dynamic; // Use your actual data type
           return SchedulerList(deviceData: deviceData);
         },
       ),
@@ -59,9 +59,11 @@ class CustomRouter {
       GoRoute(
         path: '/schedulePageScreen',
         name: RoutePath.schedulePageScreen,
-        builder:
-            (BuildContext context, GoRouterState state) =>
-                const SchedulerPage(),
+        builder: (BuildContext context, GoRouterState state) {
+          final scheduleData = state.extra as RawDynamic;
+
+          return SchedulerPage(scheduleData: scheduleData);
+        },
       ),
 
       GoRoute(
@@ -69,7 +71,7 @@ class CustomRouter {
         name: RoutePath.logsPageScreen,
         builder: (BuildContext context, GoRouterState state) {
           final deviceId = state.extra as String;
-          return LogsScreen(deviceId : deviceId);
+          return LogsScreen(deviceId: deviceId);
         },
       ),
     ],

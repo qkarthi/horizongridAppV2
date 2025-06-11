@@ -26,6 +26,8 @@ import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
 import '../../../model/device/raw_dynamic_request.dart';
+import '../../../screens/mode/scheduler_shared_utility.dart';
+import '../../model/scheduler_response.dart';
 
 class WidgetDetailsTemplateHGFWMC3P2MV1 extends StatefulWidget {
   final int screenType;
@@ -2046,10 +2048,23 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   bool isDark = false;
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
+  Scheduler? scheduler;
+  Map<String, String>? schedulerMap;
+  Map<String, String>? validSchedulerMap;
 
   @override
   void initState() {
     getThemeData();
+    scheduler = widget.deviceData!.scheduler;
+
+    schedulerMap = scheduler!.toJson().map(
+      (key, value) => MapEntry(key, value ?? ''),
+    );
+
+    validSchedulerMap = Map.fromEntries(
+      schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
+    );
+
     super.initState();
   }
 
@@ -2111,6 +2126,22 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
       }
     }
+
+    if (state is GetScheduleLoadingState) {}
+    if (state is GetScheduleErrorState) {}
+    if (state is GetScheduleLoadedState) {
+      scheduler = state.resp;
+
+      schedulerMap = scheduler!.toJson().map(
+        (key, value) => MapEntry(key, value ?? ''),
+      );
+
+      setState(() {
+        validSchedulerMap = Map.fromEntries(
+          schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
+        );
+      });
+    }
   }
 
   getThemeData() async {
@@ -2158,127 +2189,126 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
             ? true
             : brightness == Brightness.dark;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16),
-      child: Column(
-        children: [
-          Column(
-            children: [
-              Center(
-                child: Text(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  widget.deviceData != null &&
-                          widget.deviceData!.appliances![0].a1![0].name != null
-                      ? widget.deviceData!.appliances![0].a1![0].name!
-                          .capitalize()
-                      : "-",
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: isDark ? Colors.white : Colors.black,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16),
+        child: Column(
+          children: [
+            Column(
+              children: [
+                Center(
+                  child: Text(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    widget.deviceData != null &&
+                            widget.deviceData!.appliances![0].a1![0].name !=
+                                null
+                        ? widget.deviceData!.appliances![0].a1![0].name!
+                            .capitalize()
+                        : "-",
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: 10),
+                SizedBox(height: 10),
 
-              GridView.count(
-                physics: NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                crossAxisCount: 3,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1 / 1.2,
-                children:
-                    options.map((option) {
-                      final label = option['label'];
-                      final icon = option['icon'] as IconData;
-                      final id = option['id'];
+                GridView.count(
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 1 / 1.2,
+                  children:
+                      options.map((option) {
+                        final label = option['label'];
+                        final icon = option['icon'] as IconData;
+                        final id = option['id'];
 
-                      String? operationId =
-                          widget
-                              .deviceData!
-                              .appliances![0]
-                              .a1![0]
-                              .mode!
-                              .opearation;
+                        String? operationId =
+                            widget
+                                .deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .mode!
+                                .opearation;
 
-                      final defaultLabel =
-                          operationId == "0"
-                              ? "Normal"
-                              : operationId == "1"
-                              ? "Auto On"
-                              : operationId == "3"
-                              ? "Cyclic Timer"
-                              : operationId == "4"
-                              ? "Schedule"
-                              : "";
+                        final defaultLabel =
+                            operationId == "0"
+                                ? "Normal"
+                                : operationId == "1"
+                                ? "Auto On"
+                                : operationId == "3"
+                                ? "Cyclic Timer"
+                                : operationId == "4"
+                                ? "Schedule"
+                                : "";
 
-                      toggleStates.updateAll((key, _) => key == defaultLabel);
-                      return GestureDetector(
-                        onTap: () {
-                          if (toggleStates[label] != true) {
-                            _showChangeModeDialog(context, "a1ops", id, label);
-                          } else if (label == "Normal") {
-                          } else if (label == "Auto On") {
-                          } else if (label == "Cyclic Timer") {
-                          } else if (label == "Schedule") {
-                            GoRouter.of(context).pushNamed(
-                              RoutePath.scheduleListScreen,
-                              extra: widget.deviceData,
-                            );
-                          }
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color:
-                                toggleStates[label]!
-                                    ? Colors.green
-                                    : isDark
-                                    ? CustomColors.darkPrimaryColor
-                                    : Colors.grey.shade100,
-
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
+                        toggleStates.updateAll((key, _) => key == defaultLabel);
+                        return GestureDetector(
+                          onTap: () {
+                            if (toggleStates[label] != true) {
+                              _showChangeModeDialog(
+                                context,
+                                "a1ops",
+                                id,
+                                label,
+                              );
+                            } else if (label == "Normal") {
+                            } else if (label == "Auto On") {
+                            } else if (label == "Cyclic Timer") {
+                            } else if (label == "Schedule") {
+                              GoRouter.of(context)
+                                  .pushNamed(
+                                    RoutePath.scheduleListScreen,
+                                    extra: widget.deviceData,
+                                  )
+                                  .then(
+                                    (value) =>
+                                        value != null ? _pageReload() : null,
+                                  );
+                            }
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
                               color:
-                                  isDark
+                                  toggleStates[label]!
+                                      ? Colors.green
+                                      : isDark
                                       ? CustomColors.darkPrimaryColor
                                       : Colors.grey.shade100,
-                            ),
 
-                            boxShadow: [
-                              BoxShadow(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
                                 color:
                                     isDark
                                         ? CustomColors.darkPrimaryColor
                                         : Colors.grey.shade100,
-                                blurRadius: 1,
                               ),
-                            ],
-                          ),
 
-                          child: Padding(
-                            padding: const EdgeInsets.all(6.0),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 32,
+                              boxShadow: [
+                                BoxShadow(
                                   color:
-                                      toggleStates[label]!
-                                          ? Colors.white
-                                          : isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                      isDark
+                                          ? CustomColors.darkPrimaryColor
+                                          : Colors.grey.shade100,
+                                  blurRadius: 1,
                                 ),
-                                SizedBox(height: 10),
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                              ],
+                            ),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(6.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 32,
                                     color:
                                         toggleStates[label]!
                                             ? Colors.white
@@ -2286,150 +2316,182 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                             ? Colors.white
                                             : CustomColors.primaryColor,
                                   ),
-                                ),
-                                Radio<bool>(
-                                  value: true,
-                                  groupValue: toggleStates[label],
-                                  activeColor: CustomColors.powerON,
-                                  onChanged:
-                                      toggleStates[label]!
-                                          ? null
-                                          : (value) {
-                                            // setState(() {
-                                            //   //toggleStates[label] = true;
-                                            //   toggleStates.updateAll(
-                                            //     (key, _) => key == label,
-                                            //   );
-                                            // });
-                                          },
-                                ),
-                              ],
+                                  SizedBox(height: 10),
+                                  Text(
+                                    label,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          toggleStates[label]!
+                                              ? Colors.white
+                                              : isDark
+                                              ? Colors.white
+                                              : CustomColors.primaryColor,
+                                    ),
+                                  ),
+                                  Radio<bool>(
+                                    value: true,
+                                    groupValue: toggleStates[label],
+                                    activeColor: CustomColors.powerON,
+                                    onChanged:
+                                        toggleStates[label]!
+                                            ? null
+                                            : (value) {
+                                              if (toggleStates[label] != true) {
+                                                _showChangeModeDialog(
+                                                  context,
+                                                  "a1ops",
+                                                  id,
+                                                  label,
+                                                );
+                                              } else if (label == "Normal") {
+                                              } else if (label == "Auto On") {
+                                              } else if (label ==
+                                                  "Cyclic Timer") {
+                                              } else if (label == "Schedule") {
+                                                GoRouter.of(context)
+                                                    .pushNamed(
+                                                      RoutePath
+                                                          .scheduleListScreen,
+                                                      extra: widget.deviceData,
+                                                    )
+                                                    .then(
+                                                      (value) =>
+                                                          value != null
+                                                              ? _pageReload()
+                                                              : null,
+                                                    );
+                                              }
+                                            },
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
-              ),
-            ],
-          ),
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
 
-          SizedBox(height: 10),
+            SizedBox(height: 10),
 
-          Column(
-            children: [
-              Center(
-                child: Text(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  widget.deviceData != null &&
-                          widget.deviceData!.appliances![0].a2![0].name != null
-                      ? widget.deviceData!.appliances![0].a2![0].name!
-                          .capitalize()
-                      : "-",
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: isDark ? Colors.white : Colors.black,
+            Column(
+              children: [
+                Center(
+                  child: Text(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    widget.deviceData != null &&
+                            widget.deviceData!.appliances![0].a2![0].name !=
+                                null
+                        ? widget.deviceData!.appliances![0].a2![0].name!
+                            .capitalize()
+                        : "-",
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: 10),
+                SizedBox(height: 10),
 
-              GridView.count(
-                physics: NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                crossAxisCount: 3,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1 / 1.2,
-                children:
-                    options1.map((option) {
-                      final label = option['label'];
-                      final icon = option['icon'] as IconData;
-                      final id = option['id'];
+                GridView.count(
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 1 / 1.2,
+                  children:
+                      options1.map((option) {
+                        final label = option['label'];
+                        final icon = option['icon'] as IconData;
+                        final id = option['id'];
 
-                      String? operationId =
-                          widget
-                              .deviceData!
-                              .appliances![0]
-                              .a2![0]
-                              .mode!
-                              .opearation;
+                        String? operationId =
+                            widget
+                                .deviceData!
+                                .appliances![0]
+                                .a2![0]
+                                .mode!
+                                .opearation;
 
-                      final defaultLabel =
-                          operationId == "0"
-                              ? "Normal"
-                              : operationId == "2"
-                              ? "Count Down"
-                              : operationId == "4"
-                              ? "Schedule"
-                              : "";
+                        final defaultLabel =
+                            operationId == "0"
+                                ? "Normal"
+                                : operationId == "2"
+                                ? "Count Down"
+                                : operationId == "4"
+                                ? "Schedule"
+                                : "";
 
-                      toggleStates1.updateAll((key, _) => key == defaultLabel);
+                        toggleStates1.updateAll(
+                          (key, _) => key == defaultLabel,
+                        );
 
-                      return GestureDetector(
-                        onTap: () {
-                          if (toggleStates1[label] != true) {
-                            _showChangeModeDialog(context, "a2ops", id, label);
-                          } else if (label == "Normal") {
-                          } else if (label == "Count Down") {
-                          } else if (label == "Schedule") {
-                            GoRouter.of(context).pushNamed(
-                              RoutePath.scheduleListScreen,
-                              extra: widget.deviceData,
-                            );
-                          }
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color:
-                                toggleStates1[label]!
-                                    ? Colors.green
-                                    : isDark
-                                    ? CustomColors.darkPrimaryColor
-                                    : Colors.grey.shade100,
-
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
+                        return GestureDetector(
+                          onTap: () {
+                            if (toggleStates1[label] != true) {
+                              _showChangeModeDialog(
+                                context,
+                                "a2ops",
+                                id,
+                                label,
+                              );
+                            } else if (label == "Normal") {
+                            } else if (label == "Count Down") {
+                            } else if (label == "Schedule") {
+                              GoRouter.of(context)
+                                  .pushNamed(
+                                    RoutePath.scheduleListScreen,
+                                    extra: widget.deviceData,
+                                  )
+                                  .then(
+                                    (value) =>
+                                        value != null ? _pageReload() : null,
+                                  );
+                            }
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
                               color:
-                                  isDark
+                                  toggleStates1[label]!
+                                      ? Colors.green
+                                      : isDark
                                       ? CustomColors.darkPrimaryColor
                                       : Colors.grey.shade100,
-                            ),
 
-                            boxShadow: [
-                              BoxShadow(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
                                 color:
                                     isDark
                                         ? CustomColors.darkPrimaryColor
                                         : Colors.grey.shade100,
-                                blurRadius: 1,
                               ),
-                            ],
-                          ),
 
-                          child: Padding(
-                            padding: const EdgeInsets.all(6.0),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 32,
+                              boxShadow: [
+                                BoxShadow(
                                   color:
-                                      toggleStates1[label]!
-                                          ? Colors.white
-                                          : isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                      isDark
+                                          ? CustomColors.darkPrimaryColor
+                                          : Colors.grey.shade100,
+                                  blurRadius: 1,
                                 ),
-                                SizedBox(height: 10),
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                              ],
+                            ),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(6.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 32,
                                     color:
                                         toggleStates1[label]!
                                             ? Colors.white
@@ -2437,35 +2499,151 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                             ? Colors.white
                                             : CustomColors.primaryColor,
                                   ),
-                                ),
-                                Radio<bool>(
-                                  value: true,
-                                  groupValue: toggleStates1[label],
-                                  activeColor: CustomColors.powerON,
-                                  onChanged:
-                                      toggleStates1[label]!
-                                          ? null
-                                          : (value) {
-                                            // setState(() {
-                                            //   //toggleStates[label] = true;
-                                            //   toggleStates1.updateAll(
-                                            //     (key, _) => key == label,
-                                            //   );
-                                            // });
-                                          },
-                                ),
-                              ],
+                                  SizedBox(height: 10),
+                                  Text(
+                                    label,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          toggleStates1[label]!
+                                              ? Colors.white
+                                              : isDark
+                                              ? Colors.white
+                                              : CustomColors.primaryColor,
+                                    ),
+                                  ),
+                                  Radio<bool>(
+                                    value: true,
+                                    groupValue: toggleStates1[label],
+                                    activeColor: CustomColors.powerON,
+                                    onChanged:
+                                        toggleStates1[label]!
+                                            ? null
+                                            : (value) {
+                                              if (toggleStates1[label] !=
+                                                  true) {
+                                                _showChangeModeDialog(
+                                                  context,
+                                                  "a2ops",
+                                                  id,
+                                                  label,
+                                                );
+                                              } else if (label == "Normal") {
+                                              } else if (label ==
+                                                  "Count Down") {
+                                              } else if (label == "Schedule") {
+                                                GoRouter.of(context)
+                                                    .pushNamed(
+                                                      RoutePath
+                                                          .scheduleListScreen,
+                                                      extra: widget.deviceData,
+                                                    )
+                                                    .then(
+                                                      (value) =>
+                                                          value != null
+                                                              ? _pageReload()
+                                                              : null,
+                                                    );
+                                              }
+                                            },
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
+
+            SizedBox(height: 20),
+
+            if (validSchedulerMap!.length > 1 &&
+                (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
+                        "4" ||
+                    widget.deviceData!.appliances![0].a2![0].mode!.opearation ==
+                        "4"))
+              Column(
+                children: [
+                  Center(
+                    child: Text(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      "Schedules",
+                      style: TextStyle(
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 18,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  CompactScheduleTable(schedulerMap: validSchedulerMap!),
+                ],
               ),
-            ],
-          ),
-        ],
+
+            // SingleChildScrollView(
+            //   scrollDirection: Axis.horizontal,
+            //   child: DataTable(
+            //     columns: const [
+            //       DataColumn(label: Text("ID")),
+            //       DataColumn(label: Text("Enabled")),
+            //       DataColumn(label: Text("Motor")),
+            //       DataColumn(label: Text("ON Time")),
+            //       DataColumn(label: Text("OFF Time")),
+            //       DataColumn(label: Text("S")),
+            //       DataColumn(label: Text("M")),
+            //       DataColumn(label: Text("T")),
+            //       DataColumn(label: Text("W")),
+            //       DataColumn(label: Text("T")),
+            //       DataColumn(label: Text("F")),
+            //       DataColumn(label: Text("S")),
+            //     ],
+            //     rows: schedulerMap!.entries.map((entry) {
+            //       final decoded = decodeSchedule(entry.value);
+            //       return DataRow(cells: [
+            //         DataCell(Text(entry.key)),
+            //         DataCell(Text(decoded['enabled'])),
+            //         DataCell(Text(decoded['motor'])),
+            //         DataCell(Text(decoded['onTime'])),
+            //         DataCell(Text(decoded['offTime'])),
+            //         ...decoded['days'].map<DataCell>((d) => DataCell(Text(d))),
+            //       ]);
+            //     }).toList(),
+            //   ),
+            // ),
+          ],
+        ),
       ),
     );
+  }
+
+  // String to12HourFormat(String hourStr, String minStr) {
+  //   int hour = int.tryParse(hourStr) ?? 0;
+  //   int min = int.tryParse(minStr) ?? 0;
+  //   final isPM = hour >= 12;
+  //   final formattedHour = hour == 0 ? 12 : hour > 12 ? hour - 12 : hour;
+  //   final suffix = isPM ? 'PM' : 'AM';
+  //   return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+  // }
+  //
+  // Map<String, dynamic> decodeSchedule(String value) {
+  //   return {
+  //     'enabled': value.length > 1 && value[1] == '1' ? 'Yes' : 'No',
+  //     'motor': value.length > 2 && value[2] == '1' ? 'A1' : 'A2',
+  //     'onTime': value.length >= 7 ? to12HourFormat(value.substring(3, 5), value.substring(5, 7)) : '--:--',
+  //     'offTime': value.length >= 11 ? to12HourFormat(value.substring(7, 9), value.substring(9, 11)) : '--:--',
+  //     'days': value.length >= 18 ? value.substring(11, 18).split('') : ['0','0','0','0','0','0','0'],
+  //   };
+  // }
+
+  _pageReload() {
+  log("reload");
+    RawDynamic request = RawDynamic(data: {'id': widget.deviceData!.id});
+    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(GetScheduleEvent(request));
   }
 
   void _showChangeModeDialog(BuildContext context, type, id, label) {
@@ -2592,6 +2770,110 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class CompactScheduleTable extends StatelessWidget {
+  final Map<String, String> schedulerMap;
+
+  CompactScheduleTable({required this.schedulerMap});
+
+  String to12HourFormat(String hh, String mm) {
+    int hour = int.tryParse(hh) ?? 0;
+    int min = int.tryParse(mm) ?? 0;
+    final isPM = hour >= 12;
+    final formattedHour =
+        hour == 0
+            ? 12
+            : hour > 12
+            ? hour - 12
+            : hour;
+    final suffix = isPM ? 'PM' : 'AM';
+    return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+  }
+
+  Map<String, dynamic> decodeSchedule(String value) {
+    final isEnabled = value.length > 1 && value[1] == '1';
+    final isMotorA1 = value.length > 2 && value[2] == '1';
+    final onHour = value.length >= 5 ? value.substring(3, 5) : '00';
+    final onMin = value.length >= 7 ? value.substring(5, 7) : '00';
+    final offHour = value.length >= 9 ? value.substring(7, 9) : '00';
+    final offMin = value.length >= 11 ? value.substring(9, 11) : '00';
+    final days =
+        value.length >= 18
+            ? value.substring(11, 18).split('')
+            : ['0', '0', '0', '0', '0', '0', '0'];
+
+    return {
+      'enabled': isEnabled,
+      'motor': isMotorA1 ? 'A1' : 'A2',
+      'onTime': to12HourFormat(onHour, onMin),
+      'offTime': to12HourFormat(offHour, offMin),
+      'days': days,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      itemCount: schedulerMap.length,
+      itemBuilder: (context, index) {
+        final entry = schedulerMap.entries.elementAt(index);
+        final decoded = decodeSchedule(entry.value);
+
+        return Card(
+          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${entry.key.toUpperCase()} - ${decoded['enabled'] ? "Enabled" : "Disabled"}',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text("Motor: ${decoded['motor']}"),
+                    Spacer(),
+                    Text("ON: ${decoded['onTime']}"),
+                    SizedBox(width: 16),
+                    Text("OFF: ${decoded['offTime']}"),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children:
+                      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].asMap().entries.map((
+                        e,
+                      ) {
+                        final isOn = decoded['days'][e.key] == '1';
+                        return Chip(
+                          label: Text(e.value),
+                          backgroundColor:
+                              isOn
+                                  ? Colors.green.shade200
+                                  : Colors.grey.shade300,
+                          labelStyle: TextStyle(
+                            color: isOn ? Colors.black : Colors.grey.shade700,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

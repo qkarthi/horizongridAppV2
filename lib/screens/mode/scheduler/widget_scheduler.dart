@@ -1,28 +1,51 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:horizon_grid_app/template/model/scheduler_response.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 
+import '../../../bloc/device/device_bloc.dart';
+import '../../../bloc/device/device_event.dart';
+import '../../../bloc/device/device_state.dart';
+import '../../../model/device/raw_dynamic_request.dart';
 import '../../../service/app_constants.dart' show AppConstants;
+import '../../../utils/shared_utility.dart';
 
 class WidgetScheduler extends StatefulWidget {
   final int screenType;
 
-  const WidgetScheduler({super.key, required this.screenType});
+  const WidgetScheduler({
+    super.key,
+    required this.screenType,
+    this.scheduleData,
+  });
+
+  final RawDynamic? scheduleData;
 
   @override
   State<WidgetScheduler> createState() => _WidgetSchedulerState();
 }
 
 class _WidgetSchedulerState extends State<WidgetScheduler> {
+  List<String>? allSchedules = [];
+  List<String>? validSchedules = [];
+  String? selectedSchedule;
+  int? index;
+  String? deviceId;
+  bool? is2motor;
+  String selectedMotor = 'motor1';
+
   int selectedONAMPM = 2;
   int selectedONMin = 45;
   int selectedONHours = 6;
   List daysName = ["S", "M", "T", "W", "T", "F", "S"];
-  List selectedDays = [];
+  List<int> selectedDays = [];
   bool isDark = false;
   String themeChangeModeData = "3";
+  bool? isEnabled = true;
 
   int selectedOFFHours = 5;
   int selectedOFFMin = 45;
@@ -34,6 +57,8 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   late FixedExtentScrollController _onAMPMController;
   late FixedExtentScrollController _onHoursController;
   late FixedExtentScrollController _onMinutesController;
+
+  BuildContext? deviceBlocContext;
 
   @override
   void initState() {
@@ -57,6 +82,113 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
     _onAMPMController = FixedExtentScrollController(
       initialItem: selectedONAMPM,
     );
+
+    deviceId = widget.scheduleData!.data['deviceId'];
+    is2motor = widget.scheduleData!.data['is2motor'];
+
+    if (widget.scheduleData != null) {
+      allSchedules = widget.scheduleData!.data['validSchedules'];
+
+      selectedSchedule = widget.scheduleData!.data['selectedSchedule'];
+      index = widget.scheduleData!.data['index'];
+
+      for (var i = 0; i < allSchedules!.length; i++) {
+        if (i != index) {
+          validSchedules!.add(allSchedules![i]);
+        }
+      }
+
+      if (selectedSchedule != null &&
+          selectedSchedule!.isNotEmpty &&
+          selectedSchedule!.length == 18) {
+        final parsed = decodeSchedule(selectedSchedule!);
+
+        if (parsed["motor"] == 1) {
+          selectedMotor = "motor1";
+        } else {
+          selectedMotor = "motor2";
+        }
+
+        isEnabled = parsed["enabled"];
+
+        selectedONHours = parsed["onHour"] - 1;
+        selectedONMin = parsed["onMin"];
+        selectedONAMPM = parsed["onAMPM"];
+        selectedOFFHours = parsed["offHour"] - 1;
+        selectedOFFMin = parsed["offMin"];
+        selectedOFFAMPM = parsed["offAMPM"];
+        selectedDays = List<int>.from(parsed["days"]);
+
+        _onHoursController = FixedExtentScrollController(
+          initialItem: selectedONHours,
+        );
+        _onMinutesController = FixedExtentScrollController(
+          initialItem: selectedONMin,
+        );
+        _onAMPMController = FixedExtentScrollController(
+          initialItem: selectedONAMPM,
+        );
+        _offHoursController = FixedExtentScrollController(
+          initialItem: selectedOFFHours,
+        );
+        _offMinutesController = FixedExtentScrollController(
+          initialItem: selectedOFFMin,
+        );
+        _offAMPMController = FixedExtentScrollController(
+          initialItem: selectedOFFAMPM,
+        );
+      }
+    }
+  }
+
+  Map<String, dynamic> decodeSchedule(String data) {
+    int onHour24 = int.parse(data.substring(3, 5));
+    int offHour24 = int.parse(data.substring(7, 9));
+
+    return {
+      "enabled": data[1] == "1",
+      "motor": data[2] == "1" ? 1 : 2,
+      "onHour": onHour24 % 12 == 0 ? 12 : onHour24 % 12,
+      "onMin": int.parse(data.substring(5, 7)),
+      "onAMPM": onHour24 >= 12 ? 1 : 0, // 1 = PM, 0 = AM
+      "offHour": offHour24 % 12 == 0 ? 12 : offHour24 % 12,
+      "offMin": int.parse(data.substring(9, 11)),
+      "offAMPM": offHour24 >= 12 ? 1 : 0,
+      "days":
+          data
+              .substring(11, 18)
+              .split('')
+              .asMap()
+              .entries
+              .where((e) => e.value == '1')
+              .map((e) => e.key)
+              .toList(),
+    };
+  }
+
+  Map<String, dynamic> decodeScheduleWithout24HR(String data) {
+    int onHour24 = int.parse(data.substring(3, 5));
+    int offHour24 = int.parse(data.substring(7, 9));
+
+    return {
+      "enabled": data[1] == "1",
+      "motor": data[2] == "1" ? 1 : 2,
+      "onHour": int.parse(data.substring(3, 5)),
+      "onMin": int.parse(data.substring(5, 7)),
+      "onAMPM": onHour24 >= 12 ? 1 : 0, // 1 = PM, 0 = AM
+      "offHour": int.parse(data.substring(7, 9)),
+      "offMin": int.parse(data.substring(9, 11)),
+      "offAMPM": offHour24 >= 12 ? 1 : 0,
+      "days":
+          data
+              .substring(11, 18)
+              .split('')
+              .asMap()
+              .entries
+              .where((e) => e.value == '1')
+              .map((e) => e.key)
+              .toList(),
+    };
   }
 
   @override
@@ -83,6 +215,41 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        listenerDevice(context, state);
+      },
+      builder: (context, DeviceState state) {
+        deviceBlocContext = context;
+        return buildContent(context);
+      },
+    );
+  }
+
+  listenerDevice(context, state) async {
+    if (state is UpdateSharedScopeLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    }
+    if (state is UpdateSharedScopeErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is UpdateSharedScopeLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+      Fluttertoast.showToast(msg: "Schedule Updated Successfully");
+
+      await Future.delayed(Duration(seconds: 1),(){
+        Navigator.pop(context, true);
+      });
+
+
+    }
+  }
+
+  Widget buildContent(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
         themeChangeModeData == "1"
@@ -103,9 +270,13 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             RadioMenuButton(
-              groupValue: 0,
-              onChanged: (value) {},
-              value: 0,
+              groupValue: selectedMotor,
+              onChanged: (value) {
+                setState(() {
+                  selectedMotor = value!;
+                });
+              },
+              value: 'motor1',
               child: Text(
                 "Motor 1",
                 style: TextStyle(
@@ -116,20 +287,25 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
                 ),
               ),
             ),
-            RadioMenuButton(
-              groupValue: 0,
-              onChanged: (value) {},
-              value: 1,
-              child: Text(
-                "Motor 2",
-                style: TextStyle(
-                  fontFamily: AppConstants.poppinsFamily,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 24,
-                  color: isDark ? Colors.white : Colors.black,
+            if (is2motor == true)
+              RadioMenuButton(
+                groupValue: selectedMotor,
+                onChanged: (value) {
+                  setState(() {
+                    selectedMotor = value!;
+                  });
+                },
+                value: 'motor2',
+                child: Text(
+                  "Motor 2",
+                  style: TextStyle(
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 24,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
                 ),
               ),
-            ),
 
             // Container(
             //   padding: EdgeInsets.only(
@@ -161,7 +337,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         SizedBox(height: 5),
         submitButton(),
         SizedBox(height: 25),
-
       ],
     );
   }
@@ -179,7 +354,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
             log(controller.selectedItem.toString());
             controller.jumpToItem(controller.selectedItem + 1);
           },
-          child:  Icon(Icons.keyboard_arrow_up, color: color),
+          child: Icon(Icons.keyboard_arrow_up, color: color),
         ),
         SizedBox(height: 60, width: 80, child: picker),
         GestureDetector(
@@ -187,15 +362,176 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           onTap: () {
             controller.jumpToItem(controller.selectedItem - 1);
           },
-          child:  Icon(Icons.keyboard_arrow_down, color: color),
+          child: Icon(Icons.keyboard_arrow_down, color: color),
         ),
       ],
     );
   }
 
+  String encodeSchedule({
+    required bool enabled,
+    required int motor, // 1 or 2
+    required int onHour, // 1-12
+    required int onMin,
+    required int onAMPM, // 0=AM, 1=PM
+    required int offHour,
+    required int offMin,
+    required int offAMPM,
+    required List<int> selectedDays, // 0=Sun ... 6=Sat
+  }) {
+    // Convert to 24-hour format
+    int onHr24 = onAMPM == 1 ? (onHour % 12) + 12 : (onHour == 12 ? 0 : onHour);
+    int offHr24 =
+        offAMPM == 1 ? (offHour % 12) + 12 : (offHour == 12 ? 0 : offHour);
+
+    String onHrStr = onHr24.toString().padLeft(2, '0');
+    String onMinStr = onMin.toString().padLeft(2, '0');
+    String offHrStr = offHr24.toString().padLeft(2, '0');
+    String offMinStr = offMin.toString().padLeft(2, '0');
+    String dayBits =
+        List.generate(7, (i) => selectedDays.contains(i) ? '1' : '0').join();
+
+    return 'z${enabled ? '1' : '0'}${motor == 1 ? '1' : '2'}$onHrStr$onMinStr$offHrStr$offMinStr$dayBits';
+  }
+
+  bool validateNewSchedule({
+    required String newSchedule,
+    required List<String> existingSchedules,
+  }) {
+    final newData = decodeScheduleWithout24HR(newSchedule);
+    final newDays = List<int>.from(newData["days"]);
+
+    // final newOnTime = getMinutes(
+    //   to24Hour(newData["onHour"], newData["onAMPM"]),
+    //   newData["onMin"],
+    // );
+    //
+    // final newOffTime = getMinutes(
+    //   to24Hour(newData["offHour"], newData["offAMPM"]),
+    //   newData["offMin"],
+    // );
+
+    final newOnTime = getMinutes(newData["onHour"], newData["onMin"]);
+    final newOffTime = getMinutes(newData["offHour"], newData["offMin"]);
+
+    log(newOnTime.toString());
+
+    log(newOffTime.toString());
+
+    // ✅ C1: onTime should be less than offTime
+    if (newOnTime >= newOffTime) return false;
+
+    for (var scheduleStr in existingSchedules) {
+      if (scheduleStr == newSchedule) continue; // skip same or disabled
+      // if (scheduleStr == newSchedule || scheduleStr[1] != '1') continue; // skip same or disabled
+
+      final existing = decodeScheduleWithout24HR(scheduleStr);
+      final existingDays = List<int>.from(existing["days"]);
+
+      // ✅ C2: Check day overlap
+      final clashDays = newDays.where((d) => existingDays.contains(d)).toList();
+      if (clashDays.isEmpty) continue;
+
+      // final existingOnTime = getMinutes(
+      //   to24Hour(existing["onHour"], existing["onAMPM"]),
+      //   existing["onMin"],
+      // );
+      // final existingOffTime = getMinutes(
+      //   to24Hour(existing["offHour"], existing["offAMPM"]),
+      //   existing["offMin"],
+      // );
+
+      final existingOnTime = getMinutes(existing["onHour"], existing["onMin"]);
+      final existingOffTime = getMinutes(
+        existing["offHour"],
+        existing["offMin"],
+      );
+
+      log(existingOnTime.toString());
+      log(existingOffTime.toString());
+
+      // // ✅ C3: Check containment
+      // if ((newOnTime >= existingOnTime && newOffTime <= existingOffTime)) {
+      //   log("dfdddfffff");
+      //   return false;
+      // }
+
+      // ✅ C3: Only fail if newOnTime is within or after existingOnTime
+      //       and newOffTime is not fully within existingOffTime
+      // if (newOnTime >= existingOnTime && newOffTime <= existingOffTime) {
+      //   return false;
+      // }
+
+      final isOverlapping =
+          newOnTime < existingOffTime && newOffTime > existingOnTime;
+      if (isOverlapping) return false;
+    }
+
+    return true;
+  }
+
+  int to24Hour(int hour, int ampm) {
+    return ampm == 1 ? (hour % 12) + 12 : (hour == 12 ? 0 : hour);
+  }
+
+  int getMinutes(int hour, int minute) => hour * 60 + minute;
+
   Widget submitButton() {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        log(_onHoursController.selectedItem.toString());
+        log(selectedONHours.toString());
+
+        if (selectedDays!.isEmpty) {
+          toastMessage(
+            "select the days to continue",
+            CustomColors.darkPrimaryColor,
+            CustomColors.containerBG,
+          );
+          return;
+        }
+
+        String encodedString = encodeSchedule(
+          enabled: isEnabled!,
+          motor: selectedMotor == "motor1" ? 1 : 2,
+          onHour: selectedONHours + 1,
+          onMin: selectedONMin,
+          onAMPM: selectedONAMPM,
+          offHour: selectedOFFHours + 1,
+          offMin: selectedOFFMin,
+          offAMPM: selectedOFFAMPM,
+          selectedDays: selectedDays,
+        );
+
+        log(encodedString.toString());
+
+        bool isValid = validateNewSchedule(
+          newSchedule: encodedString,
+          existingSchedules: validSchedules!, // Map<String, String>
+        );
+
+        if (!isValid) {
+          toastMessage(
+            "Invalid schedule! Check time or overlapping days.",
+            CustomColors.darkPrimaryColor,
+            CustomColors.containerBG,
+          );
+          return;
+        }
+
+        RawDynamic request = RawDynamic(data: {"s$index": encodedString});
+
+        RawDynamic returnRequest = RawDynamic(data: {'type': "s$index"});
+
+        BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+          UpdateSharedScopeEvent(
+            request,
+            deviceId!,
+            returnRequest,
+          ),
+        );
+
+      },
       child: Container(
         width: double.infinity,
         height: 55,
@@ -225,11 +561,12 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
+            color:
+                isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Container(
-            padding: EdgeInsets.only(top: 8,bottom: 8),
+            padding: EdgeInsets.only(top: 8, bottom: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               color: Colors.white,
@@ -249,16 +586,24 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    buildArrowPicker(offHours(),Colors.red, _offHoursController),
+                    buildArrowPicker(
+                      offHours(),
+                      Colors.red,
+                      _offHoursController,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       ":",
                       style: TextStyle(fontSize: 30, color: Colors.white),
                     ),
                     const SizedBox(width: 4),
-                    buildArrowPicker(offMinutes(),Colors.red, _offMinutesController),
+                    buildArrowPicker(
+                      offMinutes(),
+                      Colors.red,
+                      _offMinutesController,
+                    ),
                     const SizedBox(width: 16),
-                    buildArrowPicker(offAmPm(), Colors.red,_offAMPMController),
+                    buildArrowPicker(offAmPm(), Colors.red, _offAMPMController),
                   ],
                 ),
               ],
@@ -374,11 +719,12 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
+            color:
+                isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Container(
-            padding: EdgeInsets.only(top: 8,bottom: 8),
+            padding: EdgeInsets.only(top: 8, bottom: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               color: Colors.white,
@@ -398,16 +744,24 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    buildArrowPicker(onHours(),Colors.green, _onHoursController),
+                    buildArrowPicker(
+                      onHours(),
+                      Colors.green,
+                      _onHoursController,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       ":",
                       style: TextStyle(fontSize: 30, color: Colors.white),
                     ),
                     const SizedBox(width: 4),
-                    buildArrowPicker(onMinutes(),Colors.green, _onMinutesController),
+                    buildArrowPicker(
+                      onMinutes(),
+                      Colors.green,
+                      _onMinutesController,
+                    ),
                     const SizedBox(width: 16),
-                    buildArrowPicker(onAmPm(),Colors.green, _onAMPMController),
+                    buildArrowPicker(onAmPm(), Colors.green, _onAMPMController),
                   ],
                 ),
               ],
@@ -523,8 +877,9 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
 
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(width: 1,
-        color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
+        border: Border.all(
+          width: 1,
+          color: isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
         ),
       ),
       child: Column(

@@ -12,11 +12,12 @@ import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
+import '../../../model/device/raw_dynamic_request.dart';
 import 'scheduler_layout.dart';
 
 class SchedulerPage extends StatefulWidget {
-  const SchedulerPage({super.key});
-
+  const SchedulerPage({super.key, this.scheduleData});
+  final RawDynamic? scheduleData;
   @override
   State<SchedulerPage> createState() => _SchedulerPageState();
 }
@@ -40,6 +41,12 @@ class _SchedulerPageState extends State<SchedulerPage>
     super.initState();
   }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
     final themeMode = await preferenceHelper.getString(
@@ -58,7 +65,13 @@ class _SchedulerPageState extends State<SchedulerPage>
         providers: [BlocProvider<DeviceBloc>(create: (context) => DeviceBloc())],
         child: BlocConsumer<DeviceBloc, DeviceState>(
 
-          listener: (context, state) {},
+          listener: (context, state) {
+            if (state is ShowDeviceLoaderLoadedState) {
+              setState(() {
+                showLoading = state.showLoader;
+              });
+            }
+          },
           builder: (context, DeviceState state) {
             return buildScreenTypeLayout();
           },
@@ -95,6 +108,7 @@ class _SchedulerPageState extends State<SchedulerPage>
 
     return WillPopScope(
       onWillPop: () async {
+        Navigator.pop(context);
         return false;
       },
       child: SafeArea(
@@ -155,10 +169,10 @@ class _SchedulerPageState extends State<SchedulerPage>
             body: Stack(
               children: [
                 screenType == ScreenTypeEnum.sm.index
-                    ? buildContentSmall()
+                    ? buildContentSmall(widget.scheduleData)
                     : (screenType == ScreenTypeEnum.md.index
-                    ? buildContentMedium()
-                    : buildContentLarge()),
+                    ? buildContentMedium(widget.scheduleData)
+                    : buildContentLarge(widget.scheduleData)),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],
             ),

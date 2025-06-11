@@ -227,9 +227,9 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
                 children: [
                   buildTabTitle("Control", 0),
                   const SizedBox(width: 5),
-                  buildTabTitle("Mode", 1),
-                  const SizedBox(width: 5),
-                  buildTabTitle("Settings", 2),
+                  // buildTabTitle("Mode", 1),
+                  // const SizedBox(width: 5),
+                  buildTabTitle("Settings", 1),
                 ],
               ),
             ),
@@ -243,7 +243,8 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
                   tabChange(value);
                 });
               },
-              children: [buildTabControl(), buildTabMode(), buildTabSettings()],
+              // children: [buildTabControl(), buildTabMode(), buildTabSettings()],
+              children: [buildTabControl(), buildTabSettings()],
             ),
           ),
         ],
