@@ -44,6 +44,8 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
   BuildContext? deviceBlocContext;
+  String? deviceName1;
+  String? deviceName2;
 
   @override
   void initState() {
@@ -56,12 +58,16 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       is2motor = false;
       // scheduler = templateHGWC3P1MV2!.scheduler;
       deviceId = templateHGWC3P1MV2!.id;
+      deviceName1 = templateHGWC3P1MV2!.appliances![0].a1![0].name;
+      deviceName2 = "";
     } else if (widget.deviceData!.template.toString() ==
         TemplateEnum.HGWC3P2MV1_0.value) {
       templateHGWC3P2MV1 = widget.deviceData;
       is2motor = true;
       //scheduler = templateHGWC3P2MV1!.scheduler;
       deviceId = templateHGWC3P2MV1!.id;
+      deviceName1 = templateHGWC3P2MV1!.appliances![0].a1![0].name;
+      deviceName2 = templateHGWC3P2MV1!.appliances![0].a2![0].name;
     }
 
     RawDynamic request = RawDynamic(data: {'id': deviceId});
@@ -174,7 +180,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
         Container(
           alignment: Alignment.center,
           child: Text(
-            'Schedule',
+            validSchedules.isNotEmpty ? 'Schedule' : 'No schedules found',
             maxLines: 1,
             style: TextStyle(
               fontFamily: AppConstants.poppinsFamily,
@@ -201,9 +207,9 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               final isEnabled = value[1] == "1";
               final motor =
                   value[2] == "1"
-                      ? "Motor 1"
+                      ? deviceName1
                       : value[2] == "2"
-                      ? "Motor 2"
+                      ? deviceName2
                       : "";
 
               final onHour = int.parse(value.substring(3, 5));
@@ -235,7 +241,9 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
                 time: daysText,
                 // Optionally parse days
                 isEnabled: isEnabled,
-                motor: motor,
+                motor: motor!,
+                deviceName1: deviceName1!,
+                deviceName2: deviceName2!,
               );
             },
           ),
@@ -267,6 +275,8 @@ class SleepWakeExpansionTile extends StatefulWidget {
   final String time;
   final bool isEnabled;
   final String motor;
+  final String deviceName1;
+  final String deviceName2;
 
   const SleepWakeExpansionTile({
     super.key,
@@ -283,6 +293,8 @@ class SleepWakeExpansionTile extends StatefulWidget {
     required this.time,
     required this.isEnabled,
     required this.motor,
+    required this.deviceName1,
+    required this.deviceName2,
   });
 
   @override
@@ -320,6 +332,8 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                     "validSchedules": widget.validSchedules,
                     "selectedSchedule": widget.value,
                     "index": widget.index,
+                    "deviceName1": widget.deviceName1,
+                    "deviceName2": widget.deviceName2,
                   },
                 ),
               )

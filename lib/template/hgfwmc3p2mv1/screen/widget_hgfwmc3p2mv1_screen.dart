@@ -2560,7 +2560,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
             SizedBox(height: 20),
 
-            if (validSchedulerMap!.length > 1 &&
+            if (validSchedulerMap!.isNotEmpty &&
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
                         "4" ||
                     widget.deviceData!.appliances![0].a2![0].mode!.opearation ==
@@ -2581,7 +2581,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                     ),
                   ),
                   SizedBox(height: 10),
-                  CompactScheduleTable(schedulerMap: validSchedulerMap!),
+                  CompactScheduleTable(schedulerMap: validSchedulerMap!, deviceData:widget.deviceData!),
                 ],
               ),
 
@@ -2776,8 +2776,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
 class CompactScheduleTable extends StatelessWidget {
   final Map<String, String> schedulerMap;
+  DeviceHGWC3P2MV1 deviceData;
 
-  CompactScheduleTable({required this.schedulerMap});
+  CompactScheduleTable({required this.schedulerMap, required this.deviceData});
 
   String to12HourFormat(String hh, String mm) {
     int hour = int.tryParse(hh) ?? 0;
@@ -2807,7 +2808,7 @@ class CompactScheduleTable extends StatelessWidget {
 
     return {
       'enabled': isEnabled,
-      'motor': isMotorA1 ? 'A1' : 'A2',
+      'motor': isMotorA1 ? deviceData.appliances![0].a1![0].name : deviceData.appliances![0].a2![0].name,
       'onTime': to12HourFormat(onHour, onMin),
       'offTime': to12HourFormat(offHour, offMin),
       'days': days,
@@ -2838,7 +2839,7 @@ class CompactScheduleTable extends StatelessWidget {
                 SizedBox(height: 4),
                 Row(
                   children: [
-                    Text("Motor: ${decoded['motor']}"),
+                    Text("${decoded['motor']}"),
                     Spacer(),
                     Text("ON: ${decoded['onTime']}"),
                     SizedBox(width: 16),

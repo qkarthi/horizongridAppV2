@@ -24,6 +24,9 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
+import '../../../model/device/raw_dynamic_request.dart';
+import '../../../screens/mode/scheduler_shared_utility.dart';
+import '../../model/scheduler_response.dart';
 import '../model/hgfwmc3p1mv2.dart';
 
 class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
@@ -39,10 +42,12 @@ class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
   });
 
   @override
-  State<WidgetDetailsTemplateHGWC3P1MV2> createState() => _WidgetDetailsTemplateHGWC3P1MV2State();
+  State<WidgetDetailsTemplateHGWC3P1MV2> createState() =>
+      _WidgetDetailsTemplateHGWC3P1MV2State();
 }
 
-class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateHGWC3P1MV2>
+class _WidgetDetailsTemplateHGWC3P1MV2State
+    extends State<WidgetDetailsTemplateHGWC3P1MV2>
     with TickerProviderStateMixin {
   final PageController _controller = PageController();
   int selectedIndex = 0;
@@ -53,7 +58,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
   bool internetConnected = true;
   DeviceHGWC3P1MV2? deviceData;
   ConnectionStatusSingleton connectivity =
-  ConnectionStatusSingleton.getInstance();
+      ConnectionStatusSingleton.getInstance();
   BuildContext? deviceBlocContext;
 
   @override
@@ -92,7 +97,15 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
 
   updateDeviceName(dName) {
     setState(() {
-      deviceData!.name=dName;
+      deviceData!.name = dName;
+    });
+  }
+
+  updateApplianceMode(applianceType, value) {
+    setState(() {
+      if (applianceType == "a1ops") {
+        widget.deviceData!.appliances![0].a1![0].mode!.opearation = value;
+      }
     });
   }
 
@@ -132,11 +145,11 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
   Widget build(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
         listenerDevice(context, state);
@@ -144,10 +157,11 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
         return internetConnected
-            ? deviceOnline != null?
-            deviceOnline!
-            ? buildDeviceDetailsTab()
-            : deviceOfflineMsg():Container()
+            ? deviceOnline != null
+                ? deviceOnline!
+                    ? buildDeviceDetailsTab()
+                    : deviceOfflineMsg()
+                : Container()
             : internetConnectError(context);
       },
     );
@@ -158,7 +172,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is GetDeviceOfflineCheckErrorState) {
-      log(state.error.toString()+"error");
+      log(state.error.toString() + "error");
 
       setState(() {
         deviceOnline = false;
@@ -213,9 +227,9 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
               height: 50,
               decoration: BoxDecoration(
                 color:
-                isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.containerBG,
                 borderRadius: const BorderRadius.all(Radius.circular(50)),
                 boxShadow: [
                   BoxShadow(
@@ -263,13 +277,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
           height: 40,
           decoration: BoxDecoration(
             color:
-            selectedIndex == index
-                ? isDark
-                ? CustomColors.darkPrimaryBG
-                : CustomColors.primaryColor
-                : isDark
-                ? CustomColors.darkPrimaryColor
-                : CustomColors.containerBG,
+                selectedIndex == index
+                    ? isDark
+                        ? CustomColors.darkPrimaryBG
+                        : CustomColors.primaryColor
+                    : isDark
+                    ? CustomColors.darkPrimaryColor
+                    : CustomColors.containerBG,
             borderRadius: BorderRadius.all(Radius.circular(50)),
           ),
           child: Center(
@@ -279,13 +293,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color:
-                selectedIndex == index
-                    ? isDark
-                    ? CustomColors.primaryColor
-                    : CustomColors.containerBG
-                    : isDark
-                    ? Colors.white
-                    : Colors.black,
+                    selectedIndex == index
+                        ? isDark
+                            ? CustomColors.primaryColor
+                            : CustomColors.containerBG
+                        : isDark
+                        ? Colors.white
+                        : Colors.black,
                 fontSize: 15,
               ),
             ),
@@ -309,7 +323,10 @@ class _WidgetDetailsTemplateHGWC3P1MV2State extends State<WidgetDetailsTemplateH
   // }
 
   Widget buildTabMode() {
-    return DeviceModeTab(deviceData: widget.deviceData!);
+    return DeviceModeTab(
+      deviceData: widget.deviceData!,
+      updateApplianceMode: updateApplianceMode,
+    );
   }
 
   Widget buildTabSettings() {
@@ -444,7 +461,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
 
-   // cy = deviceRunning ? deviceData!.current!.y : "0";
+    // cy = deviceRunning ? deviceData!.current!.y : "0";
     websocketSingleton!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
@@ -468,9 +485,9 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     websocketSingleton!.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-        websocketSingleton!.checkConnection() != null
-            ? websocketSingleton!.checkConnection()!
-            : false;
+            websocketSingleton!.checkConnection() != null
+                ? websocketSingleton!.checkConnection()!
+                : false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -545,23 +562,24 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     current = Current(b: cb, y: cy, r: cr);
 
     deviceData = DeviceHGWC3P1MV2(
-        id: deviceData!.id,
-        priority: deviceData!.priority,
-        name: deviceData!.name,
-        template: deviceData!.template,
-        fwVersion: deviceData!.fwVersion,
-        iPaddress: deviceData!.iPaddress,
-        mac: deviceData!.mac,
-        rssi: deviceData!.rssi,
-        wifiNetwork: deviceData!.wifiNetwork,
-        status: deviceData!.status,
-        lastConnected: deviceData!.lastConnected,
-        lastDisconnected: deviceData!.lastDisconnected,
-        voltage: voltage,
-        appliances: deviceData!.appliances, rtc: deviceData!.rtc,
-        lastActive: deviceData!.lastActive,
+      id: deviceData!.id,
+      priority: deviceData!.priority,
+      name: deviceData!.name,
+      template: deviceData!.template,
+      fwVersion: deviceData!.fwVersion,
+      iPaddress: deviceData!.iPaddress,
+      mac: deviceData!.mac,
+      rssi: deviceData!.rssi,
+      wifiNetwork: deviceData!.wifiNetwork,
+      status: deviceData!.status,
+      lastConnected: deviceData!.lastConnected,
+      lastDisconnected: deviceData!.lastDisconnected,
+      voltage: voltage,
+      appliances: deviceData!.appliances,
+      rtc: deviceData!.rtc,
+      lastActive: deviceData!.lastActive,
     );
-    deviceData!.appliances![0]!.a1![0].current=current;
+    deviceData!.appliances![0]!.a1![0].current = current;
     if (mounted) {
       setState(() {
         deviceData;
@@ -576,11 +594,11 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget build(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
         _listenOnOff(context, state);
@@ -645,12 +663,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "RY",
                   bgColor: Colors.red,
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.r != null &&
-                      deviceData!.voltage!.r!.isNotEmpty
-                      ? deviceData!.voltage!.r.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.r != null &&
+                              deviceData!.voltage!.r!.isNotEmpty
+                          ? deviceData!.voltage!.r.toString()
+                          : "0",
                 ),
               ),
               const SizedBox(width: 15),
@@ -660,12 +678,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "YB",
                   bgColor: Color(0xFFFFAA32),
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.y != null &&
-                      deviceData!.voltage!.y!.isNotEmpty
-                      ? deviceData!.voltage!.y.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.y != null &&
+                              deviceData!.voltage!.y!.isNotEmpty
+                          ? deviceData!.voltage!.y.toString()
+                          : "0",
                 ),
               ),
               const SizedBox(width: 15),
@@ -675,12 +693,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "BR",
                   bgColor: Colors.blue,
                   voltage:
-                  deviceData != null &&
-                      deviceData!.voltage != null &&
-                      deviceData!.voltage!.b != null &&
-                      deviceData!.voltage!.b!.isNotEmpty
-                      ? deviceData!.voltage!.b.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.voltage != null &&
+                              deviceData!.voltage!.b != null &&
+                              deviceData!.voltage!.b!.isNotEmpty
+                          ? deviceData!.voltage!.b.toString()
+                          : "0",
                 ),
               ),
             ],
@@ -696,35 +714,51 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "R",
                   bgColor: Colors.red,
                   current:
-                  deviceData != null &&
                       deviceData != null &&
-                      deviceData!.appliances![0] != null &&
-                      deviceData!.appliances![0].a1![0] != null &&
-                      deviceData!.appliances![0].a1![0]!.current != null &&
-                      deviceData!.appliances![0].a1![0]!.current!.r != null &&
-                      deviceData!.appliances![0].a1![0]!.current!.r!.isNotEmpty
-                      ?deviceData!.appliances![0].a1![0]!.current!.r.toString()
-                      : "0",
+                              deviceData != null &&
+                              deviceData!.appliances![0] != null &&
+                              deviceData!.appliances![0].a1![0] != null &&
+                              deviceData!.appliances![0].a1![0]!.current !=
+                                  null &&
+                              deviceData!.appliances![0].a1![0]!.current!.r !=
+                                  null &&
+                              deviceData!
+                                  .appliances![0]
+                                  .a1![0]!
+                                  .current!
+                                  .r!
+                                  .isNotEmpty
+                          ? deviceData!.appliances![0].a1![0]!.current!.r
+                              .toString()
+                          : "0",
                 ),
               ),
               const SizedBox(width: 15),
-          Expanded(
-            flex: 1,
-            child: deviceCurrentBuilder(
-              title: "Y",
-              bgColor: Color(0xFFFFAA32),
-              current:
-              deviceRunning &&
-                  deviceData != null &&
-                  deviceData!.appliances![0] != null &&
-                  deviceData!.appliances![0].a1![0] != null &&
-                  deviceData!.appliances![0].a1![0]!.current != null &&
-                  deviceData!.appliances![0].a1![0]!.current!.y != null &&
-                  deviceData!.appliances![0].a1![0]!.current!.y!.isNotEmpty
-                  ?deviceData!.appliances![0].a1![0]!.current!.y.toString()
-                  : "0",
-            ),
-          ),
+              Expanded(
+                flex: 1,
+                child: deviceCurrentBuilder(
+                  title: "Y",
+                  bgColor: Color(0xFFFFAA32),
+                  current:
+                      deviceRunning &&
+                              deviceData != null &&
+                              deviceData!.appliances![0] != null &&
+                              deviceData!.appliances![0].a1![0] != null &&
+                              deviceData!.appliances![0].a1![0]!.current !=
+                                  null &&
+                              deviceData!.appliances![0].a1![0]!.current!.y !=
+                                  null &&
+                              deviceData!
+                                  .appliances![0]
+                                  .a1![0]!
+                                  .current!
+                                  .y!
+                                  .isNotEmpty
+                          ? deviceData!.appliances![0].a1![0]!.current!.y
+                              .toString()
+                          : "0",
+                ),
+              ),
               const SizedBox(width: 15),
               Expanded(
                 flex: 1,
@@ -732,14 +766,22 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "B",
                   bgColor: Colors.blue,
                   current:
-                  deviceData != null &&
-                      deviceData!.appliances![0] != null &&
-                      deviceData!.appliances![0].a1![0] != null &&
-                      deviceData!.appliances![0].a1![0]!.current != null &&
-                      deviceData!.appliances![0].a1![0]!.current!.b != null &&
-                      deviceData!.appliances![0].a1![0]!.current!.b!.isNotEmpty
-                      ?deviceData!.appliances![0].a1![0]!.current!.b.toString()
-                      : "0",
+                      deviceData != null &&
+                              deviceData!.appliances![0] != null &&
+                              deviceData!.appliances![0].a1![0] != null &&
+                              deviceData!.appliances![0].a1![0]!.current !=
+                                  null &&
+                              deviceData!.appliances![0].a1![0]!.current!.b !=
+                                  null &&
+                              deviceData!
+                                  .appliances![0]
+                                  .a1![0]!
+                                  .current!
+                                  .b!
+                                  .isNotEmpty
+                          ? deviceData!.appliances![0].a1![0]!.current!.b
+                              .toString()
+                          : "0",
                 ),
               ),
             ],
@@ -807,7 +849,11 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  Widget deviceCurrentBuilder({Color? bgColor, String? current,String? title}) {
+  Widget deviceCurrentBuilder({
+    Color? bgColor,
+    String? current,
+    String? title,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 5, horizontal: 20),
       decoration: BoxDecoration(
@@ -846,8 +892,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-
-
   Widget buildTabTitle(String title, index) {
     return Expanded(
       child: InkWell(
@@ -858,13 +902,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           height: 40,
           decoration: BoxDecoration(
             color:
-            selectedIndex == index
-                ? isDark!
-                ? CustomColors.darkPrimaryBG
-                : CustomColors.primaryColor
-                : isDark!
-                ? CustomColors.darkPrimaryColor
-                : CustomColors.containerBG,
+                selectedIndex == index
+                    ? isDark!
+                        ? CustomColors.darkPrimaryBG
+                        : CustomColors.primaryColor
+                    : isDark!
+                    ? CustomColors.darkPrimaryColor
+                    : CustomColors.containerBG,
             borderRadius: BorderRadius.all(Radius.circular(50)),
           ),
           child: Center(
@@ -874,13 +918,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color:
-                selectedIndex == index
-                    ? isDark!
-                    ? CustomColors.primaryColor
-                    : CustomColors.containerBG
-                    : isDark!
-                    ? Colors.white
-                    : Colors.black,
+                    selectedIndex == index
+                        ? isDark!
+                            ? CustomColors.primaryColor
+                            : CustomColors.containerBG
+                        : isDark!
+                        ? Colors.white
+                        : Colors.black,
                 fontSize: 15,
               ),
             ),
@@ -900,7 +944,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       blocContext: deviceBlocContext!,
     );
   }
-
 
   void tabChange(int value) {
     setState(() {
@@ -1023,9 +1066,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     websocketSingleton!.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-        websocketSingleton!.checkConnection() != null
-            ? websocketSingleton!.checkConnection()!
-            : false;
+            websocketSingleton!.checkConnection() != null
+                ? websocketSingleton!.checkConnection()!
+                : false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -1038,28 +1081,26 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     if (res.update != null && res.update!.isNotEmpty) {
       for (var socketElement in res.update!) {
         if (socketElement.entityId!.id == widget.deviceData!.id) {
-
           if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1st != null &&
-              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1st!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2st != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2st!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
-                      "0")) &&
+                      socketElement.latest!.tIMESERIES!.a1st != null &&
+                      socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1st!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2st != null &&
+                      socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2st!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2st!.value! == "0")) &&
               deviceRunning) {
             if (offTimer != null) {
               offTimer!.cancel();
@@ -1078,26 +1119,25 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             }
           }
           if (((socketElement.latest != null &&
-              socketElement.latest!.tIMESERIES!.a1st != null &&
-              socketElement.latest!.tIMESERIES!.a1st!.value != null &&
-              socketElement
-                  .latest!
-                  .tIMESERIES!
-                  .a1st!
-                  .value!
-                  .isNotEmpty &&
-              socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2st != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
-                  socketElement
-                      .latest!
-                      .tIMESERIES!
-                      .a2st!
-                      .value!
-                      .isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value! ==
-                      "1")) &&
+                      socketElement.latest!.tIMESERIES!.a1st != null &&
+                      socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a1st!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
+                  (socketElement.latest != null &&
+                      socketElement.latest!.tIMESERIES!.a2st != null &&
+                      socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                      socketElement
+                          .latest!
+                          .tIMESERIES!
+                          .a2st!
+                          .value!
+                          .isNotEmpty &&
+                      socketElement.latest!.tIMESERIES!.a2st!.value! == "1")) &&
               !deviceRunning) {
             if (offTimer != null) {
               offTimer!.cancel();
@@ -1158,8 +1198,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         voltage: deviceData!.voltage,
         appliances: deviceData!.appliances,
       );
-      deviceData!.appliances![0].a1![0].current=current;
-
+      deviceData!.appliances![0].a1![0].current = current;
     });
   }
 
@@ -1213,7 +1252,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   } else {
                     Fluttertoast.showToast(
                       msg:
-                      "Unable to operate motor. Check if sufficient water or voltage or current are available",
+                          "Unable to operate motor. Check if sufficient water or voltage or current are available",
                     );
                   }
                 },
@@ -1248,7 +1287,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   } else {
                     Fluttertoast.showToast(
                       msg:
-                      "Unable to operate motor. Check if sufficient water or voltage or current are available",
+                          "Unable to operate motor. Check if sufficient water or voltage or current are available",
                     );
                   }
                 },
@@ -1298,17 +1337,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   Widget onSwitch() {
     return deviceRunning == true
         ? SvgPicture.asset(
-      height: 140,
-      width: 140,
-      "assets/images/green_button.svg",
-      fit: BoxFit.contain,
-    )
+          height: 140,
+          width: 140,
+          "assets/images/green_button.svg",
+          fit: BoxFit.contain,
+        )
         : SvgPicture.asset(
-      height: 105,
-      width: 105,
-      "assets/images/white_button.svg",
-      fit: BoxFit.contain,
-    );
+          height: 105,
+          width: 105,
+          "assets/images/white_button.svg",
+          fit: BoxFit.contain,
+        );
   }
 
   Widget offSwitch() {
@@ -1317,19 +1356,19 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         borderRadius: BorderRadius.all(Radius.circular(100)),
       ),
       child:
-      deviceRunning == false
-          ? SvgPicture.asset(
-        height: 140,
-        width: 140,
-        "assets/images/red_button.svg",
-        fit: BoxFit.fill,
-      )
-          : SvgPicture.asset(
-        height: 105,
-        width: 105,
-        "assets/images/white_button.svg",
-        fit: BoxFit.contain,
-      ),
+          deviceRunning == false
+              ? SvgPicture.asset(
+                height: 140,
+                width: 140,
+                "assets/images/red_button.svg",
+                fit: BoxFit.fill,
+              )
+              : SvgPicture.asset(
+                height: 105,
+                width: 105,
+                "assets/images/white_button.svg",
+                fit: BoxFit.contain,
+              ),
 
       // const Icon(
       //   Icons.power_settings_new_rounded,
@@ -1474,43 +1513,43 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       children: [
         isWarning
             ? AnimatedOpacity(
-          opacity: _visible ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 500),
-          child: Container(
-            width: 55,
-            height: 55,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.red, width: 2),
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                icon,
-                colorFilter: ColorFilter.mode(
-                  isWarning ? Colors.red : Colors.grey,
-                  BlendMode.srcIn,
+              opacity: _visible ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 500),
+              child: Container(
+                width: 55,
+                height: 55,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.red, width: 2),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    icon,
+                    colorFilter: ColorFilter.mode(
+                      isWarning ? Colors.red : Colors.grey,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+              ),
+            )
+            : Container(
+              width: 55,
+              height: 55,
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.all(Radius.circular(100)),
+              ),
+              child: Center(
+                child: SvgPicture.asset(
+                  icon,
+                  colorFilter: ColorFilter.mode(
+                    isWarning ? Colors.red : Colors.grey,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),
-          ),
-        )
-            : Container(
-          width: 55,
-          height: 55,
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.all(Radius.circular(100)),
-          ),
-          child: Center(
-            child: SvgPicture.asset(
-              icon,
-              colorFilter: ColorFilter.mode(
-                isWarning ? Colors.red : Colors.grey,
-                BlendMode.srcIn,
-              ),
-            ),
-          ),
-        ),
         const SizedBox(height: 10),
         Text(
           issueType.toUpperCase(),
@@ -1551,45 +1590,45 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       barrierDismissible: false,
       builder:
           (context) => buildDialog(
-        context,
-        icon: Icons.power_settings_new,
-        iconColor: Colors.redAccent,
-        title: 'Are you sure?',
-        message: 'Do you want to turn OFF the motor?',
-        confirmText: 'Yes',
-        cancelText: 'Keep On',
+            context,
+            icon: Icons.power_settings_new,
+            iconColor: Colors.redAccent,
+            title: 'Are you sure?',
+            message: 'Do you want to turn OFF the motor?',
+            confirmText: 'Yes',
+            cancelText: 'Keep On',
 
-        onConfirm: () async {
-          BlocProvider.of<DeviceBloc>(
-            widget.blocContext,
-          ).add(ShowDeviceAuthLoaderEvent(true));
-          Navigator.of(context).pop();
-          await Future.delayed(Duration(seconds: 1), () {});
-          offTimer = Timer(Duration(seconds: 20), () {
-            if (!offTimer!.isActive) {
+            onConfirm: () async {
               BlocProvider.of<DeviceBloc>(
                 widget.blocContext,
-              ).add(ShowDeviceAuthLoaderEvent(false));
-              Fluttertoast.showToast(
-                msg:
-                "Something went wrong with device , please try again after 15 mins",
+              ).add(ShowDeviceAuthLoaderEvent(true));
+              Navigator.of(context).pop();
+              await Future.delayed(Duration(seconds: 1), () {});
+              offTimer = Timer(Duration(seconds: 20), () {
+                if (!offTimer!.isActive) {
+                  BlocProvider.of<DeviceBloc>(
+                    widget.blocContext,
+                  ).add(ShowDeviceAuthLoaderEvent(false));
+                  Fluttertoast.showToast(
+                    msg:
+                        "Something went wrong with device , please try again after 15 mins",
+                  );
+                }
+              });
+              BlocProvider.of<DeviceBloc>(
+                widget.blocContext,
+              ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
+            },
+            onCancel: () {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Motor remains ON'),
+                  duration: Duration(milliseconds: 750),
+                ),
               );
-            }
-          });
-          BlocProvider.of<DeviceBloc>(
-            widget.blocContext,
-          ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
-        },
-        onCancel: () {
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Motor remains ON'),
-              duration: Duration(milliseconds: 750),
-            ),
-          );
-        },
-      ),
+            },
+          ),
     );
   }
 
@@ -1599,62 +1638,62 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       barrierDismissible: false,
       builder:
           (context) => Container(
-        child: buildDialog(
-          context,
-          icon: Icons.power_settings_new,
-          iconColor: Colors.green,
-          title: 'Start Motor?',
-          message: 'Are you sure you want to turn ON the motor?',
-          confirmText: 'Start',
-          cancelText: 'Cancel',
-          onConfirm: () async {
-            BlocProvider.of<DeviceBloc>(
-              widget.blocContext,
-            ).add(ShowDeviceAuthLoaderEvent(true));
-            Navigator.of(context).pop();
-
-            await Future.delayed(Duration(seconds: 1), () {});
-
-            onTimer = Timer(Duration(seconds: 20), () {
-              if (!onTimer!.isActive) {
+            child: buildDialog(
+              context,
+              icon: Icons.power_settings_new,
+              iconColor: Colors.green,
+              title: 'Start Motor?',
+              message: 'Are you sure you want to turn ON the motor?',
+              confirmText: 'Start',
+              cancelText: 'Cancel',
+              onConfirm: () async {
                 BlocProvider.of<DeviceBloc>(
                   widget.blocContext,
-                ).add(ShowDeviceAuthLoaderEvent(false));
-                Fluttertoast.showToast(
-                  msg:
-                  "Something went wrong with device , please try again after 15 mins",
+                ).add(ShowDeviceAuthLoaderEvent(true));
+                Navigator.of(context).pop();
+
+                await Future.delayed(Duration(seconds: 1), () {});
+
+                onTimer = Timer(Duration(seconds: 20), () {
+                  if (!onTimer!.isActive) {
+                    BlocProvider.of<DeviceBloc>(
+                      widget.blocContext,
+                    ).add(ShowDeviceAuthLoaderEvent(false));
+                    Fluttertoast.showToast(
+                      msg:
+                          "Something went wrong with device , please try again after 15 mins",
+                    );
+                  }
+                });
+                BlocProvider.of<DeviceBloc>(
+                  widget.blocContext,
+                ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
+              },
+              onCancel: () {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Motor remains OFF'),
+                    duration: Duration(milliseconds: 750),
+                  ),
                 );
-              }
-            });
-            BlocProvider.of<DeviceBloc>(
-              widget.blocContext,
-            ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
-          },
-          onCancel: () {
-            Navigator.of(context).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Motor remains OFF'),
-                duration: Duration(milliseconds: 750),
-              ),
-            );
-          },
-        ),
-      ),
+              },
+            ),
+          ),
     );
   }
 
   AlertDialog buildDialog(
-      BuildContext context, {
-        required IconData icon,
-        required Color iconColor,
-        required String title,
-        required String message,
-        required String confirmText,
-        required String cancelText,
-        required VoidCallback onConfirm,
-        required VoidCallback onCancel,
-      }) {
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmText,
+    required String cancelText,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
@@ -1729,7 +1768,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 }
 
 class DeviceModeTab extends StatefulWidget {
-  const DeviceModeTab({super.key, required this.deviceData});
+  const DeviceModeTab({
+    super.key,
+    required this.deviceData,
+    required this.updateApplianceMode,
+  });
+
+  final Function updateApplianceMode;
 
   final DeviceHGWC3P1MV2? deviceData;
 
@@ -1740,11 +1785,91 @@ class DeviceModeTab extends StatefulWidget {
 class _DeviceModeTabState extends State<DeviceModeTab> {
   bool isDark = false;
   String themeChangeModeData = "3";
+  BuildContext? deviceBlocContext;
+  Scheduler? scheduler;
+  Map<String, String>? schedulerMap;
+  Map<String, String>? validSchedulerMap;
 
   @override
   void initState() {
     getThemeData();
+    scheduler = widget.deviceData!.scheduler;
+
+    schedulerMap = scheduler!.toJson().map(
+      (key, value) => MapEntry(key, value ?? ''),
+    );
+
+    validSchedulerMap = Map.fromEntries(
+      schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
+    );
+
     super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
+
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) {
+        _listenDevice(context, state);
+      },
+      builder: (context, DeviceState state) {
+        deviceBlocContext = context;
+        return buildMode(context);
+      },
+    );
+  }
+
+  _listenDevice(context, state) {
+    if (state is UpdateSharedScopeLoadingState) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+    }
+    if (state is UpdateSharedScopeErrorState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+    if (state is UpdateSharedScopeLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+      // widget.updateDeviceName(deviceNameController.text);
+      //deviceDetails!.name = deviceNameController.text;
+      if (state.returnResp.data['type'] == "a1ops") {
+        setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
+              state.returnResp.data['id'];
+          toggleStates.updateAll(
+            (key, _) => key == state.returnResp.data['label'],
+          );
+        });
+        widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+      }
+    }
+
+    if (state is GetScheduleLoadingState) {}
+    if (state is GetScheduleErrorState) {}
+    if (state is GetScheduleLoadedState) {
+      scheduler = state.resp;
+
+      schedulerMap = scheduler!.toJson().map(
+        (key, value) => MapEntry(key, value ?? ''),
+      );
+      log("load");
+      setState(() {
+        validSchedulerMap = Map.fromEntries(
+          schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
+        );
+      });
+    }
   }
 
   getThemeData() async {
@@ -1759,149 +1884,718 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
   Map<String, bool> toggleStates = {
     'Normal': false,
-    'Schedule': false,
+    'Auto On': false,
     'Cyclic Timer': false,
-    'Timer': false,
+    'Count Down': false,
+    'Schedule': false,
   };
 
   final List<Map<String, dynamic>> options = [
-    {'label': 'Normal', 'icon': Icons.indeterminate_check_box_sharp},
-    {'label': 'Schedule', 'icon': Icons.calendar_today},
-    {'label': 'Cyclic Timer', 'icon': Icons.loop},
-    {'label': 'Timer', 'icon': Icons.timer},
+    {'label': 'Normal', 'id': '0', 'icon': Icons.indeterminate_check_box_sharp},
+    {'label': 'Auto On', 'id': '1', 'icon': Icons.auto_mode},
+    {'label': 'Cyclic Timer', 'id': '3', 'icon': Icons.loop},
+    {'label': 'Count Down', 'id': '2', 'icon': Icons.timer},
+    {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
   ];
 
-  @override
-  Widget build(BuildContext context) {
+  Widget buildMode(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16),
-      child: GridView.count(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 1 / 1.2,
-        children:
-        options.map((option) {
-          final label = option['label'];
-          final icon = option['icon'] as IconData;
-
-          return GestureDetector(
-            onTap: () {
-              if (label == "Schedule") {
-                GoRouter.of(context).pushNamed(
-                  RoutePath.scheduleListScreen,
-                  extra: widget.deviceData,
-                );
-              }
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color:
-                toggleStates[label]!
-                    ? Colors.green
-                    : isDark
-                    ? CustomColors.darkPrimaryColor
-                    : Colors.grey.shade100,
-
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color:
-                  isDark
-                      ? CustomColors.darkPrimaryColor
-                      : Colors.grey.shade100,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16),
+        child: Column(
+          children: [
+            Column(
+              children: [
+                Center(
+                  child: Text(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    widget.deviceData != null &&
+                            widget.deviceData!.appliances![0].a1![0].name !=
+                                null
+                        ? widget.deviceData!.appliances![0].a1![0].name!
+                            .capitalize()
+                        : "-",
+                    style: TextStyle(
+                      fontFamily: AppConstants.poppinsFamily,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
                 ),
+                SizedBox(height: 10),
 
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                    isDark
-                        ? CustomColors.darkPrimaryColor
-                        : Colors.grey.shade100,
-                    blurRadius: 1,
+                GridView.count(
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 1 / 1.2,
+                  children:
+                      options.map((option) {
+                        final label = option['label'];
+                        final icon = option['icon'] as IconData;
+                        final id = option['id'];
+
+                        String? operationId =
+                            widget
+                                .deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .mode!
+                                .opearation;
+
+                        final defaultLabel =
+                            operationId == "0"
+                                ? "Normal"
+                                : operationId == "1"
+                                ? "Auto On"
+                                : operationId == "3"
+                                ? "Cyclic Timer"
+                                : operationId == "2"
+                                ? "Count Down"
+                                : operationId == "4"
+                                ? "Schedule"
+                                : "";
+
+                        toggleStates.updateAll((key, _) => key == defaultLabel);
+                        return GestureDetector(
+                          onTap: () {
+                            if (toggleStates[label] != true) {
+                              _showChangeModeDialog(
+                                context,
+                                "a1ops",
+                                id,
+                                label,
+                              );
+                            } else if (label == "Normal") {
+                            } else if (label == "Auto On") {
+                            } else if (label == "Cyclic Timer") {
+                            } else if (label == "Count Down") {
+                            } else if (label == "Schedule") {
+                              GoRouter.of(context)
+                                  .pushNamed(
+                                    RoutePath.scheduleListScreen,
+                                    extra: widget.deviceData,
+                                  )
+                                  .then(
+                                    (value) =>
+                                        value != null ? _pageReload() : null,
+                                  );
+                            }
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color:
+                                  toggleStates[label]!
+                                      ? Colors.green
+                                      : isDark
+                                      ? CustomColors.darkPrimaryColor
+                                      : Colors.grey.shade100,
+
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color:
+                                    isDark
+                                        ? CustomColors.darkPrimaryColor
+                                        : Colors.grey.shade100,
+                              ),
+
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      isDark
+                                          ? CustomColors.darkPrimaryColor
+                                          : Colors.grey.shade100,
+                                  blurRadius: 1,
+                                ),
+                              ],
+                            ),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(6.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 32,
+                                    color:
+                                        toggleStates[label]!
+                                            ? Colors.white
+                                            : isDark
+                                            ? Colors.white
+                                            : CustomColors.primaryColor,
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    label,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          toggleStates[label]!
+                                              ? Colors.white
+                                              : isDark
+                                              ? Colors.white
+                                              : CustomColors.primaryColor,
+                                    ),
+                                  ),
+                                  Radio<bool>(
+                                    value: true,
+                                    groupValue: toggleStates[label],
+                                    activeColor: CustomColors.powerON,
+                                    onChanged:
+                                        toggleStates[label]!
+                                            ? null
+                                            : (value) {
+                                              if (toggleStates[label] != true) {
+                                                _showChangeModeDialog(
+                                                  context,
+                                                  "a1ops",
+                                                  id,
+                                                  label,
+                                                );
+                                              } else if (label == "Normal") {
+                                              } else if (label == "Auto On") {
+                                              } else if (label ==
+                                                  "Cyclic Timer") {
+                                              } else if (label ==
+                                                  "Count Down") {
+                                              } else if (label == "Schedule") {
+                                                GoRouter.of(context)
+                                                    .pushNamed(
+                                                      RoutePath
+                                                          .scheduleListScreen,
+                                                      extra: widget.deviceData,
+                                                    )
+                                                    .then(
+                                                      (value) =>
+                                                          value != null
+                                                              ? _pageReload()
+                                                              : null,
+                                                    );
+                                              }
+                                            },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
+
+            SizedBox(height: 20),
+
+            if (validSchedulerMap!.isNotEmpty &&
+                widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
+                    "4")
+              Column(
+                children: [
+                  Center(
+                    child: Text(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      "Schedules",
+                      style: TextStyle(
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 18,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  CompactScheduleTable(
+                    schedulerMap: validSchedulerMap!,
+                    deviceData: widget.deviceData!,
                   ),
                 ],
               ),
 
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      icon,
-                      size: 40,
-                      color:
-                      toggleStates[label]!
-                          ? Colors.white
-                          : isDark
-                          ? Colors.white
-                          : CustomColors.primaryColor,
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color:
-                        toggleStates[label]!
-                            ? Colors.white
-                            : isDark
-                            ? Colors.white
-                            : CustomColors.primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 10),
-
-                    // Switch(
-                    //   activeColor: CustomColors.powerON,
-                    //   inactiveThumbColor: CustomColors.powerOff,
-                    //   inactiveTrackColor: Colors.white,
-                    //   activeTrackColor:
-                    //       toggleStates[label]!
-                    //           ? Colors.white
-                    //           : Colors.green,
-                    //   value: toggleStates[label]!,
-                    //   onChanged: (value) {
-                    //     setState(() {
-                    //       toggleStates[label] = value;
-                    //     });
-                    //   },
-                    // ),
-                    Radio<bool>(
-                      value: true,
-                      groupValue: toggleStates[label],
-                      activeColor: CustomColors.powerON,
-                      onChanged:
-                      toggleStates[label]!
-                          ? null
-                          : (value) {
-                        setState(() {
-                          //toggleStates[label] = true;
-                          toggleStates.updateAll(
-                                (key, _) => key == label,
-                          );
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
+            // SingleChildScrollView(
+            //   scrollDirection: Axis.horizontal,
+            //   child: DataTable(
+            //     columns: const [
+            //       DataColumn(label: Text("ID")),
+            //       DataColumn(label: Text("Enabled")),
+            //       DataColumn(label: Text("Motor")),
+            //       DataColumn(label: Text("ON Time")),
+            //       DataColumn(label: Text("OFF Time")),
+            //       DataColumn(label: Text("S")),
+            //       DataColumn(label: Text("M")),
+            //       DataColumn(label: Text("T")),
+            //       DataColumn(label: Text("W")),
+            //       DataColumn(label: Text("T")),
+            //       DataColumn(label: Text("F")),
+            //       DataColumn(label: Text("S")),
+            //     ],
+            //     rows: schedulerMap!.entries.map((entry) {
+            //       final decoded = decodeSchedule(entry.value);
+            //       return DataRow(cells: [
+            //         DataCell(Text(entry.key)),
+            //         DataCell(Text(decoded['enabled'])),
+            //         DataCell(Text(decoded['motor'])),
+            //         DataCell(Text(decoded['onTime'])),
+            //         DataCell(Text(decoded['offTime'])),
+            //         ...decoded['days'].map<DataCell>((d) => DataCell(Text(d))),
+            //       ]);
+            //     }).toList(),
+            //   ),
+            // ),
+          ],
+        ),
       ),
     );
   }
+
+  // String to12HourFormat(String hourStr, String minStr) {
+  //   int hour = int.tryParse(hourStr) ?? 0;
+  //   int min = int.tryParse(minStr) ?? 0;
+  //   final isPM = hour >= 12;
+  //   final formattedHour = hour == 0 ? 12 : hour > 12 ? hour - 12 : hour;
+  //   final suffix = isPM ? 'PM' : 'AM';
+  //   return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+  // }
+  //
+  // Map<String, dynamic> decodeSchedule(String value) {
+  //   return {
+  //     'enabled': value.length > 1 && value[1] == '1' ? 'Yes' : 'No',
+  //     'motor': value.length > 2 && value[2] == '1' ? 'A1' : 'A2',
+  //     'onTime': value.length >= 7 ? to12HourFormat(value.substring(3, 5), value.substring(5, 7)) : '--:--',
+  //     'offTime': value.length >= 11 ? to12HourFormat(value.substring(7, 9), value.substring(9, 11)) : '--:--',
+  //     'days': value.length >= 18 ? value.substring(11, 18).split('') : ['0','0','0','0','0','0','0'],
+  //   };
+  // }
+
+  _pageReload() {
+    log("reload");
+    RawDynamic request = RawDynamic(data: {'id': widget.deviceData!.id});
+    BlocProvider.of<DeviceBloc>(
+      deviceBlocContext!,
+    ).add(GetScheduleEvent(request));
+  }
+
+  void _showChangeModeDialog(BuildContext context, type, id, label) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => Container(
+            child: buildDialog(
+              context,
+              icon: Icons.power_settings_new,
+              iconColor: Colors.green,
+              title: 'Change Mode?',
+              message: 'Are you sure you want to change the mode?',
+              confirmText: 'Confirm',
+              cancelText: 'Cancel',
+              onConfirm: () async {
+                Navigator.of(context).pop();
+                RawDynamic request = RawDynamic(data: {type: id});
+
+                RawDynamic returnRequest = RawDynamic(
+                  data: {'type': type, 'id': id, 'label': label},
+                );
+
+                BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                  UpdateSharedScopeEvent(
+                    request,
+                    widget.deviceData!.id!,
+                    returnRequest,
+                  ),
+                );
+              },
+              onCancel: () {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Mode remains same'),
+                    duration: Duration(milliseconds: 750),
+                  ),
+                );
+              },
+            ),
+          ),
+    );
+  }
+
+  AlertDialog buildDialog(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmText,
+    required String cancelText,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
+      contentPadding: EdgeInsets.only(left: 12, right: 12),
+      actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
+      backgroundColor: Colors.white,
+      title: Container(
+        padding: EdgeInsets.only(top: 15, bottom: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+          ),
+          color: Colors.white,
+        ),
+        child: Column(
+          children: [
+            // Icon(icon, color: iconColor, size: 40),
+            SizedBox(height: 10),
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+          ],
+        ),
+      ),
+      content: Container(
+        padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
+        decoration: BoxDecoration(color: Colors.white),
+        child: Text(message, textAlign: TextAlign.center),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
+      actions: [
+        Container(
+          padding: EdgeInsets.only(top: 10, bottom: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(20),
+            ),
+            color: Colors.white,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: iconColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onConfirm,
+                child: Text(confirmText),
+              ),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onCancel,
+                child: Text(cancelText),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
+
+class CompactScheduleTable extends StatelessWidget {
+  final Map<String, String> schedulerMap;
+  DeviceHGWC3P1MV2 deviceData;
+
+  CompactScheduleTable({required this.schedulerMap, required this.deviceData});
+
+  String to12HourFormat(String hh, String mm) {
+    int hour = int.tryParse(hh) ?? 0;
+    int min = int.tryParse(mm) ?? 0;
+    final isPM = hour >= 12;
+    final formattedHour =
+        hour == 0
+            ? 12
+            : hour > 12
+            ? hour - 12
+            : hour;
+    final suffix = isPM ? 'PM' : 'AM';
+    return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+  }
+
+  Map<String, dynamic> decodeSchedule(String value) {
+    final isEnabled = value.length > 1 && value[1] == '1';
+    final isMotorA1 = value.length > 2 && value[2] == '1';
+    final onHour = value.length >= 5 ? value.substring(3, 5) : '00';
+    final onMin = value.length >= 7 ? value.substring(5, 7) : '00';
+    final offHour = value.length >= 9 ? value.substring(7, 9) : '00';
+    final offMin = value.length >= 11 ? value.substring(9, 11) : '00';
+    final days =
+        value.length >= 18
+            ? value.substring(11, 18).split('')
+            : ['0', '0', '0', '0', '0', '0', '0'];
+
+    return {
+      'enabled': isEnabled,
+      'motor': isMotorA1 ? deviceData.appliances![0].a1![0].name : "",
+      'onTime': to12HourFormat(onHour, onMin),
+      'offTime': to12HourFormat(offHour, offMin),
+      'days': days,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      itemCount: schedulerMap.length,
+      itemBuilder: (context, index) {
+        final entry = schedulerMap.entries.elementAt(index);
+        final decoded = decodeSchedule(entry.value);
+
+        return Card(
+          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${entry.key.toUpperCase()} - ${decoded['enabled'] ? "Enabled" : "Disabled"}',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text("${decoded['motor']}"),
+                    Spacer(),
+                    Text("ON: ${decoded['onTime']}"),
+                    SizedBox(width: 16),
+                    Text("OFF: ${decoded['offTime']}"),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children:
+                      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].asMap().entries.map((
+                        e,
+                      ) {
+                        final isOn = decoded['days'][e.key] == '1';
+                        return Chip(
+                          label: Text(e.value),
+                          backgroundColor:
+                              isOn
+                                  ? Colors.green.shade200
+                                  : Colors.grey.shade300,
+                          labelStyle: TextStyle(
+                            color: isOn ? Colors.black : Colors.grey.shade700,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// class DeviceModeTab extends StatefulWidget {
+//   const DeviceModeTab({super.key, required this.deviceData});
+//
+//   final DeviceHGWC3P1MV2? deviceData;
+//
+//   @override
+//   State<DeviceModeTab> createState() => _DeviceModeTabState();
+// }
+//
+// class _DeviceModeTabState extends State<DeviceModeTab> {
+//   bool isDark = false;
+//   String themeChangeModeData = "3";
+//
+//   @override
+//   void initState() {
+//     getThemeData();
+//     super.initState();
+//   }
+//
+//   getThemeData() async {
+//     final preferenceHelper = PreferenceHelper();
+//     final themeMode = await preferenceHelper.getString(
+//       PreferenceHelper.CHANGE_THEME_MODE,
+//     );
+//     setState(() {
+//       themeChangeModeData = themeMode ?? "3";
+//     });
+//   }
+//
+//   Map<String, bool> toggleStates = {
+//     'Normal': false,
+//     'Schedule': false,
+//     'Cyclic Timer': false,
+//     'Timer': false,
+//   };
+//
+//   final List<Map<String, dynamic>> options = [
+//     {'label': 'Normal', 'icon': Icons.indeterminate_check_box_sharp},
+//     {'label': 'Schedule', 'icon': Icons.calendar_today},
+//     {'label': 'Cyclic Timer', 'icon': Icons.loop},
+//     {'label': 'Timer', 'icon': Icons.timer},
+//   ];
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     var brightness = MediaQuery.of(context).platformBrightness;
+//     isDark =
+//     themeChangeModeData == "1"
+//         ? false
+//         : themeChangeModeData == "2"
+//         ? true
+//         : brightness == Brightness.dark;
+//
+//     return Padding(
+//       padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16),
+//       child: GridView.count(
+//         crossAxisCount: 2,
+//         crossAxisSpacing: 16,
+//         mainAxisSpacing: 16,
+//         childAspectRatio: 1 / 1.2,
+//         children:
+//         options.map((option) {
+//           final label = option['label'];
+//           final icon = option['icon'] as IconData;
+//
+//           return GestureDetector(
+//             onTap: () {
+//               if (label == "Schedule") {
+//                 GoRouter.of(context).pushNamed(
+//                   RoutePath.scheduleListScreen,
+//                   extra: widget.deviceData,
+//                 );
+//               }
+//             },
+//             child: Container(
+//               decoration: BoxDecoration(
+//                 color:
+//                 toggleStates[label]!
+//                     ? Colors.green
+//                     : isDark
+//                     ? CustomColors.darkPrimaryColor
+//                     : Colors.grey.shade100,
+//
+//                 borderRadius: BorderRadius.circular(16),
+//                 border: Border.all(
+//                   color:
+//                   isDark
+//                       ? CustomColors.darkPrimaryColor
+//                       : Colors.grey.shade100,
+//                 ),
+//
+//                 boxShadow: [
+//                   BoxShadow(
+//                     color:
+//                     isDark
+//                         ? CustomColors.darkPrimaryColor
+//                         : Colors.grey.shade100,
+//                     blurRadius: 1,
+//                   ),
+//                 ],
+//               ),
+//
+//               child: Padding(
+//                 padding: const EdgeInsets.all(12.0),
+//                 child: Column(
+//                   mainAxisAlignment: MainAxisAlignment.center,
+//                   children: [
+//                     Icon(
+//                       icon,
+//                       size: 40,
+//                       color:
+//                       toggleStates[label]!
+//                           ? Colors.white
+//                           : isDark
+//                           ? Colors.white
+//                           : CustomColors.primaryColor,
+//                     ),
+//                     SizedBox(height: 10),
+//                     Text(
+//                       label,
+//                       style: TextStyle(
+//                         fontSize: 16,
+//                         fontWeight: FontWeight.w600,
+//                         color:
+//                         toggleStates[label]!
+//                             ? Colors.white
+//                             : isDark
+//                             ? Colors.white
+//                             : CustomColors.primaryColor,
+//                       ),
+//                     ),
+//                     SizedBox(height: 10),
+//
+//                     // Switch(
+//                     //   activeColor: CustomColors.powerON,
+//                     //   inactiveThumbColor: CustomColors.powerOff,
+//                     //   inactiveTrackColor: Colors.white,
+//                     //   activeTrackColor:
+//                     //       toggleStates[label]!
+//                     //           ? Colors.white
+//                     //           : Colors.green,
+//                     //   value: toggleStates[label]!,
+//                     //   onChanged: (value) {
+//                     //     setState(() {
+//                     //       toggleStates[label] = value;
+//                     //     });
+//                     //   },
+//                     // ),
+//                     Radio<bool>(
+//                       value: true,
+//                       groupValue: toggleStates[label],
+//                       activeColor: CustomColors.powerON,
+//                       onChanged:
+//                       toggleStates[label]!
+//                           ? null
+//                           : (value) {
+//                         setState(() {
+//                           //toggleStates[label] = true;
+//                           toggleStates.updateAll(
+//                                 (key, _) => key == label,
+//                           );
+//                         });
+//                       },
+//                     ),
+//                   ],
+//                 ),
+//               ),
+//             ),
+//           );
+//         }).toList(),
+//       ),
+//     );
+//   }
+// }
 
 //Device Scheduling events tab
 class DeviceScheduleTab extends StatefulWidget {
@@ -2000,18 +2694,18 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
 
         builder:
             (context, index) => Column(
-          children: [
-            Text(
-              "${index + 1}",
-              style: TextStyle(
-                fontSize: selectedHours == index ? 25 : 22,
-                fontWeight: FontWeight.w500,
-                color:
-                selectedHours == index ? Colors.white : Colors.white12,
-              ),
+              children: [
+                Text(
+                  "${index + 1}",
+                  style: TextStyle(
+                    fontSize: selectedHours == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color:
+                        selectedHours == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -2035,17 +2729,17 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
         childCount: 60,
         builder:
             (context, index) => Column(
-          children: [
-            Text(
-              index < 10 ? "0$index" : "$index",
-              style: TextStyle(
-                fontSize: selectedMin == index ? 25 : 22,
-                fontWeight: FontWeight.w500,
-                color: selectedMin == index ? Colors.white : Colors.white12,
-              ),
+              children: [
+                Text(
+                  index < 10 ? "0$index" : "$index",
+                  style: TextStyle(
+                    fontSize: selectedMin == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color: selectedMin == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -2069,18 +2763,18 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
         childCount: 2,
         builder:
             (context, index) => Column(
-          children: [
-            Text(
-              index == 0 ? "Am" : "Pm",
-              style: TextStyle(
-                fontSize: selectedAMPM == index ? 25 : 22,
-                fontWeight: FontWeight.w500,
-                color:
-                selectedAMPM == index ? Colors.white : Colors.white12,
-              ),
+              children: [
+                Text(
+                  index == 0 ? "Am" : "Pm",
+                  style: TextStyle(
+                    fontSize: selectedAMPM == index ? 25 : 22,
+                    fontWeight: FontWeight.w500,
+                    color:
+                        selectedAMPM == index ? Colors.white : Colors.white12,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -2273,11 +2967,11 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
   Widget build(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
 
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) {
@@ -2331,9 +3025,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
             Container(
               decoration: BoxDecoration(
                 color:
-                isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.lightPrimaryColor,
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.lightPrimaryColor,
                 borderRadius: BorderRadius.all(Radius.circular(15)),
                 // boxShadow: [
                 //   BoxShadow(
@@ -2396,9 +3090,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w600,
                               color:
-                              isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                               fontSize: 12,
                             ),
                           ),
@@ -2419,9 +3113,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontFamily: AppConstants.poppinsFamily,
                               fontWeight: FontWeight.w600,
                               color:
-                              isDark
-                                  ? Colors.white
-                                  : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                               fontSize: 12,
                             ),
                           ),
@@ -2450,17 +3144,17 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                   min: 0,
                                   max: 100,
                                   initialValue:
-                                  double.tryParse(
-                                    "${deviceDetails!.rssi}",
-                                  ) ??
+                                      double.tryParse(
+                                        "${deviceDetails!.rssi}",
+                                      ) ??
                                       66,
                                   appearance: CircularSliderAppearance(
                                     customColors: CustomSliderColors(
                                       dotColor: Colors.transparent,
                                       trackColor:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.deviceError,
+                                          isDark
+                                              ? Colors.white
+                                              : CustomColors.deviceError,
                                       hideShadow: true,
                                       progressBarColors: [
                                         isDark
@@ -2479,9 +3173,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w600,
                                         fontSize: 30,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                         fontFamily: AppConstants.poppinsFamily,
                                       ),
                                     ),
@@ -2510,9 +3204,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w500,
                                         fontSize: 15,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                       ),
                                     ),
                                     SizedBox(width: 90),
@@ -2524,9 +3218,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         fontWeight: FontWeight.w500,
                                         fontSize: 15,
                                         color:
-                                        isDark
-                                            ? Colors.white
-                                            : Colors.black,
+                                            isDark
+                                                ? Colors.white
+                                                : Colors.black,
                                       ),
                                     ),
                                   ],
@@ -2599,9 +3293,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     height: 45,
                     decoration: BoxDecoration(
                       color:
-                      isDark
-                          ? CustomColors.darkPrimaryBG
-                          : CustomColors.containerBG,
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.containerBG,
                       borderRadius: const BorderRadius.all(Radius.circular(50)),
                       boxShadow: const [
                         BoxShadow(color: Colors.grey, blurRadius: 2),
@@ -2614,62 +3308,62 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                         children: [
                           1 == 1
                               ? InkWell(
-                            onTap: () {
-                              // vm.isAutoOnChange();
-                              setState(() {});
-                            },
-                            child: Container(
-                              width: 55,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: CustomColors.primaryColor,
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(50),
-                                ),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'off',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    fontWeight: FontWeight.w600,
-                                    color: CustomColors.deviceError,
-                                    fontSize: 15,
+                                onTap: () {
+                                  // vm.isAutoOnChange();
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'off',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          )
+                              )
                               : const SizedBox(width: 20),
                           1 == 0
                               ? InkWell(
-                            onTap: () {
-                              setState(() {});
-                            },
-                            child: Container(
-                              width: 55,
-                              height: 40,
-                              decoration: const BoxDecoration(
-                                color: CustomColors.primaryColor,
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(50),
-                                ),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'on',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    fontWeight: FontWeight.w600,
-                                    color: CustomColors.deviceError,
-                                    fontSize: 15,
+                                onTap: () {
+                                  setState(() {});
+                                },
+                                child: Container(
+                                  width: 55,
+                                  height: 40,
+                                  decoration: const BoxDecoration(
+                                    color: CustomColors.primaryColor,
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'on',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w600,
+                                        color: CustomColors.deviceError,
+                                        fontSize: 15,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          )
+                              )
                               : const SizedBox(width: 20),
                         ],
                       ),
@@ -2752,9 +3446,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     borderRadius: BorderRadius.all(Radius.circular(50)),
                     border: Border.all(
                       color:
-                      isDark
-                          ? CustomColors.darkPrimaryBG
-                          : CustomColors.primaryColor,
+                          isDark
+                              ? CustomColors.darkPrimaryBG
+                              : CustomColors.primaryColor,
                       width: 1,
                     ),
                   ),
@@ -2773,9 +3467,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           fontFamily: AppConstants.poppinsFamily,
                           fontWeight: FontWeight.w600,
                           color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.primaryColor,
+                              isDark
+                                  ? CustomColors.darkPrimaryBG
+                                  : CustomColors.primaryColor,
                           fontSize: 13,
                         ),
                       ),
@@ -2798,191 +3492,191 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
         return StatefulBuilder(
           builder:
               (statefulContext, setState) => Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Container(
-              width: MediaQuery.of(context).size.width * 0.85,
-              padding: EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color:
-                isDark ? CustomColors.darkPrimaryColor : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 20,
-                children: [
-                  Text(
-                    'Rename Device',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppConstants.poppinsFamily,
-                      color:
-                      isDark ? Colors.white : CustomColors.primaryColor,
-                    ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color:
+                        isDark ? CustomColors.darkPrimaryColor : Colors.white,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  SizedBox(height: 5),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 20,
+                    children: [
+                      Text(
+                        'Rename Device',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: AppConstants.poppinsFamily,
+                          color:
+                              isDark ? Colors.white : CustomColors.primaryColor,
+                        ),
+                      ),
+                      SizedBox(height: 5),
 
-                  TextField(
-                    maxLength: 30,
-                    controller: deviceNameController,
-                    style: TextStyle(
-                      color:
-                      isDark ? Colors.white : CustomColors.primaryColor,
-                    ),
-                    cursorColor:
-                    isDark ? Colors.white : CustomColors.primaryColor,
-                    decoration: InputDecoration(
-                      labelText: 'Device Name',
-                      labelStyle: TextStyle(
-                        color:
-                        isDark
-                            ? Colors.white
-                            : CustomColors.primaryColor,
-                        fontSize: 16,
-                      ),
-                      hintText: 'Device Name',
-                      hintStyle: TextStyle(
-                        color:
-                        isDark
-                            ? Colors.white
-                            : CustomColors.primaryColor,
-                        fontSize: 10,
-                      ),
-                      focusColor:
-                      isDark ? Colors.white : CustomColors.primaryColor,
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
+                      TextField(
+                        maxLength: 30,
+                        controller: deviceNameController,
+                        style: TextStyle(
                           color:
-                          isDark
-                              ? Colors.white
-                              : CustomColors.primaryColor,
-                          width: 1.5,
+                              isDark ? Colors.white : CustomColors.primaryColor,
                         ),
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                      ),
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color:
-                          isDark
-                              ? Colors.white
-                              : CustomColors.primaryColor,
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.primaryColor,
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                      ),
-                      fillColor:
-                      isDark ? Colors.white : CustomColors.primaryColor,
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.primaryColor,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.only(top: 19.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(
-                                color: Colors.redAccent,
-                                width: 0.5,
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
+                        cursorColor:
+                            isDark ? Colors.white : CustomColors.primaryColor,
+                        decoration: InputDecoration(
+                          labelText: 'Device Name',
+                          labelStyle: TextStyle(
+                            color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                            fontSize: 16,
+                          ),
+                          hintText: 'Device Name',
+                          hintStyle: TextStyle(
+                            color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                            fontSize: 10,
+                          ),
+                          focusColor:
+                              isDark ? Colors.white : CustomColors.primaryColor,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              width: 1.5,
                             ),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: Text(
-                              'CANCEL',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: AppConstants.poppinsFamily,
-                                color: Colors.red,
-                              ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
+                              width: 2,
                             ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
+                              width: 2,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          fillColor:
+                              isDark ? Colors.white : CustomColors.primaryColor,
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color:
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        SizedBox(width: 16),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: CustomColors.primaryColor,
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                            ),
-                            onPressed: () {
-                              if (deviceNameController.text.isEmpty) {
-                                Fluttertoast.showToast(
-                                  msg: "Device Name is required",
-                                );
-                                return;
-                              }
+                      ),
 
-                              Navigator.of(context).pop();
-
-                              DeviceEditRequest editRequest =
-                              DeviceEditRequest(
-                                name: deviceNameController.text,
-                                prior: widget.details.priority,
-                                deviceId: deviceDetails!.id,
-                              );
-
-                              BlocProvider.of<DeviceBloc>(
-                                deviceBlocContext!,
-                              ).add(
-                                DeviceEditEvent(
-                                  editRequest,
-                                  deviceDetails!.id!,
-                                  0,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 19.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(
+                                    color: Colors.redAccent,
+                                    width: 0.5,
+                                  ),
+                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
                                 ),
-                              );
-                            },
-                            child: Text(
-                              'Update',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: AppConstants.poppinsFamily,
-                                color: Colors.white,
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
+                                child: Text(
+                                  'CANCEL',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: AppConstants.poppinsFamily,
+                                    color: Colors.red,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: CustomColors.primaryColor,
+                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  if (deviceNameController.text.isEmpty) {
+                                    Fluttertoast.showToast(
+                                      msg: "Device Name is required",
+                                    );
+                                    return;
+                                  }
+
+                                  Navigator.of(context).pop();
+
+                                  DeviceEditRequest editRequest =
+                                      DeviceEditRequest(
+                                        name: deviceNameController.text,
+                                        prior: widget.details.priority,
+                                        deviceId: deviceDetails!.id,
+                                      );
+
+                                  BlocProvider.of<DeviceBloc>(
+                                    deviceBlocContext!,
+                                  ).add(
+                                    DeviceEditEvent(
+                                      editRequest,
+                                      deviceDetails!.id!,
+                                      0,
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  'Update',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: AppConstants.poppinsFamily,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
         );
       },
     );

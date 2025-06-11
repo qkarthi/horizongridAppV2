@@ -50,6 +50,9 @@ class _SchedulerListState extends State<SchedulerList>
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
   int reloadIndex = 0;
 
+  String? deviceName1;
+  String? deviceName2;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -63,11 +66,15 @@ class _SchedulerListState extends State<SchedulerList>
       templateHGWC3P1MV2 = widget.deviceData;
       is2motor = false;
       deviceId = templateHGWC3P1MV2!.id;
+      deviceName1 = templateHGWC3P1MV2!.appliances![0].a1![0].name;
+      deviceName2 = "";
     } else if (widget.deviceData!.template.toString() ==
         TemplateEnum.HGWC3P2MV1_0.value) {
       templateHGWC3P2MV1 = widget.deviceData;
       is2motor = true;
       deviceId = templateHGWC3P2MV1!.id;
+      deviceName1 = templateHGWC3P2MV1!.appliances![0].a1![0].name;
+      deviceName2 = templateHGWC3P2MV1!.appliances![0].a2![0].name;
     }
 
     getThemeData();
@@ -180,7 +187,7 @@ class _SchedulerListState extends State<SchedulerList>
             floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
             floatingActionButton:
-                validSchedules.isNotEmpty && validSchedules.length < 10
+                 validSchedules.length < 10
                     ? FloatingActionButton(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -198,6 +205,9 @@ class _SchedulerListState extends State<SchedulerList>
                                       validSchedules.isNotEmpty
                                           ? validSchedules.length
                                           : 0,
+                                  "deviceName1": deviceName1,
+                                  "deviceName2": deviceName2,
+
                                 },
                               ),
                             )

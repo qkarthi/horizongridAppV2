@@ -51,6 +51,9 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   int selectedOFFMin = 45;
   int selectedOFFAMPM = 0;
 
+  String? deviceName1;
+  String? deviceName2;
+
   late FixedExtentScrollController _offHoursController;
   late FixedExtentScrollController _offMinutesController;
   late FixedExtentScrollController _offAMPMController;
@@ -85,6 +88,8 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
     deviceId = widget.scheduleData!.data['deviceId'];
     is2motor = widget.scheduleData!.data['is2motor'];
+    deviceName1 = widget.scheduleData!.data['deviceName1'];
+    deviceName2 = widget.scheduleData!.data['deviceName2'];
 
     if (widget.scheduleData != null) {
       allSchedules = widget.scheduleData!.data['validSchedules'];
@@ -278,7 +283,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
               },
               value: 'motor1',
               child: Text(
-                "Motor 1",
+                deviceName1 ?? "",
                 style: TextStyle(
                   fontFamily: AppConstants.poppinsFamily,
                   fontWeight: FontWeight.w500,
@@ -297,7 +302,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
                 },
                 value: 'motor2',
                 child: Text(
-                  "Motor 2",
+                  deviceName2 ?? "",
                   style: TextStyle(
                     fontFamily: AppConstants.poppinsFamily,
                     fontWeight: FontWeight.w500,
