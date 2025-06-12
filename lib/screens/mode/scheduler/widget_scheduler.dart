@@ -38,17 +38,17 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   bool? is2motor;
   String selectedMotor = 'motor1';
 
-  int selectedONAMPM = 2;
-  int selectedONMin = 45;
-  int selectedONHours = 6;
+  int selectedONAMPM = 0;
+  int selectedONMin = 00;
+  int selectedONHours = 11;
   List daysName = ["S", "M", "T", "W", "T", "F", "S"];
   List<int> selectedDays = [];
   bool isDark = false;
   String themeChangeModeData = "3";
   bool? isEnabled = true;
 
-  int selectedOFFHours = 5;
-  int selectedOFFMin = 45;
+  int selectedOFFHours = 11;
+  int selectedOFFMin = 00;
   int selectedOFFAMPM = 0;
 
   String? deviceName1;
