@@ -625,7 +625,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       perspective: 0.005,
       diameterRatio: 0.5,
       useMagnifier: true,
-      controller: _offHoursController,
+      controller:   _offHoursController,
       onSelectedItemChanged: (value) {
         setState(() {
           selectedOFFHours = value;
