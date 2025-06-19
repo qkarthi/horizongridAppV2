@@ -26,6 +26,7 @@ import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
 import '../../../model/device/raw_dynamic_request.dart';
+import '../../../screens/mode/component.dart';
 import '../../../screens/mode/scheduler_shared_utility.dart';
 import '../../model/scheduler_response.dart';
 
@@ -108,6 +109,14 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
         widget.deviceData!.appliances![0].a1![0].mode!.opearation = value;
       } else if (applianceType == "a2ops") {
         widget.deviceData!.appliances![0].a2![0].mode!.opearation = value;
+      }
+    });
+  }
+
+  updateModeVal(modeType, value) {
+    setState(() {
+      if (modeType == "a1auDly") {
+        widget.deviceData!.appliances![0].a1![0].mode!.autoDelay = value;
       }
     });
   }
@@ -325,6 +334,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     return DeviceModeTab(
       deviceData: widget.deviceData!,
       updateApplianceMode: updateApplianceMode,
+      updateModeVal: updateModeVal,
     );
   }
 
@@ -2034,9 +2044,11 @@ class DeviceModeTab extends StatefulWidget {
     super.key,
     required this.deviceData,
     required this.updateApplianceMode,
+    required this.updateModeVal,
   });
 
   final Function updateApplianceMode;
+  final Function updateModeVal;
 
   final DeviceHGWC3P2MV1? deviceData;
 
@@ -2124,6 +2136,13 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateApplianceMode("a2ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
+      } else if (state.returnResp.data['type'] == "a1auDly") {
+        setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.autoDelay =
+              state.returnResp.data['id'];
+        });
+        widget.updateModeVal("a1auDly", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
       }
     }
 
@@ -2179,6 +2198,18 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
     {'label': 'Count Down', 'id': '2', 'icon': Icons.timer},
     {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
   ];
+
+  updateAutoMode(min, sec) {
+    RawDynamic request = RawDynamic(data: {"a1auDly": "z$min$sec"});
+
+    RawDynamic returnRequest = RawDynamic(
+      data: {'type': "a1auDly", 'id': "z$min$sec"},
+    );
+
+    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+      UpdateSharedScopeEvent(request, widget.deviceData!.id!, returnRequest),
+    );
+  }
 
   Widget buildMode(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
@@ -2260,6 +2291,28 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                               );
                             } else if (label == "Normal") {
                             } else if (label == "Auto On") {
+                              String timePart = widget
+                                  .deviceData!
+                                  .appliances![0]
+                                  .a1![0]
+                                  .mode!
+                                  .autoDelay!
+                                  .substring(1); // "0005"
+
+                              // Parse minutes and seconds
+                              int minutes = int.parse(
+                                timePart.substring(0, 2),
+                              ); // "00" → 0
+                              int seconds = int.parse(
+                                timePart.substring(2, 4),
+                              ); // "05" → 5
+
+                              buildAutoModePopup(
+                                context,
+                                updateAutoMode,
+                                minutes,
+                                seconds,
+                              );
                             } else if (label == "Cyclic Timer") {
                             } else if (label == "Schedule") {
                               GoRouter.of(context)
@@ -2581,7 +2634,10 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                     ),
                   ),
                   SizedBox(height: 10),
-                  CompactScheduleTable(schedulerMap: validSchedulerMap!, deviceData:widget.deviceData!),
+                  CompactScheduleTable(
+                    schedulerMap: validSchedulerMap!,
+                    deviceData: widget.deviceData!,
+                  ),
                 ],
               ),
 
@@ -2641,9 +2697,11 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   // }
 
   _pageReload() {
-  log("reload");
+    log("reload");
     RawDynamic request = RawDynamic(data: {'id': widget.deviceData!.id});
-    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(GetScheduleEvent(request));
+    BlocProvider.of<DeviceBloc>(
+      deviceBlocContext!,
+    ).add(GetScheduleEvent(request));
   }
 
   void _showChangeModeDialog(BuildContext context, type, id, label) {
@@ -2808,7 +2866,10 @@ class CompactScheduleTable extends StatelessWidget {
 
     return {
       'enabled': isEnabled,
-      'motor': isMotorA1 ? deviceData.appliances![0].a1![0].name : deviceData.appliances![0].a2![0].name,
+      'motor':
+          isMotorA1
+              ? deviceData.appliances![0].a1![0].name
+              : deviceData.appliances![0].a2![0].name,
       'onTime': to12HourFormat(onHour, onMin),
       'offTime': to12HourFormat(offHour, offMin),
       'days': days,

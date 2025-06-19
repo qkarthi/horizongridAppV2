@@ -7,23 +7,21 @@ getThemeMode() async {
   final themeMode = await preferenceHelper.getString(
     PreferenceHelper.CHANGE_THEME_MODE,
   );
-  return themeMode ?? 3;
+  return themeMode ?? "3";
 }
 
 bool checkDark(themeChangeModeData, context) {
   var brightness = MediaQuery.of(context).platformBrightness;
-  return
-      themeChangeModeData == "1"
-          ? false
-          : themeChangeModeData == "2"
-          ? true
-          : brightness == Brightness.dark;
+  return themeChangeModeData == "1"
+      ? false
+      : themeChangeModeData == "2"
+      ? true
+      : brightness == Brightness.dark;
 }
 
-getColorForDarkTheme(isDark){
-  return isDark?Colors.black:Colors.white;
+getColorForDarkTheme(isDark) {
+  return isDark ? Colors.black : Colors.white;
 }
-
 
 //region Cyclic Timer Pick---------------------------------------
 
@@ -49,7 +47,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   late FixedExtentScrollController _onMinutesController;
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
-  bool isDark=false;
+  bool isDark = false;
 
   @override
   void initState() {
@@ -65,7 +63,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
 
   @override
   Widget build(BuildContext context) {
-    isDark=checkDark(themeChangeModeData,context);
+    isDark = checkDark(themeChangeModeData, context);
     return _buildTimePick(context);
   }
 
@@ -75,7 +73,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
       contentPadding: EdgeInsets.only(left: 12, right: 12),
       actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
-      backgroundColor: isDark?Colors.black:Colors.white,
+      backgroundColor: isDark ? Colors.black : Colors.white,
       title: Container(
         padding: EdgeInsets.only(top: 15, bottom: 10),
         decoration: BoxDecoration(
@@ -87,7 +85,11 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
         child: Text(
           "Set Cyclic",
           textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20,color: getColorForDarkTheme(isDark)),
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 20,
+            color: getColorForDarkTheme(isDark),
+          ),
         ),
       ),
       content: Container(
@@ -97,7 +99,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            buildTitle("On Duration",getColorForDarkTheme(isDark)),
+            buildTitle("On Duration", getColorForDarkTheme(isDark)),
             Container(
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -138,7 +140,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
               ),
             ),
             SizedBox(height: 25),
-            buildTitle("Off Duration",getColorForDarkTheme(isDark)),
+            buildTitle("Off Duration", getColorForDarkTheme(isDark)),
             Container(
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -356,24 +358,28 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       ),
     );
   }
-
-
 }
 
 //endregion
 
 //region Auto Mode---------------------------------------------
 
-buildAutoModePopup(context) {
+buildAutoModePopup(context, Function? updateAutoMode, min, sec) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (context) => AutoMode(),
+    builder:
+        (context) =>
+            AutoMode(updateAutoMode: updateAutoMode, min: min, sec: sec),
   );
 }
 
 class AutoMode extends StatefulWidget {
-  const AutoMode({super.key});
+  const AutoMode({super.key, this.updateAutoMode, this.min, this.sec});
+
+  final Function? updateAutoMode;
+  final int? min;
+  final int? sec;
 
   @override
   State<AutoMode> createState() => _AutoModeState();
@@ -385,21 +391,30 @@ class _AutoModeState extends State<AutoMode> {
 
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
-  bool isDark=false;
+  bool isDark = false;
 
   @override
   void initState() {
     super.initState();
-    _autoModeMinController = FixedExtentScrollController(initialItem: 00);
-    _autoModeSecController = FixedExtentScrollController(initialItem: 00);
+    _autoModeMinController = FixedExtentScrollController(
+      initialItem: widget.min ?? 00,
+    );
+    _autoModeSecController = FixedExtentScrollController(
+      initialItem: widget.sec ?? 00,
+    );
+    getThemeData();
+  }
+
+  void getThemeData() async {
+    final result = await getThemeMode();
     setState(() {
-      themeChangeModeData = getThemeMode();
+      themeChangeModeData = result;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    isDark=checkDark(themeChangeModeData,context);
+    isDark = checkDark(themeChangeModeData, context);
     return _buildTimePick(context);
   }
 
@@ -409,9 +424,7 @@ class _AutoModeState extends State<AutoMode> {
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
       contentPadding: EdgeInsets.only(left: 12, right: 12),
       actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
-      backgroundColor:
-
-       isDark?Colors.black:Colors.white,
+      backgroundColor: isDark ? Colors.white : Colors.white,
       title: Container(
         padding: EdgeInsets.only(top: 15, bottom: 10),
         decoration: BoxDecoration(
@@ -421,7 +434,7 @@ class _AutoModeState extends State<AutoMode> {
           ),
         ),
         child: Text(
-          "Set Cyclic",
+          "Auto mode",
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 22),
         ),
@@ -433,7 +446,7 @@ class _AutoModeState extends State<AutoMode> {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            buildTitle("On Delay",getColorForDarkTheme(isDark)),
+            buildTitle("On Delay", getColorForDarkTheme(isDark)),
             Container(
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -519,7 +532,48 @@ class _AutoModeState extends State<AutoMode> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  int selectedMin = _autoModeMinController.selectedItem;
+                  int selectedSec = _autoModeSecController.selectedItem;
+
+                  int totalSeconds = (selectedMin * 60) + selectedSec;
+
+                  if (selectedMin == 0 && selectedSec == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Please select a delay time greater than 0.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return; // Don't proceed
+                  }
+
+                  if (totalSeconds <= 10) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Delay time should be greater than 10 seconds.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return; // Prevent apply
+                  }
+
+                  String minStr = selectedMin.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "03"
+                  String secStr = selectedSec.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "07"
+
+                  widget.updateAutoMode!(minStr, secStr);
+                  Navigator.pop(context);
+                },
                 child: Text(
                   "Apply",
 
@@ -619,7 +673,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
   late FixedExtentScrollController _countDownSecController;
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
-  bool isDark=false;
+  bool isDark = false;
 
   @override
   void initState() {
@@ -633,7 +687,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
 
   @override
   Widget build(BuildContext context) {
-    isDark=checkDark(themeChangeModeData,context);
+    isDark = checkDark(themeChangeModeData, context);
     return _buildTimePick(context);
   }
 
@@ -643,9 +697,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
       contentPadding: EdgeInsets.only(left: 12, right: 12),
       actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
-      backgroundColor:
-
-      isDark?Colors.black:Colors.white,
+      backgroundColor: isDark ? Colors.black : Colors.white,
       title: Container(
         padding: EdgeInsets.only(top: 15, bottom: 10),
         decoration: BoxDecoration(
@@ -667,7 +719,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            buildTitle("On Duration",getColorForDarkTheme(isDark)),
+            buildTitle("On Duration", getColorForDarkTheme(isDark)),
             Container(
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -831,14 +883,12 @@ class _CountDownTimerState extends State<CountDownTimer> {
 
 //endregion
 
-Widget buildTitle(title,color) {
+Widget buildTitle(title, color) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.start,
     spacing: 4,
     children: [
-      Icon(Icons.timer,
-        color: color,
-      ),
+      Icon(Icons.timer, color: color),
       Text(
         title,
         style: TextStyle(
