@@ -117,6 +117,10 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     setState(() {
       if (modeType == "a1auDly") {
         widget.deviceData!.appliances![0].a1![0].mode!.autoDelay = value;
+      } else if (modeType == "a1cyc") {
+        widget.deviceData!.appliances![0].a1![0].mode!.cyclic = value;
+      } else if (modeType == "a2cTmr") {
+        widget.deviceData!.appliances![0].a2![0].mode!.countdown = value;
       }
     });
   }
@@ -2143,6 +2147,20 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
+      } else if (state.returnResp.data['type'] == "a1cyc") {
+        setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
+              state.returnResp.data['id'];
+        });
+        widget.updateModeVal("a1cyc", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
+      } else if (state.returnResp.data['type'] == "a2cTmr") {
+        setState(() {
+          widget.deviceData!.appliances![0].a2![0].mode!.countdown =
+              state.returnResp.data['id'];
+        });
+        widget.updateModeVal("a2cTmr", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Count Down updated successfully");
       }
     }
 
@@ -2204,6 +2222,32 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
     RawDynamic returnRequest = RawDynamic(
       data: {'type': "a1auDly", 'id': "z$min$sec"},
+    );
+
+    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+      UpdateSharedScopeEvent(request, widget.deviceData!.id!, returnRequest),
+    );
+  }
+
+  updateCyclicMode(onHrs, onMin, offHrs, offMin) {
+    RawDynamic request = RawDynamic(
+      data: {"a1cyc": "z$onHrs$onMin$offHrs$offMin"},
+    );
+
+    RawDynamic returnRequest = RawDynamic(
+      data: {'type': "a1cyc", 'id': "z$onHrs$onMin$offHrs$offMin"},
+    );
+
+    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+      UpdateSharedScopeEvent(request, widget.deviceData!.id!, returnRequest),
+    );
+  }
+
+  updateCountDownMode(hrs, min) {
+    RawDynamic request = RawDynamic(data: {"a2cTmr": "z$hrs$min"});
+
+    RawDynamic returnRequest = RawDynamic(
+      data: {'type': "a2cTmr", 'id': "z$hrs$min"},
     );
 
     BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
@@ -2314,6 +2358,35 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 seconds,
                               );
                             } else if (label == "Cyclic Timer") {
+                              String timePart = widget
+                                  .deviceData!
+                                  .appliances![0]
+                                  .a1![0]
+                                  .mode!
+                                  .cyclic!
+                                  .substring(1); // Remove 'z'
+
+                              int onHr = int.parse(
+                                timePart.substring(0, 2),
+                              ); // "00" → 0
+                              int onMin = int.parse(
+                                timePart.substring(2, 4),
+                              ); // "00" → 0
+                              int offHr = int.parse(
+                                timePart.substring(4, 6),
+                              ); // "00" → 0
+                              int offMin = int.parse(
+                                timePart.substring(6, 8),
+                              ); // "00" → 0
+
+                              buildCyclicPopup(
+                                context,
+                                updateCyclicMode,
+                                onHr,
+                                onMin,
+                                offHr,
+                                offMin,
+                              );
                             } else if (label == "Schedule") {
                               GoRouter.of(context)
                                   .pushNamed(
@@ -2497,6 +2570,28 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                               );
                             } else if (label == "Normal") {
                             } else if (label == "Count Down") {
+                              String timePart = widget
+                                  .deviceData!
+                                  .appliances![0]
+                                  .a2![0]
+                                  .mode!
+                                  .countdown!
+                                  .substring(1); // "0005"
+
+                              // Parse minutes and seconds
+                              int hrs = int.parse(
+                                timePart.substring(0, 2),
+                              ); // "00" → 0
+                              int min = int.parse(
+                                timePart.substring(2, 4),
+                              ); // "05" → 5
+
+                              buildCountDownPopup(
+                                context,
+                                updateCountDownMode,
+                                hrs,
+                                min,
+                              );
                             } else if (label == "Schedule") {
                               GoRouter.of(context)
                                   .pushNamed(

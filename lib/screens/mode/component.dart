@@ -25,16 +25,43 @@ getColorForDarkTheme(isDark) {
 
 //region Cyclic Timer Pick---------------------------------------
 
-buildCyclicPopup(context) {
+buildCyclicPopup(
+  context,
+  Function? updateCyclicMode,
+  onHrs,
+  onMin,
+  offHrs,
+  offMin,
+) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (context) => TimePickerForCyclic(),
+    builder:
+        (context) => TimePickerForCyclic(
+          updateCyclicMode: updateCyclicMode,
+          onHrs: onHrs,
+          onMin: onMin,
+          offHrs: offHrs,
+          offMin: offMin,
+        ),
   );
 }
 
 class TimePickerForCyclic extends StatefulWidget {
-  const TimePickerForCyclic({super.key});
+  const TimePickerForCyclic({
+    super.key,
+    this.updateCyclicMode,
+    this.onHrs,
+    this.onMin,
+    this.offHrs,
+    this.offMin,
+  });
+
+  final Function? updateCyclicMode;
+  final int? onHrs;
+  final int? onMin;
+  final int? offHrs;
+  final int? offMin;
 
   @override
   State<TimePickerForCyclic> createState() => _TimePickerForCyclicState();
@@ -52,12 +79,25 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   @override
   void initState() {
     super.initState();
-    _offHoursController = FixedExtentScrollController(initialItem: 00);
-    _onHoursController = FixedExtentScrollController(initialItem: 00);
-    _offMinutesController = FixedExtentScrollController(initialItem: 00);
-    _onMinutesController = FixedExtentScrollController(initialItem: 00);
+    _offHoursController = FixedExtentScrollController(
+      initialItem: widget.offHrs ?? 00,
+    );
+    _onHoursController = FixedExtentScrollController(
+      initialItem: widget.onHrs ?? 00,
+    );
+    _offMinutesController = FixedExtentScrollController(
+      initialItem: widget.offMin ?? 00,
+    );
+    _onMinutesController = FixedExtentScrollController(
+      initialItem: widget.onMin ?? 00,
+    );
+    getThemeData();
+  }
+
+  void getThemeData() async {
+    final result = await getThemeMode();
     setState(() {
-      themeChangeModeData = getThemeMode();
+      themeChangeModeData = result;
     });
   }
 
@@ -73,7 +113,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
       contentPadding: EdgeInsets.only(left: 12, right: 12),
       actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
-      backgroundColor: isDark ? Colors.black : Colors.white,
+      backgroundColor: isDark ? Colors.white : Colors.white,
       title: Container(
         padding: EdgeInsets.only(top: 15, bottom: 10),
         decoration: BoxDecoration(
@@ -227,6 +267,55 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                   ),
                 ),
                 onPressed: () {
+                  int selectedOnHr = _onHoursController.selectedItem;
+                  int selectedOffHr = _offHoursController.selectedItem;
+                  int selectedOnMin = _onMinutesController.selectedItem;
+                  int selectedOffMin = _offMinutesController.selectedItem;
+
+                  if (selectedOnHr == 0 && selectedOnMin == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Please select On Duration time greater than 0.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return; // Don't proceed
+                  }
+
+                  if (selectedOffHr == 0 && selectedOffMin == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Please select Off Duration time greater than 0.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return; // Don't proceed
+                  }
+
+                  String onHrStr = selectedOnHr.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "03"
+                  String onMinStr = selectedOnMin.toString().padLeft(2, '0'); //
+                  String offHrStr = selectedOffHr.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "03"
+                  String offMinStr = selectedOffMin.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "07"
+
+                  widget.updateCyclicMode!(
+                    onHrStr,
+                    onMinStr,
+                    offHrStr,
+                    offMinStr,
+                  );
                   Navigator.pop(context);
                 },
                 child: Text(
@@ -262,7 +351,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
         builder:
             (context, index) => Center(
               child: Text(
-                "${index + 1}",
+                "$index",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
@@ -318,7 +407,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
         builder:
             (context, index) => Center(
               child: Text(
-                "${index + 1}",
+                "$index",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
@@ -653,24 +742,38 @@ class _AutoModeState extends State<AutoMode> {
 
 //region Count Down Timer---------------------------
 
-buildCountDownPopup(context) {
+buildCountDownPopup(context, Function? updateCountDownMode, hrs, min) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (context) => CountDownTimer(),
+    builder:
+        (context) => CountDownTimer(
+          updateCountDownMode: updateCountDownMode,
+          hrs: hrs,
+          min: min,
+        ),
   );
 }
 
 class CountDownTimer extends StatefulWidget {
-  const CountDownTimer({super.key});
+  const CountDownTimer({
+    super.key,
+    this.updateCountDownMode,
+    this.min,
+    this.hrs,
+  });
+
+  final Function? updateCountDownMode;
+  final int? hrs;
+  final int? min;
 
   @override
   State<CountDownTimer> createState() => _CountDownTimerState();
 }
 
 class _CountDownTimerState extends State<CountDownTimer> {
+  late FixedExtentScrollController _countDownHrController;
   late FixedExtentScrollController _countDownMinController;
-  late FixedExtentScrollController _countDownSecController;
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
   bool isDark = false;
@@ -678,10 +781,19 @@ class _CountDownTimerState extends State<CountDownTimer> {
   @override
   void initState() {
     super.initState();
-    _countDownMinController = FixedExtentScrollController(initialItem: 00);
-    _countDownSecController = FixedExtentScrollController(initialItem: 00);
+    _countDownHrController = FixedExtentScrollController(
+      initialItem: widget.hrs ?? 00,
+    );
+    _countDownMinController = FixedExtentScrollController(
+      initialItem: widget.min ?? 00,
+    );
+    getThemeData();
+  }
+
+  void getThemeData() async {
+    final result = await getThemeMode();
     setState(() {
-      themeChangeModeData = getThemeMode();
+      themeChangeModeData = result;
     });
   }
 
@@ -697,7 +809,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
       titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
       contentPadding: EdgeInsets.only(left: 12, right: 12),
       actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
-      backgroundColor: isDark ? Colors.black : Colors.white,
+      backgroundColor: isDark ? Colors.white : Colors.white,
       title: Container(
         padding: EdgeInsets.only(top: 15, bottom: 10),
         decoration: BoxDecoration(
@@ -730,7 +842,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Min",
+                    "Hrs",
                     style: TextStyle(
                       fontWeight: FontWeight.w500,
                       fontSize: 16,
@@ -748,7 +860,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
                   SizedBox(height: 60, width: 80, child: countDownSeconds()),
                   const SizedBox(width: 4),
                   Text(
-                    "Sec",
+                    "Min",
                     style: TextStyle(
                       fontWeight: FontWeight.w500,
                       fontSize: 16,
@@ -805,7 +917,35 @@ class _CountDownTimerState extends State<CountDownTimer> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  int selectedHrs = _countDownHrController.selectedItem;
+                  int selectedMin = _countDownMinController.selectedItem;
+
+                  if (selectedHrs == 0 && selectedMin == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Please select a count down time greater than 0.",
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return; // Don't proceed
+                  }
+                  
+
+                  String hrsStr = selectedHrs.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "03"
+                  String minStr = selectedMin.toString().padLeft(
+                    2,
+                    '0',
+                  ); // "07"
+
+                  widget.updateCountDownMode!(hrsStr, minStr);
+                  Navigator.pop(context);
+                },
                 child: Text(
                   "Apply",
 
@@ -830,7 +970,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
       perspective: 0.005,
       diameterRatio: 0.5,
       useMagnifier: true,
-      controller: _countDownMinController,
+      controller: _countDownHrController,
       onSelectedItemChanged: (value) {},
       magnification: 1.5,
       physics: FixedExtentScrollPhysics(),
@@ -859,7 +999,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
       diameterRatio: 0.5,
       useMagnifier: true,
       magnification: 1.5,
-      controller: _countDownSecController,
+      controller: _countDownMinController,
       onSelectedItemChanged: (value) {},
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(

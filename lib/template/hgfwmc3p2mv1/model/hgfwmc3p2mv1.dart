@@ -209,8 +209,8 @@ class Appliance {
 class Mode {
   String? opearation;
   String? autoDelay;
-  final String? cyclic;
-  final String? countdown;
+  String? cyclic;
+  String? countdown;
 
   Mode({this.opearation, this.autoDelay, this.cyclic, this.countdown});
 
