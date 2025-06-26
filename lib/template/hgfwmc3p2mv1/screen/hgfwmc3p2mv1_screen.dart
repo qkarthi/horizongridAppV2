@@ -27,6 +27,7 @@ class DeviceTemplateHGFWMC3P2MV1Details extends StatefulWidget {
   final bool device2Running;
   final bool webSocketConnected;
   final DeviceHGWC3P2MV1? deviceData;
+  final String applianceId;
 
   const DeviceTemplateHGFWMC3P2MV1Details({
     super.key,
@@ -34,6 +35,7 @@ class DeviceTemplateHGFWMC3P2MV1Details extends StatefulWidget {
     required this.device2Running,
     required this.webSocketConnected,
     this.deviceData,
+    required this.applianceId,
   });
 
   @override
@@ -304,17 +306,20 @@ class _DeviceTemplateHGFWMC3P2MV1DetailsState extends State<DeviceTemplateHGFWMC
                   widget.device1Running,
                   widget.device2Running,
                   widget.deviceData,
+                  widget.applianceId,
                 )
                     : (screenType == ScreenTypeEnum.md.index
                     ? buildContentMedium(
                   widget.device1Running,
                   widget.device2Running,
                   widget.deviceData,
+                  widget.applianceId,
                 )
                     : buildContentLarge(
                   widget.device1Running,
                   widget.device2Running,
                   widget.deviceData,
+                  widget.applianceId,
                 )),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],

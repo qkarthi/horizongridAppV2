@@ -30,10 +30,10 @@ class WidgetScheduler extends StatefulWidget {
 }
 
 class _WidgetSchedulerState extends State<WidgetScheduler> {
-  List<String>? allSchedules = [];
-  List<String>? validSchedules = [];
+  Map<String, String>? allSchedules = {};
+  Map<String, String>? validSchedules = {};
   String? selectedSchedule;
-  int? index;
+  String? index;
   String? deviceId;
   bool? is2motor;
   String selectedMotor = 'motor1';
@@ -97,11 +97,18 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       selectedSchedule = widget.scheduleData!.data['selectedSchedule'];
       index = widget.scheduleData!.data['index'];
 
-      for (var i = 0; i < allSchedules!.length; i++) {
-        if (i != index) {
-          validSchedules!.add(allSchedules![i]);
+      // for (var i = 0; i < allSchedules!.length; i++) {
+      //   if (i != index) {
+      //     validSchedules!.add(allSchedules![i]);
+      //   }
+      // }
+
+      allSchedules?.forEach((key, value) {
+        if (key != index.toString()) {
+          // Make sure index is a String key
+          validSchedules![key] = value;
         }
-      }
+      });
 
       if (selectedSchedule != null &&
           selectedSchedule!.isNotEmpty &&
@@ -244,13 +251,20 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
-      Fluttertoast.showToast(msg: "Schedule Updated Successfully");
 
-      await Future.delayed(Duration(seconds: 1),(){
-        Navigator.pop(context, true);
-      });
+      if (state.returnResp.data['process'] == "Sub") {
+        Fluttertoast.showToast(msg: "Schedule Updated Successfully");
 
+        await Future.delayed(Duration(seconds: 1), () {
+          Navigator.pop(context, true);
+        });
+      } else if (state.returnResp.data['process'] == "Del") {
+        Fluttertoast.showToast(msg: "Schedule Deleted Successfully");
 
+        await Future.delayed(Duration(seconds: 1), () {
+          Navigator.pop(context, true);
+        });
+      }
     }
   }
 
@@ -339,7 +353,8 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         pickONTime(),
         pickOFFTime(),
         selectedWeekDays(),
-        SizedBox(height: 5),
+        if (selectedSchedule != null && selectedSchedule!.isNotEmpty)
+          deleteButton(),
         submitButton(),
         SizedBox(height: 25),
       ],
@@ -399,36 +414,102 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
     return 'z${enabled ? '1' : '0'}${motor == 1 ? '1' : '2'}$onHrStr$onMinStr$offHrStr$offMinStr$dayBits';
   }
 
+  // bool validateNewSchedule({
+  //   required String newSchedule,
+  //   required List<String> existingSchedules,
+  // }) {
+  //   final newData = decodeScheduleWithout24HR(newSchedule);
+  //   final newDays = List<int>.from(newData["days"]);
+  //
+  //   // final newOnTime = getMinutes(
+  //   //   to24Hour(newData["onHour"], newData["onAMPM"]),
+  //   //   newData["onMin"],
+  //   // );
+  //   //
+  //   // final newOffTime = getMinutes(
+  //   //   to24Hour(newData["offHour"], newData["offAMPM"]),
+  //   //   newData["offMin"],
+  //   // );
+  //
+  //   final newOnTime = getMinutes(newData["onHour"], newData["onMin"]);
+  //   final newOffTime = getMinutes(newData["offHour"], newData["offMin"]);
+  //
+  //   log(newOnTime.toString());
+  //
+  //   log(newOffTime.toString());
+  //
+  //   // ✅ C1: onTime should be less than offTime
+  //   if (newOnTime >= newOffTime) return false;
+  //
+  //   for (var scheduleStr in existingSchedules) {
+  //     if (scheduleStr == newSchedule) continue; // skip same or disabled
+  //     // if (scheduleStr == newSchedule || scheduleStr[1] != '1') continue; // skip same or disabled
+  //
+  //     final existing = decodeScheduleWithout24HR(scheduleStr);
+  //     final existingDays = List<int>.from(existing["days"]);
+  //
+  //     // ✅ C2: Check day overlap
+  //     final clashDays = newDays.where((d) => existingDays.contains(d)).toList();
+  //     if (clashDays.isEmpty) continue;
+  //
+  //     // final existingOnTime = getMinutes(
+  //     //   to24Hour(existing["onHour"], existing["onAMPM"]),
+  //     //   existing["onMin"],
+  //     // );
+  //     // final existingOffTime = getMinutes(
+  //     //   to24Hour(existing["offHour"], existing["offAMPM"]),
+  //     //   existing["offMin"],
+  //     // );
+  //
+  //     final existingOnTime = getMinutes(existing["onHour"], existing["onMin"]);
+  //     final existingOffTime = getMinutes(
+  //       existing["offHour"],
+  //       existing["offMin"],
+  //     );
+  //
+  //     log(existingOnTime.toString());
+  //     log(existingOffTime.toString());
+  //
+  //     // // ✅ C3: Check containment
+  //     // if ((newOnTime >= existingOnTime && newOffTime <= existingOffTime)) {
+  //     //   log("dfdddfffff");
+  //     //   return false;
+  //     // }
+  //
+  //     // ✅ C3: Only fail if newOnTime is within or after existingOnTime
+  //     //       and newOffTime is not fully within existingOffTime
+  //     // if (newOnTime >= existingOnTime && newOffTime <= existingOffTime) {
+  //     //   return false;
+  //     // }
+  //
+  //     final isOverlapping =
+  //         newOnTime < existingOffTime && newOffTime > existingOnTime;
+  //     if (isOverlapping) return false;
+  //   }
+  //
+  //   return true;
+  // }
+
   bool validateNewSchedule({
     required String newSchedule,
-    required List<String> existingSchedules,
+    required Map<String, String> existingSchedules,
   }) {
     final newData = decodeScheduleWithout24HR(newSchedule);
     final newDays = List<int>.from(newData["days"]);
-
-    // final newOnTime = getMinutes(
-    //   to24Hour(newData["onHour"], newData["onAMPM"]),
-    //   newData["onMin"],
-    // );
-    //
-    // final newOffTime = getMinutes(
-    //   to24Hour(newData["offHour"], newData["offAMPM"]),
-    //   newData["offMin"],
-    // );
 
     final newOnTime = getMinutes(newData["onHour"], newData["onMin"]);
     final newOffTime = getMinutes(newData["offHour"], newData["offMin"]);
 
     log(newOnTime.toString());
-
     log(newOffTime.toString());
 
     // ✅ C1: onTime should be less than offTime
     if (newOnTime >= newOffTime) return false;
 
-    for (var scheduleStr in existingSchedules) {
+    for (var entry in existingSchedules.entries) {
+      final scheduleStr = entry.value;
+
       if (scheduleStr == newSchedule) continue; // skip same or disabled
-      // if (scheduleStr == newSchedule || scheduleStr[1] != '1') continue; // skip same or disabled
 
       final existing = decodeScheduleWithout24HR(scheduleStr);
       final existingDays = List<int>.from(existing["days"]);
@@ -436,15 +517,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       // ✅ C2: Check day overlap
       final clashDays = newDays.where((d) => existingDays.contains(d)).toList();
       if (clashDays.isEmpty) continue;
-
-      // final existingOnTime = getMinutes(
-      //   to24Hour(existing["onHour"], existing["onAMPM"]),
-      //   existing["onMin"],
-      // );
-      // final existingOffTime = getMinutes(
-      //   to24Hour(existing["offHour"], existing["offAMPM"]),
-      //   existing["offMin"],
-      // );
 
       final existingOnTime = getMinutes(existing["onHour"], existing["onMin"]);
       final existingOffTime = getMinutes(
@@ -455,18 +527,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       log(existingOnTime.toString());
       log(existingOffTime.toString());
 
-      // // ✅ C3: Check containment
-      // if ((newOnTime >= existingOnTime && newOffTime <= existingOffTime)) {
-      //   log("dfdddfffff");
-      //   return false;
-      // }
-
-      // ✅ C3: Only fail if newOnTime is within or after existingOnTime
-      //       and newOffTime is not fully within existingOffTime
-      // if (newOnTime >= existingOnTime && newOffTime <= existingOffTime) {
-      //   return false;
-      // }
-
+      // ✅ C3: Check overlapping
       final isOverlapping =
           newOnTime < existingOffTime && newOffTime > existingOnTime;
       if (isOverlapping) return false;
@@ -480,6 +541,33 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   int getMinutes(int hour, int minute) => hour * 60 + minute;
+
+  Widget deleteButton() {
+    return InkWell(
+      onTap: () {
+        _showEnableDisableDialog(context);
+      },
+      child: Container(
+        width: double.infinity,
+        height: 55,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: CustomColors.redColor,
+        ),
+        child: Center(
+          child: const Text(
+            "Delete",
+            style: TextStyle(
+              fontSize: 20,
+              color: Colors.white,
+              fontFamily: AppConstants.poppinsFamily,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget submitButton() {
     return InkWell(
@@ -524,18 +612,15 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           return;
         }
 
-        RawDynamic request = RawDynamic(data: {"s$index": encodedString});
+        RawDynamic request = RawDynamic(data: {index!: encodedString});
 
-        RawDynamic returnRequest = RawDynamic(data: {'type': "s$index"});
-
-        BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
-          UpdateSharedScopeEvent(
-            request,
-            deviceId!,
-            returnRequest,
-          ),
+        RawDynamic returnRequest = RawDynamic(
+          data: {'type': index, 'process': "Sub"},
         );
 
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(UpdateSharedScopeEvent(request, deviceId!, returnRequest));
       },
       child: Container(
         width: double.infinity,
@@ -556,6 +641,133 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showEnableDisableDialog(
+    BuildContext context,
+  ) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => Container(
+            child: buildDialog(
+              context,
+              icon: Icons.power_settings_new,
+              iconColor: Colors.green,
+              title: 'Delete Schedule?',
+              message: 'Are you sure you want to delete the schedule?',
+              confirmText: 'Confirm',
+              cancelText: 'Cancel',
+              onConfirm: () async {
+                Navigator.of(context).pop();
+                RawDynamic request = RawDynamic(
+                  data: {index!: "z00000000000000000"},
+                );
+
+                RawDynamic returnRequest = RawDynamic(
+                  data: {'type': index, 'process': "Del"},
+                );
+
+                BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                  UpdateSharedScopeEvent(request, deviceId!, returnRequest),
+                );
+              },
+              onCancel: () {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Schedule remains same'),
+                    duration: Duration(milliseconds: 750),
+                  ),
+                );
+              },
+            ),
+          ),
+    );
+  }
+
+  AlertDialog buildDialog(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String message,
+    required String confirmText,
+    required String cancelText,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+  }) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
+      contentPadding: EdgeInsets.only(left: 12, right: 12),
+      actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
+      backgroundColor: Colors.white,
+      title: Container(
+        padding: EdgeInsets.only(top: 15, bottom: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+          ),
+          color: Colors.white,
+        ),
+        child: Column(
+          children: [
+            // Icon(icon, color: iconColor, size: 40),
+            SizedBox(height: 10),
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+          ],
+        ),
+      ),
+      content: Container(
+        padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
+        decoration: BoxDecoration(color: Colors.white),
+        child: Text(message, textAlign: TextAlign.center),
+      ),
+      actionsAlignment: MainAxisAlignment.spaceEvenly,
+      actions: [
+        Container(
+          padding: EdgeInsets.only(top: 10, bottom: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(20),
+            ),
+            color: Colors.white,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: iconColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onConfirm,
+                child: Text(confirmText),
+              ),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: onCancel,
+                child: Text(cancelText),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -625,7 +837,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       perspective: 0.005,
       diameterRatio: 0.5,
       useMagnifier: true,
-      controller:   _offHoursController,
+      controller: _offHoursController,
       onSelectedItemChanged: (value) {
         setState(() {
           selectedOFFHours = value;

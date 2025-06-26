@@ -37,7 +37,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
   bool isDark = false;
   String themeChangeModeData = "3";
   Scheduler? scheduler;
-  List<String> validSchedules = [];
+  Map<String, String>? validSchedules;
   String? deviceId;
   bool? is2motor;
 
@@ -122,12 +122,12 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
       scheduler = state.resp;
 
-      validSchedules =
-          scheduler!
-              .asMap()
-              .values
-              .where((entry) => isValidSchedule(entry))
-              .toList();
+      validSchedules = Map.fromEntries(
+        scheduler!
+            .asMap()
+            .entries
+            .where((entry) => isValidSchedule(entry.value)),
+      );
 
     }
   }
@@ -180,7 +180,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
         Container(
           alignment: Alignment.center,
           child: Text(
-            validSchedules.isNotEmpty ? 'Schedule' : 'No schedules found',
+            validSchedules != null && validSchedules!.isNotEmpty ? 'Schedule' : 'No schedules found',
             maxLines: 1,
             style: TextStyle(
               fontFamily: AppConstants.poppinsFamily,
@@ -196,12 +196,12 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
         Expanded(
           child: ListView.builder(
-            itemCount: validSchedules.length,
+            itemCount: validSchedules != null ? validSchedules!.length : 0,
             physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {
               final schedMap =
-                  validSchedules.asMap(); // Convert to Map<String, String>
-              final key = schedMap.keys.elementAt(index);
+                  validSchedules; // Convert to Map<String, String>
+              final key = schedMap!.keys.elementAt(index);
               final value = schedMap[key] ?? "";
 
               final isEnabled = value[1] == "1";
@@ -231,7 +231,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
                 is2motor: is2motor!,
                 validSchedules: validSchedules,
                 value: value,
-                index: index,
+                index: key,
                 blocContext: deviceBlocContext!,
                 deviceId: deviceId!,
                 title: timeText,
@@ -263,9 +263,9 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
 class SleepWakeExpansionTile extends StatefulWidget {
   final bool is2motor;
-  final List<String> validSchedules;
+  final Map<String, String>? validSchedules;
   final String value;
-  final int index;
+  final String index;
   final BuildContext blocContext;
   final String deviceId;
   final String title;
@@ -414,7 +414,7 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
                     onChanged: (value) {
                       _showEnableDisableDialog(
                         context,
-                        "s${widget.index}",
+                        widget.index,
                         updateSecondChar(widget.value, value),
                         value == true ? "Enable" : "Disable",
                       );

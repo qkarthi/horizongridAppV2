@@ -35,6 +35,7 @@ class WidgetDetailsTemplateHGFWMC3P2MV1 extends StatefulWidget {
   final bool device1Running;
   final bool device2Running;
   final DeviceHGWC3P2MV1? deviceData;
+  final String applianceId;
 
   const WidgetDetailsTemplateHGFWMC3P2MV1({
     super.key,
@@ -42,6 +43,7 @@ class WidgetDetailsTemplateHGFWMC3P2MV1 extends StatefulWidget {
     required this.device2Running,
     required this.screenType,
     this.deviceData,
+    required this.applianceId,
   });
 
   @override
@@ -70,6 +72,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     device1Running = widget.device1Running;
     device2Running = widget.device2Running;
     deviceData = widget.deviceData;
+
     getThemeData();
     checkNetwork();
     super.initState();
@@ -327,6 +330,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
       device1Running: device1Running,
       device2Running: device2Running,
       setDeviceDetails: setDeviceDetails,
+      applianceId : widget.applianceId
     );
   }
 
@@ -384,6 +388,7 @@ class DeviceControlTab extends StatefulWidget {
   final bool device1Running;
   final bool device2Running;
   final Function setDeviceDetails;
+  final String applianceId;
 
   const DeviceControlTab({
     super.key,
@@ -391,6 +396,7 @@ class DeviceControlTab extends StatefulWidget {
     required this.device1Running,
     required this.device2Running,
     required this.setDeviceDetails,
+    required this.applianceId,
   });
 
   @override
@@ -410,7 +416,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   String token = "";
   String themeChangeModeData = "3";
 
-  final PageController _controller = PageController();
+  PageController _controller = PageController();
 
   DeviceHGWC3P2MV1? deviceData;
   Voltage? voltage;
@@ -439,6 +445,15 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     deviceData = widget.deviceData;
     device1Running = widget.device1Running;
     device2Running = widget.device2Running;
+    if (widget.applianceId == "a1") {
+      selectedIndex = 0;
+      _controller =  PageController(initialPage: selectedIndex);
+    } else if (widget.applianceId == "a2") {
+      selectedIndex = 1;
+      _controller =  PageController(initialPage: selectedIndex);
+
+    }
+
     blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
@@ -2927,111 +2942,283 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   }
 }
 
+// class CompactScheduleTable extends StatelessWidget {
+//   final Map<String, String> schedulerMap;
+//   DeviceHGWC3P2MV1 deviceData;
+//
+//   CompactScheduleTable({required this.schedulerMap, required this.deviceData});
+//
+//   String to12HourFormat(String hh, String mm) {
+//     int hour = int.tryParse(hh) ?? 0;
+//     int min = int.tryParse(mm) ?? 0;
+//     final isPM = hour >= 12;
+//     final formattedHour =
+//         hour == 0
+//             ? 12
+//             : hour > 12
+//             ? hour - 12
+//             : hour;
+//     final suffix = isPM ? 'PM' : 'AM';
+//     return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+//   }
+//
+//   Map<String, dynamic> decodeSchedule(String value) {
+//     final isEnabled = value.length > 1 && value[1] == '1';
+//     final isMotorA1 = value.length > 2 && value[2] == '1';
+//     final onHour = value.length >= 5 ? value.substring(3, 5) : '00';
+//     final onMin = value.length >= 7 ? value.substring(5, 7) : '00';
+//     final offHour = value.length >= 9 ? value.substring(7, 9) : '00';
+//     final offMin = value.length >= 11 ? value.substring(9, 11) : '00';
+//     final days =
+//         value.length >= 18
+//             ? value.substring(11, 18).split('')
+//             : ['0', '0', '0', '0', '0', '0', '0'];
+//
+//     return {
+//       'enabled': isEnabled,
+//       'motor':
+//           isMotorA1
+//               ? deviceData.appliances![0].a1![0].name
+//               : deviceData.appliances![0].a2![0].name,
+//       'onTime': to12HourFormat(onHour, onMin),
+//       'offTime': to12HourFormat(offHour, offMin),
+//       'days': days,
+//     };
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return ListView.builder(
+//       shrinkWrap: true,
+//       physics: NeverScrollableScrollPhysics(),
+//       itemCount: schedulerMap.length,
+//       itemBuilder: (context, index) {
+//         final entry = schedulerMap.entries.elementAt(index);
+//         final decoded = decodeSchedule(entry.value);
+//
+//         return Card(
+//           margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+//           child: Padding(
+//             padding: const EdgeInsets.all(12),
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   '${entry.key.toUpperCase()} - ${decoded['enabled'] ? "Enabled" : "Disabled"}',
+//                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+//                 ),
+//                 SizedBox(height: 4),
+//                 Row(
+//                   children: [
+//                     Text("${decoded['motor']}"),
+//                     Spacer(),
+//                     Text("ON: ${decoded['onTime']}"),
+//                     SizedBox(width: 16),
+//                     Text("OFF: ${decoded['offTime']}"),
+//                   ],
+//                 ),
+//                 SizedBox(height: 8),
+//                 Wrap(
+//                   spacing: 8,
+//                   children:
+//                       ['S', 'M', 'T', 'W', 'T', 'F', 'S'].asMap().entries.map((
+//                         e,
+//                       ) {
+//                         final isOn = decoded['days'][e.key] == '1';
+//                         return Chip(
+//                           label: Text(e.value),
+//                           backgroundColor:
+//                               isOn
+//                                   ? Colors.green.shade200
+//                                   : Colors.grey.shade300,
+//                           labelStyle: TextStyle(
+//                             color: isOn ? Colors.black : Colors.grey.shade700,
+//                           ),
+//                           visualDensity: VisualDensity.compact,
+//                           materialTapTargetSize:
+//                               MaterialTapTargetSize.shrinkWrap,
+//                           padding: EdgeInsets.zero,
+//                         );
+//                       }).toList(),
+//                 ),
+//               ],
+//             ),
+//           ),
+//         );
+//       },
+//     );
+//   }
+// }
+
+
+class ScheduleTable {
+  final String id;
+  final String motor;
+  final TimeOfDay onTime;
+  final TimeOfDay offTime;
+  final List<String> days;
+
+  ScheduleTable({
+    required this.id,
+    required this.motor,
+    required this.onTime,
+    required this.offTime,
+    required this.days,
+  });
+}
+
+
 class CompactScheduleTable extends StatelessWidget {
   final Map<String, String> schedulerMap;
   DeviceHGWC3P2MV1 deviceData;
 
   CompactScheduleTable({required this.schedulerMap, required this.deviceData});
 
-  String to12HourFormat(String hh, String mm) {
-    int hour = int.tryParse(hh) ?? 0;
-    int min = int.tryParse(mm) ?? 0;
-    final isPM = hour >= 12;
-    final formattedHour =
-        hour == 0
-            ? 12
-            : hour > 12
-            ? hour - 12
-            : hour;
-    final suffix = isPM ? 'PM' : 'AM';
-    return '${formattedHour.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')} $suffix';
+
+  // final Map<String, String> scheduleStrings = {
+  //   "S1": "z1a10700090011001",
+  //   "S2": "z1a10730100011001",
+  //   "S3": "z1a20730100010001",
+  //   "S4": "z1a108001000011000",
+  //   "S5": "z1a108301030010000",
+  // };
+
+  final List<String> weekDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  final Map<String, Color> dayColors = {
+    'Monday': Colors.blue.shade100,
+    'Tuesday': Colors.red.shade100,
+    'Wednesday': Colors.green.shade100,
+    'Thursday': Colors.yellow.shade100,
+    'Friday': Colors.blue.shade200,
+    'Saturday': Colors.purple.shade100,
+    'Sunday': Colors.orange.shade100,
+  };
+
+  // Decode schedule string
+  ScheduleTable decodeSchedule(String id, String schedule) {
+    String motor = schedule[2] == '1' ? '${deviceData.appliances![0].a1![0].name!}' : '${deviceData.appliances![0].a2![0].name!}';
+    int onHour = int.parse(schedule.substring(3, 5));
+    int onMin = int.parse(schedule.substring(5, 7));
+    int offHour = int.parse(schedule.substring(7, 9));
+    int offMin = int.parse(schedule.substring(9, 11));
+    String daysBits = schedule.substring(11, 18);
+
+    List<String> selectedDays = [];
+    for (int i = 0; i < 7; i++) {
+      if (daysBits[i] == '1') {
+        selectedDays.add(weekDays[i]);
+      }
+    }
+
+    return ScheduleTable(
+      id: id,
+      motor: motor,
+      onTime: TimeOfDay(hour: onHour, minute: onMin),
+      offTime: TimeOfDay(hour: offHour, minute: offMin),
+      days: selectedDays,
+    );
   }
 
-  Map<String, dynamic> decodeSchedule(String value) {
-    final isEnabled = value.length > 1 && value[1] == '1';
-    final isMotorA1 = value.length > 2 && value[2] == '1';
-    final onHour = value.length >= 5 ? value.substring(3, 5) : '00';
-    final onMin = value.length >= 7 ? value.substring(5, 7) : '00';
-    final offHour = value.length >= 9 ? value.substring(7, 9) : '00';
-    final offMin = value.length >= 11 ? value.substring(9, 11) : '00';
-    final days =
-        value.length >= 18
-            ? value.substring(11, 18).split('')
-            : ['0', '0', '0', '0', '0', '0', '0'];
-
-    return {
-      'enabled': isEnabled,
-      'motor':
-          isMotorA1
-              ? deviceData.appliances![0].a1![0].name
-              : deviceData.appliances![0].a2![0].name,
-      'onTime': to12HourFormat(onHour, onMin),
-      'offTime': to12HourFormat(offHour, offMin),
-      'days': days,
-    };
+  String formatTime(TimeOfDay time) {
+    final now = DateTime.now();
+    final dt = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    return DateFormat.jm().format(dt);
   }
+
+  Map<String, List<ScheduleTable>> groupSchedulesByDay(Map<String, String> schedules) {
+    Map<String, List<ScheduleTable>> daySchedules = {};
+
+    schedules.forEach((id, scheduleString) {
+      final schedule = decodeSchedule(id, scheduleString);
+
+      for (var day in schedule.days) {
+        if (!daySchedules.containsKey(day)) {
+          daySchedules[day] = [];
+        }
+        daySchedules[day]!.add(schedule);
+      }
+    });
+
+    return daySchedules;
+  }
+
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: schedulerMap.length,
-      itemBuilder: (context, index) {
-        final entry = schedulerMap.entries.elementAt(index);
-        final decoded = decodeSchedule(entry.value);
+
+
+    final groupedSchedules = groupSchedulesByDay(schedulerMap);
+
+    return Column(
+      children: weekDays.map((day) {
+        final schedules = groupedSchedules[day] ?? [];
+
+        if (schedules.isEmpty) return SizedBox.shrink();
 
         return Card(
-          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: 4,
+          margin: EdgeInsets.symmetric(vertical: 8),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${entry.key.toUpperCase()} - ${decoded['enabled'] ? "Enabled" : "Disabled"}',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                Center(child: Text(day, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+                SizedBox(height: 12),
+
+                // Header Row
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    // color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(child: Center(child: Text('Scl', style: TextStyle(fontWeight: FontWeight.bold)))),
+                      Expanded(child: Center(child: Text('On', style: TextStyle(fontWeight: FontWeight.bold)))),
+                      Expanded(child: Center(child: Text('Off', style: TextStyle(fontWeight: FontWeight.bold)))),
+                      Expanded(child: Center(child: Text('Appliance', style: TextStyle(fontWeight: FontWeight.bold)))),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text("${decoded['motor']}"),
-                    Spacer(),
-                    Text("ON: ${decoded['onTime']}"),
-                    SizedBox(width: 16),
-                    Text("OFF: ${decoded['offTime']}"),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children:
-                      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].asMap().entries.map((
-                        e,
-                      ) {
-                        final isOn = decoded['days'][e.key] == '1';
-                        return Chip(
-                          label: Text(e.value),
-                          backgroundColor:
-                              isOn
-                                  ? Colors.green.shade200
-                                  : Colors.grey.shade300,
-                          labelStyle: TextStyle(
-                            color: isOn ? Colors.black : Colors.grey.shade700,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          padding: EdgeInsets.zero,
-                        );
-                      }).toList(),
+                // SizedBox(height: 8),
+
+                // Schedule Rows
+                Column(
+                  children: schedules.asMap().entries.map((entry) {
+                    int index = entry.key + 1;
+                    final schedule = entry.value;
+
+                    return Container(
+                      margin: EdgeInsets.symmetric(vertical: 6),
+                      padding: EdgeInsets.fromLTRB(2, 8, 2, 8),
+                      decoration: BoxDecoration(
+                        color: dayColors[day],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(child: Center(child: Text('S$index', style: TextStyle(fontWeight: FontWeight.bold)))),
+                          Expanded(child: Center(child: Text(formatTime(schedule.onTime)))),
+                          Expanded(child: Center(child: Text(formatTime(schedule.offTime)))),
+                          Expanded(child: Center(child: Text(schedule.motor))),
+                        ],
+                      ),
+                    );
+                  }).toList(),
                 ),
               ],
             ),
           ),
         );
-      },
+      }).toList(),
     );
+
   }
 }
 

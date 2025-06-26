@@ -41,9 +41,9 @@ class _SchedulerListState extends State<SchedulerList>
   late AnimationController _controller;
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
   Scheduler? scheduler;
-  List<String> validSchedules = [];
+  Map<String, String>? validSchedules;
   BuildContext? deviceBlocContext;
-
+  String? invalidKey;
   String? deviceId;
   bool? is2motor;
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
@@ -120,12 +120,20 @@ class _SchedulerListState extends State<SchedulerList>
               log(reloadIndex.toString());
               scheduler = state.resp;
 
-              validSchedules =
-                  scheduler!
-                      .asMap()
-                      .values
-                      .where((entry) => isValidSchedule(entry))
-                      .toList();
+              validSchedules = Map.fromEntries(
+                scheduler!.asMap().entries.where(
+                  (entry) => isValidSchedule(entry.value),
+                ),
+              );
+
+              // validSchedules =
+              //     scheduler!
+              //         .asMap()
+              //         .values
+              //         .where((entry) => isValidSchedule(entry))
+              //         .toList();
+
+              invalidKey = getFirstInvalidScheduleKey(scheduler!.asMap());
             }
           },
           builder: (context, DeviceState state) {
@@ -135,6 +143,15 @@ class _SchedulerListState extends State<SchedulerList>
         ),
       ),
     );
+  }
+
+  String? getFirstInvalidScheduleKey(Map<String, String> allSchedules) {
+    for (var entry in allSchedules.entries) {
+      if (!isValidSchedule(entry.value)) {
+        return entry.key; // return the key of the first invalid schedule
+      }
+    }
+    return "0"; // all schedules are valid
   }
 
   Widget buildScreenTypeLayout() {
@@ -187,7 +204,7 @@ class _SchedulerListState extends State<SchedulerList>
             floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
             floatingActionButton:
-                 validSchedules.length < 10
+            validSchedules!= null && validSchedules!.length < 10
                     ? FloatingActionButton(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -201,13 +218,9 @@ class _SchedulerListState extends State<SchedulerList>
                                   "is2motor": is2motor,
                                   "validSchedules": validSchedules,
                                   "selectedSchedule": "",
-                                  "index":
-                                      validSchedules.isNotEmpty
-                                          ? validSchedules.length
-                                          : 0,
+                                  "index": invalidKey,
                                   "deviceName1": deviceName1,
                                   "deviceName2": deviceName2,
-
                                 },
                               ),
                             )
@@ -284,6 +297,8 @@ class _SchedulerListState extends State<SchedulerList>
 
   _pageReload() {
     RawDynamic request = RawDynamic(data: {'id': deviceId});
-    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(GetScheduleEvent(request));
+    BlocProvider.of<DeviceBloc>(
+      deviceBlocContext!,
+    ).add(GetScheduleEvent(request));
   }
 }
