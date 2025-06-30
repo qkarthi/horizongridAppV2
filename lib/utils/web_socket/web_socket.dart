@@ -4,45 +4,55 @@ import 'dart:io';
 import 'package:rxdart/rxdart.dart';
 import '../shared_preference.dart';
 
-class WebsocketSingleton {
-  static WebsocketSingleton? _singleton;
-  Map<String, dynamic> firstMsg;
+class WebsocketPool {
+  static final Map<String, WebsocketManager> _instances = {};
 
-  factory WebsocketSingleton(Map<String, dynamic> firstMsg) {
-    if (_singleton != null) {
-      _singleton!.firstMsg = firstMsg;
-      return _singleton!;
-    }
-    _singleton = WebsocketSingleton._internal(firstMsg);
-    return _singleton!;
+  static WebsocketManager getInstance(String id, Map<String, dynamic>? firstMsg) {
+    return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
   }
 
-  WebsocketSingleton._internal(this.firstMsg);
+  static void disposeInstance(String id) {
+    if (_instances.containsKey(id)) {
+      _instances[id]!.dispose();
+      _instances.remove(id);
+    }
+  }
 
-  static WebsocketSingleton getInstance() => _singleton!;
+  static void disposeAll() {
+    _instances.forEach((_, instance) => instance.dispose());
+    _instances.clear();
+  }
 
-  String? token;
+  static bool isConnected(String id) {
+    return _instances.containsKey(id) && _instances[id]!.isConnected();
+  }
+}
+
+
+class WebsocketManager {
+  final Map<String, dynamic> firstMsg;
   WebSocket? _socket;
-  bool? socketConnected;
-  int repeatedConnect=0;
+  String? token;
+  bool socketConnected = false;
+  int repeatedConnect = 0;
 
   final websocketSubject = PublishSubject<dynamic>();
   final websocketListSubject = PublishSubject<dynamic>();
   final websocketErrorSubject = PublishSubject<dynamic>();
 
-  // Initialize WebSocket connection
-  void initialize() async {
+  WebsocketManager(this.firstMsg);
+
+  Future<void> initialize() async {
     _socket = null;
     final preferenceHelper = PreferenceHelper();
-    token = (await preferenceHelper.getString(PreferenceHelper.TOKEN))!;
+    token = await preferenceHelper.getString(PreferenceHelper.TOKEN);
+
     try {
-      if (socketConnected == null ||
-          (socketConnected != null && !socketConnected!) ||
-          _socket == null) {
-        String url = 'wss://dashboard.horizongrid.in/api/ws';
-        _socket = await WebSocket.connect(url);
+      if (!socketConnected || _socket == null) {
+        _socket = await WebSocket.connect('wss://dashboard.horizongrid.in/api/ws');
       }
-      if (firstMsg.isNotEmpty && token != null && token!.isNotEmpty) {
+
+      if (firstMsg.isNotEmpty && token?.isNotEmpty == true) {
         _connectToWebSocket();
       } else {
         _handleError("Token or first message is missing");
@@ -52,130 +62,119 @@ class WebsocketSingleton {
     }
   }
 
-  void dispose() {
-    _socket?.close(1000);
-    websocketSubject.close();
-    websocketErrorSubject.close();
-  }
+  void _connectToWebSocket() {
+    _socket!.listen(
+          (event) {
+        repeatedConnect = 0;
+        socketConnected = true;
+        websocketSubject.add(event);
+        if (hasValidTimeSeriesUpdate(event)) {
+          websocketListSubject.add(event);
+        }
+      },
+      onDone: () {
+        socketConnected = false;
+        if (repeatedConnect < 2) {
+          repeatedConnect++;
+          _handleError("Reconnecting websocket");
+          initialize();
+        } else {
+          _handleError(_socket?.closeReason ?? "WebSocket: Connection closed");
+        }
+      },
+      onError: (error) {
+        socketConnected = false;
+        if (repeatedConnect < 2) {
+          repeatedConnect++;
+          _handleError("Reconnecting websocket");
+          initialize();
+        } else {
+          _handleError("WebSocket: $error");
+        }
+      },
+    );
 
-  Future<void> _handleError(String errorMsg) async {
-    websocketErrorSubject.add(errorMsg);
-  }
+    // Send first (auth) message
+    final firstMessage = {
+      "cmds": [
+        {"type": "NOTIFICATIONS_COUNT", "cmdId": 1},
+      ],
+      "authCmd": {"cmdId": 0, "token": token},
+    };
+    _socket?.add(jsonEncode(firstMessage));
 
-  Future<void> _connectToWebSocket() async {
-    try {
-      _socket!.listen(
-        (event) {
-          repeatedConnect=0;
-          socketConnected = true;
-          websocketSubject.add(event);
-          if (hasValidTimeSeriesUpdate(event)) {
-            websocketListSubject.add(event);
-          }
-        },
-        onDone: () {
-          socketConnected = false;
-          if(repeatedConnect <2){
-            repeatedConnect++;
-            _handleError(
-              "Reconnecting websocket",
-            );
-            initialize();
-          }else {
-            _handleError(
-              _socket?.closeReason ?? "WebSocket: Connection is closed",
-            );
-          }
-        },
-        onError: (error) {
-          socketConnected = false;
-          if(repeatedConnect <2){
-            repeatedConnect ++;
-            _handleError(
-              "Reconnecting websocket",
-            );
-            initialize();
-          }else {
-            _handleError("WebSocket: $error");
-          }
-        },
-      );
-
-      // Send first message (auth + initial request)
-      var firstMessage = {
-        "cmds": [
-          {"type": "NOTIFICATIONS_COUNT", "cmdId": 1},
-        ],
-        "authCmd": {"cmdId": 0, "token": token},
-      };
-      _socket?.add(jsonEncode(firstMessage));
-
-      // Send second + third messages
-      int cmdId = 2;
-      for (var device in firstMsg.entries) {
-        for (var type in device.value.entries) {
-          for (var key in type.value) {
-            var entityCmd = {
-              "cmds": [
-                {
-                  "type": "ENTITY_DATA",
-                  "query": {
-                    "entityFilter": {
-                      "type": "singleEntity",
-                      "singleEntity": {
-                        "entityType": "DEVICE",
-                        "id": device.key,
-                      },
+    // Send entity and latest commands
+    int cmdId = 2;
+    for (var device in firstMsg.entries) {
+      for (var type in device.value.entries) {
+        for (var key in type.value) {
+          var entityCmd = {
+            "cmds": [
+              {
+                "type": "ENTITY_DATA",
+                "query": {
+                  "entityFilter": {
+                    "type": "singleEntity",
+                    "singleEntity": {
+                      "entityType": "DEVICE",
+                      "id": device.key,
                     },
-                    "pageLink": {
-                      "pageSize": 1,
-                      "page": 0,
-                      "sortOrder": {
-                        "key": {"type": "ENTITY_FIELD", "key": "createdTime"},
-                        "direction": "DESC",
-                      },
+                  },
+                  "pageLink": {
+                    "pageSize": 1,
+                    "page": 0,
+                    "sortOrder": {
+                      "key": {"type": "ENTITY_FIELD", "key": "createdTime"},
+                      "direction": "DESC",
                     },
-                    "entityFields": [
-                      {"type": "ENTITY_FIELD", "key": "name"},
-                      {"type": "ENTITY_FIELD", "key": "label"},
-                      {"type": "ENTITY_FIELD", "key": "additionalInfo"},
-                    ],
-                    "latestValues": [
-                      {"type": type.key, "key": key},
-                    ],
                   },
-                  "cmdId": cmdId,
+                  "entityFields": [
+                    {"type": "ENTITY_FIELD", "key": "name"},
+                    {"type": "ENTITY_FIELD", "key": "label"},
+                    {"type": "ENTITY_FIELD", "key": "additionalInfo"},
+                  ],
+                  "latestValues": [
+                    {"type": type.key, "key": key},
+                  ],
                 },
-              ],
-            };
-            _socket?.add(jsonEncode(entityCmd));
+                "cmdId": cmdId,
+              },
+            ],
+          };
 
-            var latestCmd = {
-              "cmds": [
-                {
-                  "type": "ENTITY_DATA",
-                  "cmdId": cmdId,
-                  "latestCmd": {
-                    "keys": [
-                      {"type": type.key, "key": key},
-                    ],
-                  },
+          _socket?.add(jsonEncode(entityCmd));
+
+          var latestCmd = {
+            "cmds": [
+              {
+                "type": "ENTITY_DATA",
+                "cmdId": cmdId,
+                "latestCmd": {
+                  "keys": [
+                    {"type": type.key, "key": key},
+                  ],
                 },
-              ],
-            };
-            _socket?.add(jsonEncode(latestCmd));
+              },
+            ],
+          };
 
-            cmdId++;
-          }
+          _socket?.add(jsonEncode(latestCmd));
+          cmdId++;
         }
       }
-    } catch (e) {
-      _handleError("Connection Error: $e");
     }
   }
 
-  bool? checkConnection() {
-    return socketConnected;
+  void dispose() {
+    _socket?.close(1000, "Closed by user");
+    websocketSubject.close();
+    websocketListSubject.close();
+    websocketErrorSubject.close();
+    socketConnected = false;
+  }
+
+  bool isConnected() {
+    return _socket != null && _socket!.readyState == WebSocket.open;
   }
 
   Future<bool> checkConnectionAndClose() async {
@@ -184,7 +183,7 @@ class WebsocketSingleton {
         await _socket!.close(1000, "Disconnected");
         socketConnected = false;
       }
-      return socketConnected! || _socket!.readyState == WebSocket.closed;
+      return _socket?.readyState == WebSocket.closed;
     } catch (ex) {
       return false;
     }
@@ -208,4 +207,7 @@ class WebsocketSingleton {
     }
   }
 
+  Future<void> _handleError(String msg) async {
+    websocketErrorSubject.add(msg);
+  }
 }

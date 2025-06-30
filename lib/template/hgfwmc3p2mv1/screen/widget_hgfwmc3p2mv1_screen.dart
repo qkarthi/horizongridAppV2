@@ -92,7 +92,6 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   }
 
   setDeviceDetails(DeviceHGWC3P2MV1 details, device1running, device2running) {
-    log(details.toJson().toString() + "subash111111");
     setState(() {
       deviceData = details;
       device1Running = device1running;
@@ -429,7 +428,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   String? cy;
   bool? isDark;
 
-  WebsocketSingleton? websocketSingleton = WebsocketSingleton.getInstance();
+  WebsocketManager? socket;
+
   Map<String, dynamic> data = {};
 
   @override
@@ -437,6 +437,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     if (blinking != null) {
       blinking!.cancel();
     }
+    socket!.dispose();
     super.dispose();
   }
 
@@ -487,7 +488,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   }
 
   void listenWebSocket() async {
-    log(deviceData!.toJson().toString() + "subash");
     vr = deviceData!.voltage!.r;
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
@@ -498,15 +498,36 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       hvTh: deviceData!.voltage!.hvTh!,
       lvTh: deviceData!.voltage!.lvTh!,
     );
-
-    websocketSingleton!.websocketSubject.listen((event) {
+    Map<String,dynamic> data=
+    {
+      deviceData!.id!: {
+        "TIME_SERIES": [
+          "a1sta",
+          "a1st",
+          "a2sta",
+          "a2st",
+          "volr",
+          "voly",
+          "volb",
+          "curb",
+          "cury",
+          "curr",
+          "curd",
+          "cure",
+          "curf",
+        ],
+      },
+    };
+     socket =WebsocketPool.getInstance(deviceData!.id!, data);
+    socket!.initialize();
+    socket!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        if (websocketSingleton!.checkConnection() != null &&
-            websocketSingleton!.checkConnection()!) {
+        if (socket!.isConnected() != null &&
+            socket!.isConnected()!) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -519,11 +540,11 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       }
     });
 
-    websocketSingleton!.websocketErrorSubject.listen((event) {
+    socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-            websocketSingleton!.checkConnection() != null
-                ? websocketSingleton!.checkConnection()!
+        socket!.isConnected() != null
+                ? socket!.isConnected()!
                 : false;
         BlocProvider.of<DeviceBloc>(
           context,
@@ -1098,7 +1119,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   DeviceHGWC3P2MV1? deviceData;
 
   final player = AudioPlayer();
-  WebsocketSingleton? websocketSingleton = WebsocketSingleton.getInstance();
+
   Current? current;
   String? cr;
   String? cb;
@@ -1146,14 +1167,16 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   }
 
   void listenWebSocket() async {
-    websocketSingleton!.websocketSubject.listen((event) {
+    var socket =WebsocketPool.getInstance(deviceData!.id!,null);
+
+    socket!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        if (websocketSingleton!.checkConnection() != null &&
-            websocketSingleton!.checkConnection()!) {
+        if (socket!.isConnected() != null &&
+            socket!.isConnected()!) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -1166,11 +1189,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       }
     });
 
-    websocketSingleton!.websocketErrorSubject.listen((event) {
+    socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-            websocketSingleton!.checkConnection() != null
-                ? websocketSingleton!.checkConnection()!
+        socket!.isConnected() != null
+                ? socket!.isConnected()!
                 : false;
         BlocProvider.of<DeviceBloc>(
           context,

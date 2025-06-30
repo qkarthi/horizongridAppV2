@@ -9,28 +9,20 @@ import '../../../model/device/device_list_response.dart';
 Widget buildContentSmall(bool deviceRunning, DeviceDetailsListModel? deviceData) {
   return Container(
       margin: EdgeInsets.only(left: 0, right: 0, top: 0, bottom: 0),
-      child: WidgetDeviceDetails(screenType: ScreenTypeEnum.sm.index,deviceRunning: deviceRunning,
-       deviceData:deviceData,
-      ));
+  child: Container());
 }
 
 Widget buildContentMedium(bool deviceRunning,  DeviceDetailsListModel? deviceData) {
   return Container(
     margin: EdgeInsets.only(left: 32, right: 32, top: 25, bottom: 25),
-    child: WidgetDeviceDetails(screenType: ScreenTypeEnum.md.index,deviceRunning: deviceRunning,
-       deviceData:deviceData,
-
-
-    ),
+       child: Container()
+  ,
   );
 }
 
 Widget buildContentLarge(bool deviceRunning,  DeviceDetailsListModel? deviceData) {
   return Container(
     margin: EdgeInsets.only(left: 32, right: 32, top: 25, bottom: 25),
-    child: WidgetDeviceDetails(screenType: ScreenTypeEnum.lg.index,deviceRunning: deviceRunning,
-       deviceData:deviceData,
-
-    ),
+    child: Container(),
   );
 }

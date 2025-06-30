@@ -55,7 +55,6 @@ class _WidgetDeviceListDashboardScreenState
   List deviceOffline = [];
 
   // Socket
-  WebsocketSingleton? websocketSingleton;
   ConnectionStatusSingleton connectivity =
       ConnectionStatusSingleton.getInstance();
   Map<String, dynamic> data = {};
@@ -254,12 +253,6 @@ class _WidgetDeviceListDashboardScreenState
                 "TIME_SERIES": [
                   "a1sta",
                   "a1st",
-                  "volr",
-                  "voly",
-                  "volb",
-                  "curb",
-                  "cury",
-                  "curr",
                 ],
               },
             }.entries,
@@ -294,7 +287,7 @@ class _WidgetDeviceListDashboardScreenState
                   appliancesStatus: [
                     ManageDeviceApplianceStatus(
                       devicesStatus:
-                          appliancesElement['a1'!][index]['status'] == "1",
+                          appliancesElement['a1'][index]['status'] == "1",
                       id: "a${index + 1}sta",
                     ),
                   ],
@@ -309,12 +302,6 @@ class _WidgetDeviceListDashboardScreenState
                 "TIME_SERIES": [
                   "a1sta",
                   "a1st",
-                  "volr",
-                  "voly",
-                  "volb",
-                  "curb",
-                  "cury",
-                  "curr",
                 ],
               },
             }.entries,
@@ -364,15 +351,6 @@ class _WidgetDeviceListDashboardScreenState
                   "a1st",
                   "a2sta",
                   "a2st",
-                  "volr",
-                  "voly",
-                  "volb",
-                  "curb",
-                  "cury",
-                  "curr",
-                  "curd",
-                  "cure",
-                  "curf",
                 ],
               },
             }.entries,
@@ -1221,7 +1199,7 @@ class _WidgetDeviceListDashboardScreenState
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color:
-            checkMotorRunningFunction(id, 1)
+            checkMotorRunningFunction(id, index)
                 ? Colors.green.shade300
                 : Colors.grey.shade100,
       ),
@@ -1289,7 +1267,7 @@ class _WidgetDeviceListDashboardScreenState
                   "Mode : ",
                   style: TextStyle(
                     color:
-                        checkMotorRunningFunction(id, 1)
+                        checkMotorRunningFunction(id, index)
                             ? Colors.green.shade800
                             : Colors.black54,
                     fontSize: 14,
@@ -1302,7 +1280,7 @@ class _WidgetDeviceListDashboardScreenState
 
                   style: TextStyle(
                     color:
-                        checkMotorRunningFunction(id, 1)
+                        checkMotorRunningFunction(id, index)
                             ? Colors.green.shade800
                             : Colors.black,
 
@@ -1380,7 +1358,7 @@ class _WidgetDeviceListDashboardScreenState
       ),
     );
   }
-  
+
 
   // Functions ------------------------------------
 
@@ -1474,7 +1452,7 @@ class _WidgetDeviceListDashboardScreenState
           devicesElement['priority'] == 1) {
         dropDownController1.setDropDown(
           DropDownValueModel(
-            name: devicesElement['name'!].toString().capitalize(),
+            name: devicesElement['name'].toString().capitalize(),
             value: devicesElement['id'],
           ),
         );
@@ -1483,7 +1461,7 @@ class _WidgetDeviceListDashboardScreenState
           devicesElement['priority'] == 2) {
         dropDownController2.setDropDown(
           DropDownValueModel(
-            name: devicesElement['name'!].toString().capitalize(),
+            name: devicesElement['name'].toString().capitalize(),
             value: devicesElement['id'],
           ),
         );
@@ -1584,24 +1562,22 @@ class _WidgetDeviceListDashboardScreenState
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
         deviceList!.deviceDetails!.isNotEmpty) {
-      websocketSingleton = WebsocketSingleton(data);
-
-      websocketSingleton!.initialize();
+      var socket = WebsocketPool.getInstance("deviceListPage", data);
+      socket.initialize();
 
       await Future.delayed(Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
-            socketConnected = websocketSingleton!.checkConnection()!;
+            socketConnected = socket.socketConnected;
             BlocProvider.of<DeviceBloc>(
               context,
             ).add(SocketConnectionEvent(socketConnected));
           });
         }
       });
-      websocketSingleton!.websocketListSubject.listen((event) {
+      socket.websocketListSubject.listen((event) {
         List<WebSocketResponse> socketResponse = [];
-        if (websocketSingleton!.checkConnection() != null &&
-            websocketSingleton!.checkConnection()!) {
+        if (socket.socketConnected) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -1618,7 +1594,7 @@ class _WidgetDeviceListDashboardScreenState
         }
       });
 
-      websocketSingleton!.websocketErrorSubject
+      socket.websocketErrorSubject
           .switchMap((event) async* {
             yield await event;
           })
@@ -1627,8 +1603,8 @@ class _WidgetDeviceListDashboardScreenState
             if (mounted) {
               setState(() {
                 socketConnected =
-                    websocketSingleton!.checkConnection() != null
-                        ? websocketSingleton!.checkConnection()!
+                socket.socketConnected != null
+                        ? socket.socketConnected
                         : false;
                 BlocProvider.of<DeviceBloc>(
                   context,
