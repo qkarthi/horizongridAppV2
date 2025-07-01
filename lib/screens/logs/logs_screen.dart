@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../bloc/device/device_bloc.dart';
+import '../../bloc/device/device_event.dart';
 import '../../bloc/device/device_state.dart';
 import '../../components/responsive/orientation_layout.dart';
 import '../../components/responsive/screen_type_layouts.dart';
@@ -30,6 +31,7 @@ class _LogsScreenState extends State<LogsScreen>
   String themeChangeModeData = "3";
   late AnimationController _controller;
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
+  BuildContext? deviceBlocContext;
 
   @override
   void initState() {
@@ -75,6 +77,7 @@ class _LogsScreenState extends State<LogsScreen>
             }
           },
           builder: (context, DeviceState state) {
+            deviceBlocContext = context;
             return buildScreenTypeLayout();
           },
         ),
@@ -164,6 +167,20 @@ class _LogsScreenState extends State<LogsScreen>
                           semanticsLabel: 'Dart Logo',
                         ),
                       ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.refresh),
+                      onPressed: () {
+                        // Call your reload or refresh function here
+                        final now = DateTime.now();
+                        final futureDate = now.add(Duration(days: 2));
+                        final epochMillis = futureDate.millisecondsSinceEpoch;
+
+                        BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                          GetLogsEvent(widget.deviceId!, "dlog", "0", epochMillis.toString(), "20"),
+                        );
+
+                      },
                     ),
                   ],
                 ),
