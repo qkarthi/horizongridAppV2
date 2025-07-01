@@ -167,9 +167,9 @@ class WebsocketManager {
 
   void dispose() {
     _socket?.close(1000, "Closed by user");
-    websocketSubject.close();
-    websocketListSubject.close();
-    websocketErrorSubject.close();
+    // websocketSubject.close();
+    // websocketListSubject.close();
+    // websocketErrorSubject.close();
     socketConnected = false;
   }
 
@@ -202,7 +202,7 @@ class WebsocketManager {
           timeSeries['a1st'] != null ||
           timeSeries['a2st'] != null;
     } catch (e) {
-      print('Error parsing event: $e');
+        print('Error parsing event: $e');
       return false;
     }
   }
