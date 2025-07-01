@@ -2655,107 +2655,121 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               },
             ),
 
-            const SizedBox(height: 25),
-
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Auto  On/Off',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: AppConstants.poppinsFamily,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : CustomColors.primaryColor,
-                      fontSize: 18,
-                    ),
-                  ),
-                  Container(
-                    width: 130,
-                    height: 45,
-                    decoration: BoxDecoration(
-                      color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.containerBG,
-                      borderRadius: const BorderRadius.all(Radius.circular(50)),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.grey, blurRadius: 2),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          1 == 1
-                              ? InkWell(
-                                onTap: () {
-                                  // vm.isAutoOnChange();
-                                  setState(() {});
-                                },
-                                child: Container(
-                                  width: 55,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: CustomColors.primaryColor,
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(50),
-                                    ),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      'off',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: AppConstants.poppinsFamily,
-                                        fontWeight: FontWeight.w600,
-                                        color: CustomColors.deviceError,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                              : const SizedBox(width: 20),
-                          1 == 0
-                              ? InkWell(
-                                onTap: () {
-                                  setState(() {});
-                                },
-                                child: Container(
-                                  width: 55,
-                                  height: 40,
-                                  decoration: const BoxDecoration(
-                                    color: CustomColors.primaryColor,
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(50),
-                                    ),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      'on',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: AppConstants.poppinsFamily,
-                                        fontWeight: FontWeight.w600,
-                                        color: CustomColors.deviceError,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                              : const SizedBox(width: 20),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 20),
+            settings(
+              title: 'Logs',
+              subTitle: 'View your logs',
+              btnTxt: 'Logs',
+              onTab: () {
+                GoRouter.of(context).pushNamed(
+                  RoutePath.logsPageScreen,
+                  extra: widget.details.id,
+                  //extra : "534b0bc0-3c76-11f0-b3a7-cde7f4b138d8"
+                );
+              },
             ),
+
+            // const SizedBox(height: 25),
+            //
+            // Padding(
+            //   padding: const EdgeInsets.all(8.0),
+            //   child: Row(
+            //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //     children: [
+            //       Text(
+            //         'Auto  On/Off',
+            //         textAlign: TextAlign.center,
+            //         style: TextStyle(
+            //           fontFamily: AppConstants.poppinsFamily,
+            //           fontWeight: FontWeight.w700,
+            //           color: isDark ? Colors.white : CustomColors.primaryColor,
+            //           fontSize: 18,
+            //         ),
+            //       ),
+            //       Container(
+            //         width: 130,
+            //         height: 45,
+            //         decoration: BoxDecoration(
+            //           color:
+            //               isDark
+            //                   ? CustomColors.darkPrimaryBG
+            //                   : CustomColors.containerBG,
+            //           borderRadius: const BorderRadius.all(Radius.circular(50)),
+            //           boxShadow: const [
+            //             BoxShadow(color: Colors.grey, blurRadius: 2),
+            //           ],
+            //         ),
+            //         child: Padding(
+            //           padding: const EdgeInsets.all(5),
+            //           child: Row(
+            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //             children: [
+            //               1 == 1
+            //                   ? InkWell(
+            //                     onTap: () {
+            //                       // vm.isAutoOnChange();
+            //                       setState(() {});
+            //                     },
+            //                     child: Container(
+            //                       width: 55,
+            //                       height: 40,
+            //                       decoration: BoxDecoration(
+            //                         color: CustomColors.primaryColor,
+            //                         borderRadius: BorderRadius.all(
+            //                           Radius.circular(50),
+            //                         ),
+            //                       ),
+            //                       child: const Center(
+            //                         child: Text(
+            //                           'off',
+            //                           textAlign: TextAlign.center,
+            //                           style: TextStyle(
+            //                             fontFamily: AppConstants.poppinsFamily,
+            //                             fontWeight: FontWeight.w600,
+            //                             color: CustomColors.deviceError,
+            //                             fontSize: 15,
+            //                           ),
+            //                         ),
+            //                       ),
+            //                     ),
+            //                   )
+            //                   : const SizedBox(width: 20),
+            //               1 == 0
+            //                   ? InkWell(
+            //                     onTap: () {
+            //                       setState(() {});
+            //                     },
+            //                     child: Container(
+            //                       width: 55,
+            //                       height: 40,
+            //                       decoration: const BoxDecoration(
+            //                         color: CustomColors.primaryColor,
+            //                         borderRadius: BorderRadius.all(
+            //                           Radius.circular(50),
+            //                         ),
+            //                       ),
+            //                       child: const Center(
+            //                         child: Text(
+            //                           'on',
+            //                           textAlign: TextAlign.center,
+            //                           style: TextStyle(
+            //                             fontFamily: AppConstants.poppinsFamily,
+            //                             fontWeight: FontWeight.w600,
+            //                             color: CustomColors.deviceError,
+            //                             fontSize: 15,
+            //                           ),
+            //                         ),
+            //                       ),
+            //                     ),
+            //                   )
+            //                   : const SizedBox(width: 20),
+            //             ],
+            //           ),
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
 
             const SizedBox(height: 16),
           ],

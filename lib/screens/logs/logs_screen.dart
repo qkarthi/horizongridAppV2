@@ -67,7 +67,13 @@ class _LogsScreenState extends State<LogsScreen>
           BlocProvider<DeviceBloc>(create: (context) => DeviceBloc()),
         ],
         child: BlocConsumer<DeviceBloc, DeviceState>(
-          listener: (context, state) {},
+          listener: (context, state) {
+            if (state is ShowDeviceLoaderLoadedState) {
+              setState(() {
+                showLoading = state.showLoader;
+              });
+            }
+          },
           builder: (context, DeviceState state) {
             return buildScreenTypeLayout();
           },
