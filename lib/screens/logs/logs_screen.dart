@@ -168,10 +168,9 @@ class _LogsScreenState extends State<LogsScreen>
                         ),
                       ),
                     ),
-                    IconButton(
-                      icon: Icon(Icons.refresh),
-                      onPressed: () {
-                        // Call your reload or refresh function here
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque, // Makes the whole area tappable
+                      onTap: () {
                         final now = DateTime.now();
                         final futureDate = now.add(Duration(days: 2));
                         final epochMillis = futureDate.millisecondsSinceEpoch;
@@ -179,9 +178,12 @@ class _LogsScreenState extends State<LogsScreen>
                         BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
                           GetLogsEvent(widget.deviceId!, "dlog", "0", epochMillis.toString(), "20"),
                         );
-
                       },
-                    ),
+                      child: Container(
+                        padding: EdgeInsets.all(12), // This increases the tappable area
+                        child: Icon(Icons.refresh, color: Colors.white),
+                      ),
+                    )
                   ],
                 ),
               ),

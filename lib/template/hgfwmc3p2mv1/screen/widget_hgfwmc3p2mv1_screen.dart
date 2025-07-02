@@ -3930,9 +3930,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
 
             const SizedBox(height: 20),
             settings(
-              title: 'Logs',
+              title: 'Device Logs',
               subTitle: 'View your logs',
-              btnTxt: 'Logs',
+              btnTxt: 'View Logs',
               onTab: () {
                 GoRouter.of(context).pushNamed(
                     RoutePath.logsPageScreen,
