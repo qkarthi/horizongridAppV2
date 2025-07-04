@@ -183,34 +183,35 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen> w
                       bottomRight: Radius.circular(10),
                     ),
                   ),
-                  child: Stack(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Positioned(
-                        top: 0,
-                        bottom: 0,
-                        left: 20,
-                              child: Container(
-                                height: 15,
-                                width: 20,
-                                decoration: BoxDecoration(
-                                  color: socketConnected ? Colors.green : Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
+                      Container(),
+                      Row(
+                        children: [
+                          SizedBox(width: 10),
+                          Container(
+                            height: 15,
+                            width: 20,
+                            decoration: BoxDecoration(
+                              color: socketConnected ? Colors.green : Colors.red,
+                              shape: BoxShape.circle,
                             ),
-                      Align(
-                        alignment: Alignment.center,
-                        child: SvgPicture.asset(
-                          CustomImages.dashLogo,
-                          width: 170,
-                          height: 30,
-                          semanticsLabel: 'Dart Logo',
-                        ),
+                          ),
+                          SizedBox(width: 10,),
+                          Align(
+                            alignment: Alignment.center,
+                            child: SvgPicture.asset(
+                              CustomImages.dashLogo,
+                              width: 170,
+                              height: 30,
+                              semanticsLabel: 'Dart Logo',
+                            ),
+                          ),
+                        ],
                       ),
-                      Positioned(
-                        top: 0,
-                        bottom: 0,
-                        right: 20,
+                      Padding(
+                        padding: const EdgeInsets.only(right: 16.0),
                         child: InkWell(
                           onTap: () {
                             _scaffoldState.currentState?.openEndDrawer();

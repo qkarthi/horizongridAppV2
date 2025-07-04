@@ -918,8 +918,8 @@ class _CountDownTimerState extends State<CountDownTimer> {
                   ),
                 ),
                 onPressed: () {
-                  int selectedHrs = _countDownHrController.selectedItem;
-                  int selectedMin = _countDownMinController.selectedItem;
+                  int selectedHrs = _countDownHrController.selectedItem % 60;
+                  int selectedMin = _countDownMinController.selectedItem % 60;
 
                   if (selectedHrs == 0 && selectedMin == 0) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -975,19 +975,21 @@ class _CountDownTimerState extends State<CountDownTimer> {
       magnification: 1.5,
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.black,
-                ),
+        childCount: 100000,
+        builder: (context, index) {
+          final displayIndex = index % 60;
+          return Center(
+            child: Text(
+              displayIndex.toString().padLeft(2, '0'),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.black,
               ),
             ),
+          );
+        },
       ),
     );
   }
@@ -1003,19 +1005,21 @@ class _CountDownTimerState extends State<CountDownTimer> {
       onSelectedItemChanged: (value) {},
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.black,
-                ),
+        childCount: 100000,
+        builder: (context, index) {
+          final displayIndex = index % 60;
+          return Center(
+            child: Text(
+              displayIndex.toString().padLeft(2, '0'),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.black,
               ),
             ),
+          );
+        },
       ),
     );
   }

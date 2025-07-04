@@ -193,8 +193,8 @@ class _DeviceTemplateHGWC3P1MV2DetailsState extends State<DeviceTemplateHGWC3P1M
                   ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
@@ -202,27 +202,31 @@ class _DeviceTemplateHGWC3P1MV2DetailsState extends State<DeviceTemplateHGWC3P1M
                       },
                       child: Icon(Icons.arrow_back, color: Colors.white),
                     ),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: SvgPicture.asset(
-                          CustomImages.dashLogo,
-                          width: 170,
-                          height: 30,
-                          semanticsLabel: 'Dart Logo',
+                    Row(
+                      children: [
+                        Container(
+                          height: 15,
+                          width: 20,
+                          decoration: BoxDecoration(
+                            color: socketConnected ? Colors.green : Colors.red,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    ),
+                        SizedBox(width: 10),
+                        Align(
+                          alignment: Alignment.center,
+                          child: SvgPicture.asset(
+                            CustomImages.dashLogo,
+                            width: 170,
+                            height: 30,
+                            semanticsLabel: 'Dart Logo',
+                          ),
+                        ),
+                        SizedBox(width: 50),
 
-                    Container(
-                      height: 20,
-                      width: 20,
-                      margin: EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
-                        color: socketConnected ? Colors.green : Colors.red,
-                        shape: BoxShape.circle,
-                      ),
+                      ],
                     ),
+                    Container(),
                   ],
                 ),
               ),

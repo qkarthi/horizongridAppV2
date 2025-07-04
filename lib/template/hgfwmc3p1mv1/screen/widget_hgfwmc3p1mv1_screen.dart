@@ -400,7 +400,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       blinking!.cancel();
     }
     super.dispose();
-    socket!.dispose();
+    WebsocketPool.disposeInstance( deviceData!.id!);
   }
 
   @override
@@ -1243,6 +1243,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   @override
   Widget build(BuildContext context) {
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark =
+    themeChangeModeData == "1"
+        ? false
+        : themeChangeModeData == "2"
+        ? true
+        : brightness == Brightness.dark;
     return Column(spacing: 20, children: [currentBuilder(), motorDetails()]);
   }
 

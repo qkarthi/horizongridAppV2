@@ -273,6 +273,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
               ],
             ),
             const SizedBox(height: 40),
+            Spacer(),
+
             ListTile(
               contentPadding: EdgeInsets.only(left: 30, right: 20),
               trailing: const Icon(
@@ -304,7 +306,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 _showLogoutDialog(context, isDark);
               },
             ),
-            Spacer(),
+            const SizedBox(height: 10),
+
             Text(
               'V ${AppConstants.appVersion}',
               style: TextStyle(

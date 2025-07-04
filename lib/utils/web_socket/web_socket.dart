@@ -67,9 +67,13 @@ class WebsocketManager {
           (event) {
         repeatedConnect = 0;
         socketConnected = true;
-        websocketSubject.add(event);
-        if (hasValidTimeSeriesUpdate(event)) {
-          websocketListSubject.add(event);
+        if(!websocketSubject.isClosed) {
+          websocketSubject.add(event);
+        }
+        if (listPageTimeSeriesUpdate(event)) {
+          if(!websocketListSubject.isClosed) {
+            websocketListSubject.add(event);
+          }
         }
       },
       onDone: () {
@@ -167,9 +171,9 @@ class WebsocketManager {
 
   void dispose() {
     _socket?.close(1000, "Closed by user");
-    // websocketSubject.close();
-    // websocketListSubject.close();
-    // websocketErrorSubject.close();
+    websocketSubject.close();
+    websocketListSubject.close();
+    websocketErrorSubject.close();
     socketConnected = false;
   }
 
@@ -189,7 +193,7 @@ class WebsocketManager {
     }
   }
 
-  bool hasValidTimeSeriesUpdate(String event) {
+  bool listPageTimeSeriesUpdate(String event) {
     try {
       final data = jsonDecode(event) as Map<String, dynamic>;
       final latest = (data['update'] as List?)?.first as Map<String, dynamic>?;
@@ -208,6 +212,7 @@ class WebsocketManager {
   }
 
   Future<void> _handleError(String msg) async {
+    if(!websocketErrorSubject.isClosed)
     websocketErrorSubject.add(msg);
   }
 }

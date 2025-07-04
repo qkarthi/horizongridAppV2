@@ -874,24 +874,26 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       controller: _offMinutesController,
       onSelectedItemChanged: (value) {
         setState(() {
-          selectedOFFMin = value;
+          selectedOFFMin = value % 60;
         });
       },
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.red,
-                ),
+        childCount: 100000,
+        builder: (context, index) {
+          final displayIndex = index % 60;
+          return Center(
+            child: Text(
+              displayIndex.toString().padLeft(2, '0'),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.black,
               ),
             ),
+          );
+        },
       ),
     );
   }
@@ -930,7 +932,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   //ON Widgets
 
-  Widget pickONTime() {
+  Widget  pickONTime() {
     return Column(
       children: [
         Container(
@@ -1031,27 +1033,29 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       controller: _onMinutesController,
       onSelectedItemChanged: (value) {
         setState(() {
-          selectedONMin = value;
+          selectedOFFMin = value % 60;
         });
       },
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-
-                  color: Colors.green,
-                ),
+        childCount: 100000,
+        builder: (context, index) {
+          final displayIndex = index % 60;
+          return Center(
+            child: Text(
+              displayIndex.toString().padLeft(2, '0'),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                fontFamily: AppConstants.poppinsFamily,
+                color: Colors.black,
               ),
             ),
+          );
+        },
       ),
     );
+
   }
 
   Widget onAmPm() {
