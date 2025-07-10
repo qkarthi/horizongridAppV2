@@ -973,14 +973,14 @@ class _CountDownTimerState extends State<CountDownTimer> {
       controller: _countDownHrController,
       onSelectedItemChanged: (value) {},
       magnification: 1.5,
-      physics: FixedExtentScrollPhysics(),
+      physics: AlwaysScrollableScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 100000,
+        childCount: 60,
         builder: (context, index) {
-          final displayIndex = index % 60;
+          final displayIndex = index;
           return Center(
             child: Text(
-              displayIndex.toString().padLeft(2, '0'),
+              displayIndex.toString(),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
@@ -1005,12 +1005,12 @@ class _CountDownTimerState extends State<CountDownTimer> {
       onSelectedItemChanged: (value) {},
       physics: FixedExtentScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 100000,
+        childCount: 60,
         builder: (context, index) {
-          final displayIndex = index % 60;
+          final displayIndex = index;
           return Center(
             child: Text(
-              displayIndex.toString().padLeft(2, '0'),
+              displayIndex.toString(),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,

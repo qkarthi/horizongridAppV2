@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/template/model/scheduler_response.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
@@ -832,70 +833,92 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget offHours() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      controller: _offHoursController,
-      onSelectedItemChanged: (value) {
+    return LoopTimePicker(
+      isMinOrSec: false,
+      textColor: Colors.red,
+      items: List.generate(12, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
         setState(() {
-          selectedOFFHours = value;
+          selectedOFFHours = index ;
         });
       },
-      magnification: 1.5,
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 12,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                "${index + 1}",
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-
-                  color: Colors.red,
-                ),
-              ),
-            ),
-      ),
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   controller: _offHoursController,
+    //   onSelectedItemChanged: (value) {
+    //     setState(() {
+    //       selectedOFFHours = value;
+    //     });
+    //   },
+    //   magnification: 1.5,
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 12,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             "${index + 1}",
+    //             style: TextStyle(
+    //               fontSize: 21,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //
+    //               color: Colors.red,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 
   Widget offMinutes() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      magnification: 1.5,
-      controller: _offMinutesController,
-      onSelectedItemChanged: (value) {
+    return LoopTimePicker(
+      isMinOrSec: true,
+      textColor: Colors.red,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
         setState(() {
-          selectedOFFMin = value % 60;
+          selectedOFFMin = index ;
         });
       },
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 100000,
-        builder: (context, index) {
-          final displayIndex = index % 60;
-          return Center(
-            child: Text(
-              displayIndex.toString().padLeft(2, '0'),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.black,
-              ),
-            ),
-          );
-        },
-      ),
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   magnification: 1.5,
+    //   controller: _offMinutesController,
+    //   onSelectedItemChanged: (value) {
+    //     setState(() {
+    //       selectedOFFMin = value;
+    //     });
+    //   },
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder: (context, index) {
+    //       final displayIndex = index;
+    //       return Center(
+    //         child: Text(
+    //           displayIndex.toString().padLeft(2, '0'),
+    //           style: const TextStyle(
+    //             fontSize: 20,
+    //             fontWeight: FontWeight.w500,
+    //             fontFamily: AppConstants.poppinsFamily,
+    //             color: Colors.black,
+    //           ),
+    //         ),
+    //       );
+    //     },
+    //   ),
+    // );
   }
 
   Widget offAmPm() {
@@ -992,38 +1015,61 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget onHours() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      controller: _onHoursController,
-      onSelectedItemChanged: (value) {
+    return LoopTimePicker(
+      isMinOrSec: false,
+      textColor: Colors.green,
+      items: List.generate(12, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
         setState(() {
-          selectedONHours = value;
+          selectedONHours = index ;
         });
       },
-      magnification: 1.5,
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 12,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                "${index + 1}",
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.green,
-                ),
-              ),
-            ),
-      ),
     );
+
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   controller: _onHoursController,
+    //   onSelectedItemChanged: (value) {
+    //     setState(() {
+    //       selectedONHours = value;
+    //     });
+    //   },
+    //   magnification: 1.5,
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 12,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             "${index + 1}",
+    //             style: TextStyle(
+    //               fontSize: 21,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.green,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 
   Widget onMinutes() {
+    return LoopTimePicker(
+      isMinOrSec: true,
+      textColor: Colors.green,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+          selectedONMin = index ;
+        });
+      },
+    );
     return ListWheelScrollView.useDelegate(
       itemExtent: 45,
       perspective: 0.005,
@@ -1033,14 +1079,14 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       controller: _onMinutesController,
       onSelectedItemChanged: (value) {
         setState(() {
-          selectedOFFMin = value % 60;
+          selectedOFFMin = value ;
         });
       },
-      physics: FixedExtentScrollPhysics(),
+      physics: AlwaysScrollableScrollPhysics(),
       childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 100000,
+        childCount: 60,
         builder: (context, index) {
-          final displayIndex = index % 60;
+          final displayIndex = index;
           return Center(
             child: Text(
               displayIndex.toString().padLeft(2, '0'),
