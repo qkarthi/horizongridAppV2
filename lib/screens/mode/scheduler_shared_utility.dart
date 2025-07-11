@@ -21,6 +21,7 @@ bool isValidSchedule(String raw) {
 
 
 class LoopTimePicker extends StatelessWidget {
+  final FixedExtentScrollController controller;
   final List<String> items;
   final int initialIndex;
   final ValueChanged<int> onChanged;
@@ -31,6 +32,7 @@ class LoopTimePicker extends StatelessWidget {
 
   const LoopTimePicker({
     super.key,
+    required this.controller,
     required this.items,
     required this.initialIndex,
     required this.onChanged,
@@ -40,9 +42,9 @@ class LoopTimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = FixedExtentScrollController(
-      initialItem: items.length * 1000 + initialIndex,
-    );
+    // final controller = FixedExtentScrollController(
+    //   initialItem: items.length * 1000 + initialIndex,
+    // );
 
     return SizedBox(
       height: height ?? 150,

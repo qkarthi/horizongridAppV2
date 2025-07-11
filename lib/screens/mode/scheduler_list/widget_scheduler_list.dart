@@ -196,6 +196,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
         Expanded(
           child: ListView.builder(
+            padding: EdgeInsets.only(bottom: 100),
             itemCount: validSchedules != null ? validSchedules!.length : 0,
             physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {

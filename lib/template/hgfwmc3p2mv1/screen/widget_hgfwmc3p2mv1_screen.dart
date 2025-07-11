@@ -2241,26 +2241,28 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
     'Normal': false,
     'Auto On': false,
     'Cyclic Timer': false,
+    'Count Down': false,
     'Schedule': false,
   };
 
   Map<String, bool> toggleStates1 = {
     'Normal': false,
     'Count Down': false,
-    'Schedule': false,
+    //'Schedule': false,
   };
 
   final List<Map<String, dynamic>> options = [
     {'label': 'Normal', 'id': '0', 'icon': Icons.indeterminate_check_box_sharp},
     {'label': 'Auto On', 'id': '1', 'icon': Icons.auto_mode},
     {'label': 'Cyclic Timer', 'id': '3', 'icon': Icons.loop},
+    {'label': 'Count Down', 'id': '2', 'icon': Icons.timer},
     {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
   ];
 
   final List<Map<String, dynamic>> options1 = [
     {'label': 'Normal', 'id': '0', 'icon': Icons.indeterminate_check_box_sharp},
     {'label': 'Count Down', 'id': '2', 'icon': Icons.timer},
-    {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
+   // {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
   ];
 
   updateAutoMode(min, sec) {
@@ -2365,6 +2367,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 ? "Auto On"
                                 : operationId == "3"
                                 ? "Cyclic Timer"
+                                : operationId == "2"
+                                ? "Count Down"
                                 : operationId == "4"
                                 ? "Schedule"
                                 : "";
@@ -2432,6 +2436,29 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 onMin,
                                 offHr,
                                 offMin,
+                              );
+                            } else if (label == "Count Down") {
+                              String timePart = widget
+                                  .deviceData!
+                                  .appliances![0]
+                                  .a1![0]
+                                  .mode!
+                                  .countdown!
+                                  .substring(1); // "0005"
+
+                              // Parse minutes and seconds
+                              int hrs = int.parse(
+                                timePart.substring(0, 2),
+                              ); // "00" → 0
+                              int min = int.parse(
+                                timePart.substring(2, 4),
+                              ); // "05" → 5
+
+                              buildCountDownPopup(
+                                context,
+                                updateCountDownMode,
+                                hrs,
+                                min,
                               );
                             } else if (label == "Schedule") {
                               GoRouter.of(context)

@@ -396,7 +396,7 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
       children: [
         Column(
           children: [
-            Icon(getLogIcon(log.value!), color: getLogColor(log.value!)),
+            Icon(getLogIcon(getApplianceEventLabel(log.value!)), color: getLogColor(getApplianceEventLabel(log.value!))),
             if (showConnector)
               Container(width: 2, height: 30, color: Colors.grey.shade400),
           ],
@@ -407,8 +407,8 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
           children: [
             Text(
               getApplianceEventLabel(log.value!),
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: isDark ? Colors.white : Colors.black),
-            ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: getLogColor(getApplianceEventLabel(log.value!)))),
+
             Text(
               formatTime(log.ts!),
               style: TextStyle(color: Colors.grey),
@@ -432,17 +432,17 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
   }
 
   IconData getLogIcon(String value) {
-    if (value == "PowerOn") return Icons.flash_on;
-    if (value == "MotorOn") return Icons.power;
-    if (value == "MotorOff") return Icons.power_settings_new;
+    if (value.contains("ON")) return Icons.power;
+    if (value.contains("OFF"))return Icons.flash_on ;
+    if (value.contains("Set")) return Icons.explore;
     return Icons.info;
   }
 
   Color getLogColor(String value) {
-    if (value == "PowerOn") return Colors.orange;
-    if (value == "MotorOn") return Colors.green;
-    if (value == "MotorOff") return Colors.red;
-    return Colors.blueGrey;
+    if (value.contains("ON")) return Colors.green;
+    if (value.contains("OFF")) return Colors.red;
+    if (value.contains("Set")) return Colors.blue;
+    return Colors.yellow;
   }
 
   Map<String, List<Dlog>> groupLogsByDate(List<Dlog> logs) {

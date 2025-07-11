@@ -69,16 +69,16 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
     getThemeData();
     super.initState();
     _offHoursController = FixedExtentScrollController(
-      initialItem: selectedOFFHours,
+      initialItem: 12 * 1000 + selectedOFFHours,
     );
     _onHoursController = FixedExtentScrollController(
-      initialItem: selectedONHours,
+      initialItem: 12 * 1000 + selectedONHours,
     );
     _offMinutesController = FixedExtentScrollController(
-      initialItem: selectedOFFMin,
+      initialItem: 60 * 1000 + selectedOFFMin,
     );
     _onMinutesController = FixedExtentScrollController(
-      initialItem: selectedONMin,
+      initialItem: 60 * 1000 + selectedONMin,
     );
     _offAMPMController = FixedExtentScrollController(
       initialItem: selectedOFFAMPM,
@@ -133,19 +133,19 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         selectedDays = List<int>.from(parsed["days"]);
 
         _onHoursController = FixedExtentScrollController(
-          initialItem: selectedONHours,
+          initialItem: 12 * 1000 + selectedONHours,
         );
         _onMinutesController = FixedExtentScrollController(
-          initialItem: selectedONMin,
+          initialItem: 60 * 1000 + selectedONMin,
         );
         _onAMPMController = FixedExtentScrollController(
           initialItem: selectedONAMPM,
         );
         _offHoursController = FixedExtentScrollController(
-          initialItem: selectedOFFHours,
+          initialItem: 12 * 1000 + selectedOFFHours,
         );
         _offMinutesController = FixedExtentScrollController(
-          initialItem: selectedOFFMin,
+          initialItem: 60 * 1000 + selectedOFFMin,
         );
         _offAMPMController = FixedExtentScrollController(
           initialItem: selectedOFFAMPM,
@@ -834,6 +834,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   Widget offHours() {
     return LoopTimePicker(
+      controller: _offHoursController,
       isMinOrSec: false,
       textColor: Colors.red,
       items: List.generate(12, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
@@ -878,6 +879,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   Widget offMinutes() {
     return LoopTimePicker(
+      controller: _offMinutesController,
       isMinOrSec: true,
       textColor: Colors.red,
       items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
@@ -1016,6 +1018,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   Widget onHours() {
     return LoopTimePicker(
+      controller: _onHoursController,
       isMinOrSec: false,
       textColor: Colors.green,
       items: List.generate(12, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
@@ -1060,6 +1063,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
   Widget onMinutes() {
     return LoopTimePicker(
+      controller: _onMinutesController,
       isMinOrSec: true,
       textColor: Colors.green,
       items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]

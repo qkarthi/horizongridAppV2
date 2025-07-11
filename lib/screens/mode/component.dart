@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 
@@ -80,16 +81,16 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   void initState() {
     super.initState();
     _offHoursController = FixedExtentScrollController(
-      initialItem: widget.offHrs ?? 00,
+      initialItem: 12 * 1000 + widget.offHrs! ??  00,
     );
     _onHoursController = FixedExtentScrollController(
-      initialItem: widget.onHrs ?? 00,
+      initialItem: 12 * 1000 + widget.onHrs! ?? 00,
     );
     _offMinutesController = FixedExtentScrollController(
-      initialItem: widget.offMin ?? 00,
+      initialItem: 60 * 1000 + widget.offMin! ?? 00,
     );
     _onMinutesController = FixedExtentScrollController(
-      initialItem: widget.onMin ?? 00,
+      initialItem: 60 * 1000 + widget.onMin! ?? 00,
     );
     getThemeData();
   }
@@ -337,6 +338,19 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   }
 
   Widget offHours() {
+    return LoopTimePicker(
+      controller: _offHoursController,
+      isMinOrSec: false,
+      textColor: Colors.red,
+      items: List.generate(24, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
+    );
+
     return ListWheelScrollView.useDelegate(
       itemExtent: 45,
       perspective: 0.005,
@@ -365,87 +379,123 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   }
 
   Widget offMinutes() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      magnification: 1.5,
+    return LoopTimePicker(
       controller: _offMinutesController,
-      onSelectedItemChanged: (value) {},
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.red.shade800,
-                ),
-              ),
-            ),
-      ),
+      isMinOrSec: true,
+      textColor: Colors.red,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   magnification: 1.5,
+    //   controller: _offMinutesController,
+    //   onSelectedItemChanged: (value) {},
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             index < 10 ? "0$index" : "$index",
+    //             style: TextStyle(
+    //               fontSize: 20,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.red.shade800,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 
   Widget onHours() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
+    return LoopTimePicker(
       controller: _onHoursController,
-      onSelectedItemChanged: (value) {},
-      magnification: 1.5,
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 23,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.green.shade800,
-                ),
-              ),
-            ),
-      ),
+      isMinOrSec: false,
+      textColor: Colors.green.shade800,
+      items: List.generate(24, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   controller: _onHoursController,
+    //   onSelectedItemChanged: (value) {},
+    //   magnification: 1.5,
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 23,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             "$index",
+    //             style: TextStyle(
+    //               fontSize: 20,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.green.shade800,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 
   Widget onMinutes() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      magnification: 1.5,
+    return LoopTimePicker(
       controller: _onMinutesController,
-      onSelectedItemChanged: (value) {},
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.green.shade800,
-                ),
-              ),
-            ),
-      ),
+      isMinOrSec: true,
+      textColor: Colors.green.shade800,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   magnification: 1.5,
+    //   controller: _onMinutesController,
+    //   onSelectedItemChanged: (value) {},
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             index < 10 ? "0$index" : "$index",
+    //             style: TextStyle(
+    //               fontSize: 20,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.green.shade800,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 }
 
@@ -486,10 +536,10 @@ class _AutoModeState extends State<AutoMode> {
   void initState() {
     super.initState();
     _autoModeMinController = FixedExtentScrollController(
-      initialItem: widget.min ?? 00,
+      initialItem: 60 * 1000 + widget.min! ?? 00,
     );
     _autoModeSecController = FixedExtentScrollController(
-      initialItem: widget.sec ?? 00,
+      initialItem: 60 * 1000 + widget.sec! ?? 00,
     );
     getThemeData();
   }
@@ -682,59 +732,84 @@ class _AutoModeState extends State<AutoMode> {
   }
 
   Widget autoMin() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
+    return LoopTimePicker(
       controller: _autoModeMinController,
-      onSelectedItemChanged: (value) {},
-      magnification: 1.5,
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-      ),
+      isMinOrSec: true,
+      textColor: Colors.black,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   controller: _autoModeMinController,
+    //   onSelectedItemChanged: (value) {},
+    //   magnification: 1.5,
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             index < 10 ? "0$index" : "$index",
+    //             style: TextStyle(
+    //               fontSize: 20,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.black,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 
   Widget autoSeconds() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      magnification: 1.5,
+    return LoopTimePicker(
       controller: _autoModeSecController,
-      onSelectedItemChanged: (value) {},
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder:
-            (context, index) => Center(
-              child: Text(
-                index < 10 ? "0$index" : "$index",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-      ),
+      isMinOrSec: true,
+      textColor: Colors.black,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   magnification: 1.5,
+    //   controller: _autoModeSecController,
+    //   onSelectedItemChanged: (value) {},
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder:
+    //         (context, index) => Center(
+    //           child: Text(
+    //             index < 10 ? "0$index" : "$index",
+    //             style: TextStyle(
+    //               fontSize: 20,
+    //               fontWeight: FontWeight.w500,
+    //               fontFamily: AppConstants.poppinsFamily,
+    //               color: Colors.black,
+    //             ),
+    //           ),
+    //         ),
+    //   ),
+    // );
   }
 }
 
@@ -782,10 +857,10 @@ class _CountDownTimerState extends State<CountDownTimer> {
   void initState() {
     super.initState();
     _countDownHrController = FixedExtentScrollController(
-      initialItem: widget.hrs ?? 00,
+      initialItem: 60 * 1000 + widget.hrs! ?? 00,
     );
     _countDownMinController = FixedExtentScrollController(
-      initialItem: widget.min ?? 00,
+      initialItem:60 * 1000 + widget.min! ?? 00,
     );
     getThemeData();
   }
@@ -965,63 +1040,87 @@ class _CountDownTimerState extends State<CountDownTimer> {
   }
 
   Widget countDownMin() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
+    return LoopTimePicker(
       controller: _countDownHrController,
-      onSelectedItemChanged: (value) {},
-      magnification: 1.5,
-      physics: AlwaysScrollableScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder: (context, index) {
-          final displayIndex = index;
-          return Center(
-            child: Text(
-              displayIndex.toString(),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.black,
-              ),
-            ),
-          );
-        },
-      ),
+      isMinOrSec: true,
+      textColor: Colors.black,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   controller: _countDownHrController,
+    //   onSelectedItemChanged: (value) {},
+    //   magnification: 1.5,
+    //   physics: AlwaysScrollableScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder: (context, index) {
+    //       final displayIndex = index;
+    //       return Center(
+    //         child: Text(
+    //           displayIndex.toString(),
+    //           style: const TextStyle(
+    //             fontSize: 20,
+    //             fontWeight: FontWeight.w500,
+    //             fontFamily: AppConstants.poppinsFamily,
+    //             color: Colors.black,
+    //           ),
+    //         ),
+    //       );
+    //     },
+    //   ),
+    // );
   }
 
   Widget countDownSeconds() {
-    return ListWheelScrollView.useDelegate(
-      itemExtent: 45,
-      perspective: 0.005,
-      diameterRatio: 0.5,
-      useMagnifier: true,
-      magnification: 1.5,
+    return LoopTimePicker(
       controller: _countDownMinController,
-      onSelectedItemChanged: (value) {},
-      physics: FixedExtentScrollPhysics(),
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: 60,
-        builder: (context, index) {
-          final displayIndex = index;
-          return Center(
-            child: Text(
-              displayIndex.toString(),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.black,
-              ),
-            ),
-          );
-        },
-      ),
+      isMinOrSec: true,
+      textColor: Colors.black,
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
+      initialIndex: 0, // Start at "00"
+      onChanged: (index) {
+        setState(() {
+
+        });
+      },
     );
+    // return ListWheelScrollView.useDelegate(
+    //   itemExtent: 45,
+    //   perspective: 0.005,
+    //   diameterRatio: 0.5,
+    //   useMagnifier: true,
+    //   magnification: 1.5,
+    //   controller: _countDownMinController,
+    //   onSelectedItemChanged: (value) {},
+    //   physics: FixedExtentScrollPhysics(),
+    //   childDelegate: ListWheelChildBuilderDelegate(
+    //     childCount: 60,
+    //     builder: (context, index) {
+    //       final displayIndex = index;
+    //       return Center(
+    //         child: Text(
+    //           displayIndex.toString(),
+    //           style: const TextStyle(
+    //             fontSize: 20,
+    //             fontWeight: FontWeight.w500,
+    //             fontFamily: AppConstants.poppinsFamily,
+    //             color: Colors.black,
+    //           ),
+    //         ),
+    //       );
+    //     },
+    //   ),
+    // );
   }
 }
 
