@@ -123,7 +123,6 @@ class _DeviceTemplateHGFWMC3P2MV1DetailsState extends State<DeviceTemplateHGFWMC
               });
             }
             if (state is GetDeviceOfflineCheckErrorState) {
-              log(state.error.toString());
               setState(() {
                 deviceOnline = false;
               });

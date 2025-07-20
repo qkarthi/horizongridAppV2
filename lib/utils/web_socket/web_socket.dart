@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'package:rxdart/rxdart.dart';
 import '../shared_preference.dart';
@@ -8,10 +9,16 @@ class WebsocketPool {
   static final Map<String, WebsocketManager> _instances = {};
 
   static WebsocketManager getInstance(String id, Map<String, dynamic>? firstMsg) {
-    return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
-  }
+      if (_instances.containsKey(id)) {
+        log(id);
+        return _instances[id]!;
+      } else {
+        return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
+      }
+    }
 
-  static void disposeInstance(String id) {
+
+  static void  disposeInstance(String id) {
     if (_instances.containsKey(id)) {
       _instances[id]!.dispose();
       _instances.remove(id);

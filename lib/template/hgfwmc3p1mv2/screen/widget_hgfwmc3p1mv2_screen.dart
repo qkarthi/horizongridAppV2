@@ -186,8 +186,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
     if (state is GetDeviceOfflineCheckErrorState) {
-      log(state.error.toString() + "error");
-
       setState(() {
         deviceOnline = false;
       });

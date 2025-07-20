@@ -166,8 +166,6 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
     if (state is GetDeviceOfflineCheckLoadedState) {
-      log("${state.checkResponse.value}error");
-
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
       });

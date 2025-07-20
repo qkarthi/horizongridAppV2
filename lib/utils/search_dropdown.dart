@@ -473,8 +473,6 @@ class _DropDownTextFieldState extends State<DropDownTextField>
     }
     _cnt.clear();
     if (widget.isMultiSelection) {
-      log("ssss1");
-
       if (widget.multiController != null) {
         widget.multiController!.clearDropDown();
       }

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,7 +24,6 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
-
 import '../../../model/device/raw_dynamic_request.dart';
 import '../../../screens/mode/component.dart';
 import '../../../screens/mode/scheduler_shared_utility.dart';
@@ -68,6 +66,9 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
       ConnectionStatusSingleton.getInstance();
   BuildContext? deviceBlocContext;
 
+  late final AppLifecycleListener _listener;
+  WebsocketManager? socket;
+
   @override
   void initState() {
     device1Running = widget.device1Running;
@@ -76,8 +77,59 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 
     getThemeData();
     checkNetwork();
+    handleAppCycleState();
     super.initState();
   }
+
+
+  handleAppCycleState(){
+    _listener = AppLifecycleListener(
+      onResume: () => _handleTransition('resume'),
+      onInactive: () => _handleTransition('inactive'),
+      onPause: () => _handleTransition('pause'),
+      onDetach: () => _handleTransition('detach'),
+    );
+
+  }
+
+
+
+  void _handleTransition(String name) {
+      log(name+"name");
+    if(name == "resume"){
+      getThemeData();
+    }
+    else{
+      WebsocketPool.disposeInstance( deviceData!.id!);
+    }
+  }
+
+  void initializeWebSocket() async {
+
+    Map<String,dynamic> data=
+    {
+      deviceData!.id!: {
+        "TIME_SERIES": [
+          "a1sta",
+          "a1st",
+          "a2sta",
+          "a2st",
+          "volr",
+          "voly",
+          "volb",
+          "curb",
+          "cury",
+          "curr",
+          "curd",
+          "cure",
+          "curf",
+        ],
+      },
+    };
+    socket =WebsocketPool.getInstance(deviceData!.id!, data);
+    socket!.initialize();
+  }
+
 
   void checkNetwork() async {
     connectivity.connectionChangeSubject.listen((event) {
@@ -141,6 +193,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   }
 
   getThemeData() async {
+    if(mounted){
     DeviceONOFF request = DeviceONOFF(
       method: "checkStatus",
       params: {},
@@ -158,6 +211,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     setState(() {
       themeChangeModeData = themeMode ?? "3";
     });
+    }
   }
 
   @override
@@ -202,6 +256,10 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
       });
+      if(deviceOnline!) {
+        log("subash");
+        initializeWebSocket();
+      }
 
       BlocProvider.of<DeviceBloc>(
         context,
@@ -490,6 +548,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   }
 
   void listenWebSocket() async {
+    log("listenWebSocket");
     vr = deviceData!.voltage!.r;
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
@@ -500,28 +559,28 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       hvTh: deviceData!.voltage!.hvTh!,
       lvTh: deviceData!.voltage!.lvTh!,
     );
-    Map<String,dynamic> data=
-    {
-      deviceData!.id!: {
-        "TIME_SERIES": [
-          "a1sta",
-          "a1st",
-          "a2sta",
-          "a2st",
-          "volr",
-          "voly",
-          "volb",
-          "curb",
-          "cury",
-          "curr",
-          "curd",
-          "cure",
-          "curf",
-        ],
-      },
-    };
-     socket =WebsocketPool.getInstance(deviceData!.id!, data);
-    socket!.initialize();
+    // Map<String,dynamic> data=
+    // {
+    //   deviceData!.id!: {
+    //     "TIME_SERIES": [
+    //       "a1sta",
+    //       "a1st",
+    //       "a2sta",
+    //       "a2st",
+    //       "volr",
+    //       "voly",
+    //       "volb",
+    //       "curb",
+    //       "cury",
+    //       "curr",
+    //       "curd",
+    //       "cure",
+    //       "curf",
+    //     ],
+    //   },
+    // };
+     socket =WebsocketPool.getInstance(deviceData!.id!,{});
+    //socket!.initialize();
     socket!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
@@ -700,6 +759,10 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
+    }
+
+    if(state is GetDeviceOfflineCheckLoadedState){
+      listenWebSocket();
     }
   }
 
@@ -1422,7 +1485,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       current = Current(r: cr, y: cy, b: cb);
     });
 
-    log(current!.toJson().toString());
     deviceData = DeviceHGWC3P2MV1(
       id: deviceData!.id,
       priority: deviceData!.priority,

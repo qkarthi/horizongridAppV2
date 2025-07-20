@@ -143,8 +143,6 @@ class APIWeb {
         );
         dynamic body = await response.stream.bytesToString();
         dynamic res;
-        log(body.toString());
-        log(response.statusCode.toString() + "Response");
         Map<String, dynamic> responseJson = {};
         if (body.toString().isNotEmpty) {
           responseJson = jsonDecode(body);

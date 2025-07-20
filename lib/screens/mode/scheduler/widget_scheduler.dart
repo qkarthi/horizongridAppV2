@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -7,7 +6,6 @@ import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/template/model/scheduler_response.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
-
 import '../../../bloc/device/device_bloc.dart';
 import '../../../bloc/device/device_event.dart';
 import '../../../bloc/device/device_state.dart';
@@ -372,7 +370,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
-            log(controller.selectedItem.toString());
             controller.jumpToItem(controller.selectedItem + 1);
           },
           child: Icon(Icons.keyboard_arrow_up, color: color),
@@ -501,8 +498,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
     final newOnTime = getMinutes(newData["onHour"], newData["onMin"]);
     final newOffTime = getMinutes(newData["offHour"], newData["offMin"]);
 
-    log(newOnTime.toString());
-    log(newOffTime.toString());
 
     // ✅ C1: onTime should be less than offTime
     if (newOnTime >= newOffTime) return false;
@@ -573,7 +568,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   Widget submitButton() {
     return InkWell(
       onTap: () {
-        log(_onHoursController.selectedItem.toString());
         log(selectedONHours.toString());
 
         if (selectedDays!.isEmpty) {
@@ -597,7 +591,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           selectedDays: selectedDays,
         );
 
-        log(encodedString.toString());
 
         bool isValid = validateNewSchedule(
           newSchedule: encodedString,

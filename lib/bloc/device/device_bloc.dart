@@ -65,7 +65,6 @@ void deviceEdit(DeviceEditEvent event, Emitter<DeviceState> emit) async {
     if (data is ErrorModel) {
       emit(DeviceEditErrorState(data.message!));
     } else {
-      log("deviceEdit");
       emit(DeviceEditLoadedState(data, event.index!));
     }
   } catch (ex) {

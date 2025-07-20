@@ -117,7 +117,6 @@ class _SchedulerListState extends State<SchedulerList>
                 reloadIndex++;
               });
 
-              log(reloadIndex.toString());
               scheduler = state.resp;
 
               validSchedules = Map.fromEntries(
