@@ -88,7 +88,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
     );
 
     deviceId = widget.scheduleData!.data['deviceId'];
-    is2motor = widget.scheduleData!.data['is2motor'];
+    //is2motor = widget.scheduleData!.data['is2motor'];
     deviceName1 = widget.scheduleData!.data['deviceName1'];
     deviceName2 = widget.scheduleData!.data['deviceName2'];
 

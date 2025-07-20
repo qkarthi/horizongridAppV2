@@ -21,7 +21,7 @@ bool checkDark(themeChangeModeData, context) {
 }
 
 getColorForDarkTheme(isDark) {
-  return isDark ? Colors.black : Colors.white;
+  return isDark ? Colors.black : Colors.black;
 }
 
 //region Cyclic Timer Pick---------------------------------------
