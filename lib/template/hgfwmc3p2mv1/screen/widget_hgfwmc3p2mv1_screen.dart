@@ -69,19 +69,6 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   late final AppLifecycleListener _listener;
   WebsocketManager? socket;
 
-  @override
-  void initState() {
-    device1Running = widget.device1Running;
-    device2Running = widget.device2Running;
-    deviceData = widget.deviceData;
-
-    getThemeData();
-    checkNetwork();
-    handleAppCycleState();
-    super.initState();
-  }
-
-
   handleAppCycleState(){
     _listener = AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
@@ -95,14 +82,28 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 
 
   void _handleTransition(String name) {
-      log(name+"name");
     if(name == "resume"){
       getThemeData();
     }
-    else{
-      WebsocketPool.disposeInstance( deviceData!.id!);
-    }
+    // else{
+    //   WebsocketPool.disposeInstance( deviceData!.id!);
+    // }
   }
+
+
+  @override
+  void initState() {
+    device1Running = widget.device1Running;
+    device2Running = widget.device2Running;
+    deviceData = widget.deviceData;
+
+    getThemeData();
+    checkNetwork();
+    handleAppCycleState();
+    super.initState();
+  }
+
+
 
   void initializeWebSocket() async {
 
@@ -548,7 +549,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   }
 
   void listenWebSocket() async {
-    log("listenWebSocket");
     vr = deviceData!.voltage!.r;
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
@@ -580,7 +580,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     //   },
     // };
      socket =WebsocketPool.getInstance(deviceData!.id!,{});
-    //socket!.initialize();
     socket!.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
@@ -3686,7 +3685,7 @@ class CompactCountDownTable extends StatelessWidget {
     ); // "05" → 5
 
 
-    String timePart2 = deviceData!
+    String timePart2 = deviceData !
         .appliances![0]
         .a2![0]
         .mode!

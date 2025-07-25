@@ -83,6 +83,28 @@ class _WidgetDeviceListDashboardScreenState
   BuildContext? deviceBlocContext;
   BuildContext? authBlocContext;
 
+  //App State Functions
+
+  late final AppLifecycleListener _listener;
+
+  handleAppCycleState(){
+    _listener = AppLifecycleListener(
+      onResume: () => _handleTransition('resume'),
+      onInactive: () => _handleTransition('inactive'),
+      onPause: () => _handleTransition('pause'),
+      onDetach: () => _handleTransition('detach'),
+    );
+
+  }
+
+
+
+  void _handleTransition(String name) {
+    if(name == "resume"){
+      getThemeData();
+    }
+  }
+
   @override
   void initState() {
     getThemeData();
