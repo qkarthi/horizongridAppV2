@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
 
 
 //Device Text
@@ -215,6 +216,250 @@ AlertDialog buildDialog(
 
 
 
+
+// Motor Issue Builder
+Widget issueBuilder(isWarning, icon, issueType,bool _visible) {
+  return Column(
+    children: [
+      isWarning
+          ? AnimatedOpacity(
+        opacity: _visible ? 1.0 : 0.0,
+        duration: const Duration(milliseconds: 500),
+        child: Container(
+          width: 55,
+          height: 55,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.red, width: 2),
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              icon,
+              colorFilter: ColorFilter.mode(
+                isWarning ? Colors.red : Colors.grey,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
+      )
+          : Container(
+        width: 55,
+        height: 55,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.all(Radius.circular(100)),
+        ),
+        child: Center(
+          child: SvgPicture.asset(
+            icon,
+            colorFilter: ColorFilter.mode(
+              isWarning ? Colors.red : Colors.grey,
+              BlendMode.srcIn,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        issueType.toUpperCase(),
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: isWarning ? Colors.red : Colors.grey,
+          fontSize: 9,
+        ),
+      ),
+      SizedBox(height: 10),
+    ],
+  );
+}
+
+
+
+// Current Builder
+Widget deviceCurrentBuilder({
+  Color? bgColor,
+  String? current,
+  String? title,
+}) {
+  return Container(
+    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+    decoration: BoxDecoration(
+      color: Colors.grey.shade200,
+      border: Border.all(color: Colors.grey.shade200, width: 1),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 5),
+          child: Text(
+            "${title!}:",
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              fontFamily: AppConstants.poppinsFamily,
+              color: bgColor,
+              fontSize: 20,
+            ),
+          ),
+        ),
+
+        Text(
+          "$current ",
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontFamily: AppConstants.poppinsFamily,
+            color: Colors.black,
+            fontSize: 20,
+          ),
+        ),
+        Text(
+          " A",
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontFamily: AppConstants.poppinsFamily,
+            color: Colors.black,
+            fontSize: 14,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+
+//Voltage Builder
+Widget deviceVoltageBuilder({
+  Color? bgColor,
+  String? voltage,
+  String? title,
+}) {
+  return Container(
+    padding: EdgeInsets.symmetric(vertical: 15),
+    decoration: BoxDecoration(
+      color: Colors.grey.shade100,
+      borderRadius: const BorderRadius.all(Radius.circular(10)),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title.toString(),
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontFamily: AppConstants.poppinsFamily,
+            color: bgColor,
+            fontSize: 25,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '${double.parse(voltage!).ceilToDouble().toInt()}',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontFamily: AppConstants.poppinsFamily,
+                  color: Colors.black,
+                  fontSize: 25,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 3.0),
+                child: Text(
+                  ' V',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppConstants.poppinsFamily,
+                    color: Colors.black,
+                    fontSize: 17,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+//Tab Title for All Template
+Widget buildTabTitle({String? title,int? index,int?selectedIndex,bool? isDark,required VoidCallback onPress  }) {
+  return Expanded(
+    child: InkWell(
+      onTap: onPress,
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color:
+          selectedIndex == index
+              ? isDark!
+              ? CustomColors.darkPrimaryBG
+              : CustomColors.primaryColor
+              : isDark!
+              ? CustomColors.darkPrimaryColor
+              : CustomColors.containerBG,
+          borderRadius: BorderRadius.all(Radius.circular(50)),
+        ),
+        child: Center(
+          child: Text(
+            title!,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color:
+              selectedIndex == index
+                  ? isDark!
+                  ? CustomColors.primaryColor
+                  : CustomColors.containerBG
+                  : isDark!
+                  ? Colors.white
+                  : Colors.black,
+              fontSize: 15,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+
+
+//Device Offline Msg and Navigation Button
+Widget deviceOfflineMsg(context) {
+  return SizedBox(
+    width: MediaQuery.of(context).size.width,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          "Device offline detected, Waiting for acknowledgement 15 mins",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppConstants.poppinsFamily,
+            fontWeight: FontWeight.w500,
+            fontSize: 20,
+            color: Colors.red,
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context, 1);
+          },
+          child: Text("Go Back"),
+        ),
+      ],
+    ),
+  );
+}
 
 
 

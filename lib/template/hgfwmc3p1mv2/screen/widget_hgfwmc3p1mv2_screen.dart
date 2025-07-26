@@ -198,7 +198,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
             ? deviceOnline != null
                 ? deviceOnline!
                     ? buildDeviceDetailsTab()
-                    : deviceOfflineMsg()
+                    : deviceOfflineMsg(context)
                 : Container()
             : internetConnectError(context);
       },
@@ -277,11 +277,17 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  buildTabTitle("Control", 0),
+                  buildTabTitle(title: "Control", index: 0,selectedIndex: selectedIndex,isDark: isDark,onPress: (){
+                    tabChange(0);
+                  }),
                   const SizedBox(width: 5),
-                  buildTabTitle("Mode", 1),
+                  buildTabTitle(title: "Mode", index: 1,selectedIndex: selectedIndex,isDark: isDark,onPress: (){
+                    tabChange(1);
+                  }),
                   const SizedBox(width: 5),
-                  buildTabTitle("Settings", 2),
+                  buildTabTitle(title: "Settings", index: 2,selectedIndex: selectedIndex,isDark: isDark,onPress: (){
+                    tabChange(2);
+                  }),
                 ],
               ),
             ),
@@ -303,47 +309,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     );
   }
 
-  Widget buildTabTitle(String title, index) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          tabChange(index);
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color:
-                selectedIndex == index
-                    ? isDark
-                        ? CustomColors.darkPrimaryBG
-                        : CustomColors.primaryColor
-                    : isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color:
-                    selectedIndex == index
-                        ? isDark
-                            ? CustomColors.primaryColor
-                            : CustomColors.containerBG
-                        : isDark
-                        ? Colors.white
-                        : Colors.black,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget buildTabControl() {
     return DeviceControlTab(
@@ -373,33 +338,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     );
   }
 
-  Widget deviceOfflineMsg() {
-    return SizedBox(
-      width: MediaQuery.of(context).size.width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            "Device offline detected, Waiting for acknowledgement 15 mins",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: AppConstants.poppinsFamily,
-              fontWeight: FontWeight.w500,
-              fontSize: 20,
-              color: Colors.red,
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, 1);
-            },
-            child: Text("Go Back"),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 //Device On,Off functions tab
@@ -524,7 +462,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        if (socket!.isConnected() != null && socket!.isConnected()!) {
+        if (socket!.isConnected()) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -540,7 +478,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-            socket!.isConnected() != null ? socket!.isConnected()! : false;
+            socket!.isConnected() != null ? socket!.isConnected() : false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -632,7 +570,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       rtc: deviceData!.rtc,
       lastActive: deviceData!.lastActive,
     );
-    deviceData!.appliances![0]!.a1![0].current = current;
+    deviceData!.appliances![0].a1![0].current = current;
     if (mounted) {
       setState(() {
         deviceData;
@@ -769,19 +707,17 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   current:
                       deviceData != null &&
                               deviceData != null &&
-                              deviceData!.appliances![0] != null &&
-                              deviceData!.appliances![0].a1![0] != null &&
-                              deviceData!.appliances![0].a1![0]!.current !=
+                              deviceData!.appliances![0].a1![0].current !=
                                   null &&
-                              deviceData!.appliances![0].a1![0]!.current!.r !=
+                              deviceData!.appliances![0].a1![0].current!.r !=
                                   null &&
                               deviceData!
                                   .appliances![0]
-                                  .a1![0]!
+                                  .a1![0]
                                   .current!
                                   .r!
                                   .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0]!.current!.r
+                          ? deviceData!.appliances![0].a1![0].current!.r
                               .toString()
                           : "0",
                 ),
@@ -795,19 +731,17 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   current:
                       deviceRunning &&
                               deviceData != null &&
-                              deviceData!.appliances![0] != null &&
-                              deviceData!.appliances![0].a1![0] != null &&
-                              deviceData!.appliances![0].a1![0]!.current !=
+                              deviceData!.appliances![0].a1![0].current !=
                                   null &&
-                              deviceData!.appliances![0].a1![0]!.current!.y !=
+                              deviceData!.appliances![0].a1![0].current!.y !=
                                   null &&
                               deviceData!
                                   .appliances![0]
-                                  .a1![0]!
+                                  .a1![0]
                                   .current!
                                   .y!
                                   .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0]!.current!.y
+                          ? deviceData!.appliances![0].a1![0].current!.y
                               .toString()
                           : "0",
                 ),
@@ -820,19 +754,17 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   bgColor: Colors.blue,
                   current:
                       deviceData != null &&
-                              deviceData!.appliances![0] != null &&
-                              deviceData!.appliances![0].a1![0] != null &&
-                              deviceData!.appliances![0].a1![0]!.current !=
+                              deviceData!.appliances![0].a1![0].current !=
                                   null &&
-                              deviceData!.appliances![0].a1![0]!.current!.b !=
+                              deviceData!.appliances![0].a1![0].current!.b !=
                                   null &&
                               deviceData!
                                   .appliances![0]
-                                  .a1![0]!
+                                  .a1![0]
                                   .current!
                                   .b!
                                   .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0]!.current!.b
+                          ? deviceData!.appliances![0].a1![0].current!.b
                               .toString()
                           : "0",
                 ),
@@ -844,148 +776,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  Widget deviceVoltageBuilder({
-    Color? bgColor,
-    String? voltage,
-    String? title,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 15),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title.toString(),
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: bgColor,
-              fontSize: 25,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  '${double.parse(voltage!).ceilToDouble().toInt()}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontFamily: AppConstants.poppinsFamily,
-                    color: Colors.black,
-                    fontSize: 25,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 3.0),
-                  child: Text(
-                    ' V',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppConstants.poppinsFamily,
-                      color: Colors.black,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget deviceCurrentBuilder({
-    Color? bgColor,
-    String? current,
-    String? title,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 5, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        border: Border.all(color: Colors.grey.shade200, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 3.0),
-            child: Text(
-              '$title : ',
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.grey.shade700,
-                fontSize: 17,
-              ),
-            ),
-          ),
 
-          Text(
-            current.toString(),
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 25,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildTabTitle(String title, index) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          tabChange(index);
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color:
-                selectedIndex == index
-                    ? isDark!
-                        ? CustomColors.darkPrimaryBG
-                        : CustomColors.primaryColor
-                    : isDark!
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color:
-                    selectedIndex == index
-                        ? isDark!
-                            ? CustomColors.primaryColor
-                            : CustomColors.containerBG
-                        : isDark!
-                        ? Colors.white
-                        : Colors.black,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget buildTabMotor1() {
     return DeviceControlMotorDetails(
@@ -1097,13 +889,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   void listenWebSocket() async {
     var socket = WebsocketPool.getInstance(deviceData!.id!, {});
 
-    socket!.websocketSubject.listen((event) {
+    socket.websocketSubject.listen((event) {
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        if (socket!.isConnected() != null && socket!.isConnected()!) {
+        if (socket.isConnected()) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -1116,10 +908,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       }
     });
 
-    socket!.websocketErrorSubject.listen((event) {
+    socket.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-            socket!.isConnected() != null ? socket!.isConnected()! : false;
+            socket.isConnected() != null ? socket.isConnected() : false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -1303,34 +1095,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () async {
                   motorONOFF(turnOnMotor: true,buildContext: buildContext);
-
-                  // if (deviceData!.appliances![0].a1![0].dryrunTh != "1" &&
-                  //     deviceData!.voltage?.hvTh != '1' &&
-                  //     deviceData!.voltage?.lvTh != '1' &&
-                  //     deviceData!.appliances![0].a1![0].overloadTh != "1") {
-                  //   if (socketConnected) {
-                  //     if (deviceRunning == false) {
-                  //       DeviceONOFF request = DeviceONOFF(
-                  //         method: "a1On",
-                  //         params: true,
-                  //         persistent: false,
-                  //         timeout: 5000,
-                  //       );
-                  //
-                  //       _showTurnOnDialog(context, request);
-                  //     }
-                  //   } else {
-                  //     Fluttertoast.showToast(
-                  //       msg: "Something went wrong, please try again later",
-                  //     );
-                  //   }
-                  // } else {
-                  //   Fluttertoast.showToast(
-                  //     msg:
-                  //         "Unable to operate motor. Check if sufficient water or voltage or current are available",
-                  //   );
-                  // }
-                },
+                  },
                 child: Column(
                   children: [
                     SizedBox(height: 140, child: onSwitch(deviceRunning: deviceRunning)),
@@ -1369,7 +1134,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         if (deviceRunning == !turnOnMotor!) {
           DeviceONOFF request = DeviceONOFF(
             method: "a1On",
-            params: turnOnMotor!,
+            params: turnOnMotor,
             persistent: false,
             timeout: 5000,
           );
@@ -1377,7 +1142,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             BlocProvider.of<DeviceBloc>(
               widget.blocContext,
             ).add(ShowDeviceAuthLoaderEvent(true));
-            Navigator.of(context!).pop();
+            Navigator.of(context).pop();
 
             await Future.delayed(Duration(seconds: 1), () {});
 
@@ -1465,57 +1230,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     );
   }
 
-  Widget deviceCurrentBuilder({
-    Color? bgColor,
-    String? current,
-    String? title,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        border: Border.all(color: Colors.grey.shade200, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 5),
-            child: Text(
-              "${title!}:",
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: bgColor,
-                fontSize: 20,
-              ),
-            ),
-          ),
 
-          Text(
-            "$current ",
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 20,
-            ),
-          ),
-          Text(
-            " A",
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   //ISSUES Widgets
 
@@ -1528,74 +1243,21 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           deviceData!.appliances![0].a1![0].dryrunTh == "1",
           "assets/images/water.svg",
           'Dry run',
+            _visible
         ),
         issueBuilder(
           widget.deviceData!.voltage?.hvTh == '1' ||
               widget.deviceData!.voltage?.lvTh == '1',
           "assets/images/thunder.svg",
           'Voltage',
+            _visible
         ),
         issueBuilder(
           deviceData!.appliances![0].a1![0].overloadTh == "1",
           "assets/images/overloaded.svg",
           'Low Power',
+          _visible
         ),
-      ],
-    );
-  }
-
-  Widget issueBuilder(isWarning, icon, issueType) {
-    return Column(
-      children: [
-        isWarning
-            ? AnimatedOpacity(
-              opacity: _visible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 500),
-              child: Container(
-                width: 55,
-                height: 55,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.red, width: 2),
-                ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    icon,
-                    colorFilter: ColorFilter.mode(
-                      isWarning ? Colors.red : Colors.grey,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ),
-            )
-            : Container(
-              width: 55,
-              height: 55,
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.all(Radius.circular(100)),
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  icon,
-                  colorFilter: ColorFilter.mode(
-                    isWarning ? Colors.red : Colors.grey,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-            ),
-        const SizedBox(height: 10),
-        Text(
-          issueType.toUpperCase(),
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isWarning ? Colors.red : Colors.grey,
-            fontSize: 9,
-          ),
-        ),
-        SizedBox(height: 10),
       ],
     );
   }
@@ -2481,7 +2143,7 @@ class CompactScheduleTable extends StatelessWidget {
   final Map<String, String> schedulerMap;
   DeviceHGWC3P1MV2 deviceData;
 
-  CompactScheduleTable({required this.schedulerMap, required this.deviceData});
+  CompactScheduleTable({super.key, required this.schedulerMap, required this.deviceData});
 
   // final Map<String, String> scheduleStrings = {
   //   "S1": "z1a10700090011001",
@@ -2739,7 +2401,7 @@ class CompactScheduleTable extends StatelessWidget {
 class CompactAutoOnTable extends StatelessWidget {
   DeviceHGWC3P1MV2 deviceData;
 
-  CompactAutoOnTable({required this.deviceData});
+  CompactAutoOnTable({super.key, required this.deviceData});
 
   String formatTime(TimeOfDay time) {
     final now = DateTime.now();
@@ -2749,7 +2411,7 @@ class CompactAutoOnTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String timePart = deviceData!.appliances![0].a1![0].mode!.autoDelay!
+    String timePart = deviceData.appliances![0].a1![0].mode!.autoDelay!
         .substring(1); // "0005"
 
     // Parse minutes and seconds
@@ -2872,7 +2534,7 @@ class CompactAutoOnTable extends StatelessWidget {
 class CompactCyclicTimerTable extends StatelessWidget {
   DeviceHGWC3P1MV2 deviceData;
 
-  CompactCyclicTimerTable({required this.deviceData});
+  CompactCyclicTimerTable({super.key, required this.deviceData});
 
   String formatTime(TimeOfDay time) {
     final now = DateTime.now();
@@ -2882,7 +2544,7 @@ class CompactCyclicTimerTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String timePart = deviceData!.appliances![0].a1![0].mode!.cyclic!.substring(
+    String timePart = deviceData.appliances![0].a1![0].mode!.cyclic!.substring(
       1,
     ); // Remove 'z'
 
@@ -3026,7 +2688,7 @@ class CompactCyclicTimerTable extends StatelessWidget {
 class CompactCountDownTable extends StatelessWidget {
   DeviceHGWC3P1MV2 deviceData;
 
-  CompactCountDownTable({required this.deviceData});
+  CompactCountDownTable({super.key, required this.deviceData});
 
   String formatTime(TimeOfDay time) {
     final now = DateTime.now();
@@ -3037,8 +2699,8 @@ class CompactCountDownTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String timePart =
-        deviceData!.appliances![0].a1![0].mode!.countdown != null
-            ? deviceData!.appliances![0].a1![0].mode!.countdown!.substring(1)
+        deviceData.appliances![0].a1![0].mode!.countdown != null
+            ? deviceData.appliances![0].a1![0].mode!.countdown!.substring(1)
             : "0000"; // "0005"
 
     // Parse minutes and seconds

@@ -172,7 +172,7 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
         return internetConnected
             ? deviceOnline != null?  deviceOnline!
                 ? buildDeviceDetailsTab()
-                : deviceOfflineMsg():Container()
+                : deviceOfflineMsg(context):Container()
             : internetConnectError(context);
       },
     );
@@ -247,11 +247,15 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  buildTabTitle("Control", 0),
+                  buildTabTitle(title: "Control", index: 0,selectedIndex: selectedIndex,isDark: isDark,onPress: (){
+                    tabChange(0);
+                  }),
                   const SizedBox(width: 5),
                   // buildTabTitle("Mode", 1),
                   // const SizedBox(width: 5),
-                  buildTabTitle("Settings", 1),
+                  buildTabTitle(title: "Settings", index: 1,selectedIndex: selectedIndex,isDark: isDark,onPress: (){
+                    tabChange(1);
+                  }),
                 ],
               ),
             ),
@@ -274,47 +278,6 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
     );
   }
 
-  Widget buildTabTitle(String title, index) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          tabChange(index);
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color:
-                selectedIndex == index
-                    ? isDark
-                        ? CustomColors.darkPrimaryBG
-                        : CustomColors.primaryColor
-                    : isDark
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color:
-                    selectedIndex == index
-                        ? isDark
-                            ? CustomColors.primaryColor
-                            : CustomColors.containerBG
-                        : isDark
-                        ? Colors.white
-                        : Colors.black,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget buildTabControl() {
     return DeviceControlTab(
@@ -340,33 +303,7 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
     );
   }
 
-  Widget deviceOfflineMsg() {
-    return SizedBox(
-      width: MediaQuery.of(context).size.width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            "Device offline detected, Waiting for acknowledgement 15 mins",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: AppConstants.poppinsFamily,
-              fontWeight: FontWeight.w500,
-              fontSize: 20,
-              color: Colors.red,
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, 1);
-            },
-            child: Text("Go Back"),
-          ),
-        ],
-      ),
-    );
-  }
+
 }
 
 //Device On,Off functions tab
@@ -752,6 +689,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           //     // const SizedBox(width: 15),
           deviceCurrentBuilder(
             bgColor: Color(0xFFFFAA32),
+            title: "Amp",
             current:
                 deviceRunning &&
                         deviceData != null &&
@@ -782,144 +720,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
-  Widget deviceVoltageBuilder({
-    Color? bgColor,
-    String? voltage,
-    String? title,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 15),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title.toString(),
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: bgColor,
-              fontSize: 25,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  '${double.parse(voltage!).ceilToDouble().toInt()}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontFamily: AppConstants.poppinsFamily,
-                    color: Colors.black,
-                    fontSize: 25,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 3.0),
-                  child: Text(
-                    ' V',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppConstants.poppinsFamily,
-                      color: Colors.black,
-                      fontSize: 17,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget deviceCurrentBuilder({Color? bgColor, String? current}) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 5, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        border: Border.all(color: Colors.grey.shade200, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 3.0),
-            child: Text(
-              'Amp : ',
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: Colors.grey.shade700,
-                fontSize: 17,
-              ),
-            ),
-          ),
-
-          Text(
-            current.toString(),
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 25,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildTabTitle(String title, index) {
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          tabChange(index);
-        },
-        child: Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color:
-                selectedIndex == index
-                    ? isDark!
-                        ? CustomColors.darkPrimaryBG
-                        : CustomColors.primaryColor
-                    : isDark!
-                    ? CustomColors.darkPrimaryColor
-                    : CustomColors.containerBG,
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color:
-                    selectedIndex == index
-                        ? isDark!
-                            ? CustomColors.primaryColor
-                            : CustomColors.containerBG
-                        : isDark!
-                        ? Colors.white
-                        : Colors.black,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget buildTabMotor1() {
     return DeviceControlMotorDetails(
@@ -1276,7 +1076,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         : themeChangeModeData == "2"
         ? true
         : brightness == Brightness.dark;
-    return Column(spacing: 20, children: [currentBuilder(), motorDetails(context)]);
+    return Column(spacing: 20, children: [motorDetails(context)]);
   }
 
   Widget motorDetails(buildContext) {
@@ -1302,32 +1102,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () async {
                   motorONOFF(turnOnMotor: true,buildContext: buildContext);
-                  // if (deviceData!.appliances![0].a1![0].dryrun != "1" &&
-                  //     deviceData!.voltage?.hv != '1' &&
-                  //     deviceData!.voltage?.lv != '1' &&
-                  //     deviceData!.appliances![0].a1![0].overload != "1") {
-                  //   if (socketConnected) {
-                  //     if (deviceRunning == false) {
-                  //       DeviceONOFF request = DeviceONOFF(
-                  //         method: "a1On",
-                  //         params: true,
-                  //         persistent: false,
-                  //         timeout: 5000,
-                  //       );
-                  //
-                  //       _showTurnOnDialog(context, request);
-                  //     }
-                  //   } else {
-                  //     Fluttertoast.showToast(
-                  //       msg: "Something went wrong, please try again later",
-                  //     );
-                  //   }
-                  // } else {
-                  //   Fluttertoast.showToast(
-                  //     msg:
-                  //         "Unable to operate motor. Check if sufficient water or voltage or current are available",
-                  //   );
-                  // }
                 },
                 child: Column(
                   children: [
@@ -1417,108 +1191,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
 
 
-  Widget currentBuilder() {
-    return Container(
-      margin: EdgeInsets.only(top: 15),
-      padding: EdgeInsets.all(10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          //if (widget.deviceNo == 1)
-          //   deviceCurrentBuilder(
-          //     bgColor: Colors.red,
-          //     current:
-          //     deviceData != null &&
-          //         deviceData!.current != null &&
-          //         deviceData!.current!.r != null &&
-          //         deviceData!.current!.r!.isNotEmpty
-          //         ? deviceData!.current!.r.toString()
-          //         : "0",
-          //     title: "R",
-          //   ),
-          // const SizedBox(width: 15),
-          // deviceCurrentBuilder(
-          //   bgColor: Color(0xFFFFAA32),
-          //   current:
-          //   deviceRunning &&
-          //       deviceData != null &&
-          //       deviceData!.current != null &&
-          //       deviceData!.current!.y != null &&
-          //       deviceData!.current!.y!.isNotEmpty
-          //       ? deviceData!.current!.y.toString()
-          //       : "0",
-          //   title: "Y",
-          // ),
-          // const SizedBox(width: 15),
-          // if (widget.deviceNo == 1)
-          //   deviceCurrentBuilder(
-          //     bgColor: Colors.blue,
-          //     current:
-          //     deviceData != null &&
-          //         deviceData!.current != null &&
-          //         deviceData!.current!.b != null &&
-          //         deviceData!.current!.b!.isNotEmpty
-          //         ? deviceData!.current!.b.toString()
-          //         : "0",
-          //     title: "B",
-          //   ),
-        ],
-      ),
-    );
-  }
 
-  Widget deviceCurrentBuilder({
-    Color? bgColor,
-    String? current,
-    String? title,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        border: Border.all(color: Colors.grey.shade200, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 5),
-            child: Text(
-              "${title!}:",
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontFamily: AppConstants.poppinsFamily,
-                color: bgColor,
-                fontSize: 20,
-              ),
-            ),
-          ),
 
-          Text(
-            "$current ",
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 20,
-            ),
-          ),
-          Text(
-            " A",
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontFamily: AppConstants.poppinsFamily,
-              color: Colors.black,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   //ISSUES Widgets
 
@@ -1531,79 +1205,26 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           deviceData!.appliances![0].a1![0].dryrun == "1",
           "assets/images/water.svg",
           'Dry run',
+            _visible
+
         ),
         issueBuilder(
           widget.deviceData!.voltage?.hv == '1' ||
               widget.deviceData!.voltage?.lv == '1',
           "assets/images/thunder.svg",
           'Voltage',
+            _visible
+
         ),
         issueBuilder(
           deviceData!.appliances![0].a1![0].overload == "1",
           "assets/images/overloaded.svg",
           'Low Power',
+          _visible
         ),
       ],
     );
   }
-
-  Widget issueBuilder(isWarning, icon, issueType) {
-    return Column(
-      children: [
-        isWarning
-            ? AnimatedOpacity(
-              opacity: _visible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 500),
-              child: Container(
-                width: 55,
-                height: 55,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.red, width: 2),
-                ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    icon,
-                    colorFilter: ColorFilter.mode(
-                      isWarning ? Colors.red : Colors.grey,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ),
-            )
-            : Container(
-              width: 55,
-              height: 55,
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.all(Radius.circular(100)),
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  icon,
-                  colorFilter: ColorFilter.mode(
-                    isWarning ? Colors.red : Colors.grey,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-            ),
-        const SizedBox(height: 10),
-        Text(
-          issueType.toUpperCase(),
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isWarning ? Colors.red : Colors.grey,
-            fontSize: 9,
-          ),
-        ),
-        SizedBox(height: 10),
-      ],
-    );
-  }
-
-
 }
 
 
