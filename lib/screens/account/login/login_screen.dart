@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../bloc/auth/auth_state.dart';
-import '../../../components/responsive/orientation_layout.dart';
-import '../../../components/responsive/screen_type_layouts.dart';
-import '../../../components/text_scale_factor_clamper.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
-import 'login_screen_layouts.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
+import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
+import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/screens/account/login/login_screen_layouts.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -19,7 +18,8 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
   bool showLoading = false;
   String themeChangeModeData = "3";
@@ -44,17 +44,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
   getThemeData() async {
-
     final preferenceHelper = PreferenceHelper();
-    final themeMode = await preferenceHelper.getString(PreferenceHelper.CHANGE_THEME_MODE);
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
     setState(() {
-
-
       themeChangeModeData = themeMode ?? "3";
-
     });
-
-
   }
 
   @override
@@ -110,7 +106,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget buildContent(screenType) {
     var brightness = MediaQuery.of(context).platformBrightness;
 
-   bool isDark = themeChangeModeData == "1" ? false : themeChangeModeData == "2" ? true : brightness == Brightness.dark;
+    bool isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     return WillPopScope(
       onWillPop: () async {
         willPopScope();

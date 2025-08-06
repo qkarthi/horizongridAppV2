@@ -1,29 +1,27 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../bloc/device/device_bloc.dart';
-import '../../../bloc/device/device_event.dart';
-import '../../../bloc/device/device_state.dart';
-import '../../../components/responsive/orientation_layout.dart';
-import '../../../components/responsive/screen_type_layouts.dart';
-import '../../../components/text_scale_factor_clamper.dart';
-import '../../../model/device/raw_dynamic_request.dart';
-import '../../../template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import '../../../template/model/scheduler_response.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/custom_images.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/route_path.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
-import '../../mode/scheduler_list/scheduler_list_layout.dart';
-import '../scheduler_shared_utility.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
+import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
+import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
+import 'package:horizon_grid_app/screens/mode/component.dart' show getFirstInvalidScheduleKey;
+import 'package:horizon_grid_app/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/template/model/scheduler_response.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/custom_images.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler_list/scheduler_list_layout.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 
 class SchedulerList extends StatefulWidget {
   const SchedulerList({super.key, required this.deviceData});
@@ -37,21 +35,23 @@ class SchedulerList extends StatefulWidget {
 class _SchedulerListState extends State<SchedulerList>
     with SingleTickerProviderStateMixin {
   bool showLoading = false;
-  String themeChangeModeData = "3";
+  bool? is2motor;
+
+  String? deviceName1;
+  String? deviceName2; String themeChangeModeData = "3";
+  String? invalidKey;
+  String? deviceId;
+
+  int reloadIndex = 0;
+
   late AnimationController _controller;
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
   Scheduler? scheduler;
   Map<String, String>? validSchedules;
   BuildContext? deviceBlocContext;
-  String? invalidKey;
-  String? deviceId;
-  bool? is2motor;
+
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
-  int reloadIndex = 0;
-
-  String? deviceName1;
-  String? deviceName2;
 
   @override
   void initState() {
@@ -125,13 +125,6 @@ class _SchedulerListState extends State<SchedulerList>
                 ),
               );
 
-              // validSchedules =
-              //     scheduler!
-              //         .asMap()
-              //         .values
-              //         .where((entry) => isValidSchedule(entry))
-              //         .toList();
-
               invalidKey = getFirstInvalidScheduleKey(scheduler!.asMap());
             }
           },
@@ -144,14 +137,7 @@ class _SchedulerListState extends State<SchedulerList>
     );
   }
 
-  String? getFirstInvalidScheduleKey(Map<String, String> allSchedules) {
-    for (var entry in allSchedules.entries) {
-      if (!isValidSchedule(entry.value)) {
-        return entry.key; // return the key of the first invalid schedule
-      }
-    }
-    return "0"; // all schedules are valid
-  }
+
 
   Widget buildScreenTypeLayout() {
     return ScreenTypeLayout(
@@ -203,7 +189,7 @@ class _SchedulerListState extends State<SchedulerList>
             floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
             floatingActionButton:
-            validSchedules!= null && validSchedules!.length < 10
+                validSchedules != null && validSchedules!.length < 10
                     ? FloatingActionButton(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
@@ -255,7 +241,7 @@ class _SchedulerListState extends State<SchedulerList>
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        if (reloadIndex! > 1) {
+                        if (reloadIndex > 1) {
                           Navigator.pop(context, true);
                         } else {
                           Navigator.pop(context);

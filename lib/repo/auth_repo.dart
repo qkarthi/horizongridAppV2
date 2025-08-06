@@ -1,9 +1,7 @@
-import 'dart:developer';
-
-import '../model/account/login_response_model.dart';
-import '../service/app_constants.dart';
-import '../service/http_service.dart';
-import '../service/response/base_response.dart';
+import 'package:horizon_grid_app/model/account/login_response_model.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/service/http_service.dart';
+import 'package:horizon_grid_app/service/response/base_response.dart';
 
 class AuthRepo {
   static getAuthToken(Map<String, dynamic> authTokenJson) {

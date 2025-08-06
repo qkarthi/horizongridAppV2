@@ -1144,3 +1144,48 @@ Widget buildTitle(title, color) {
     ],
   );
 }
+
+int to24Hour(int hour, int ampm) {
+  return ampm == 1 ? (hour % 12) + 12 : (hour == 12 ? 0 : hour);
+}
+
+int getMinutes(int hour, int minute) => hour * 60 + minute;
+
+String? getFirstInvalidScheduleKey(Map<String, String> allSchedules) {
+  for (var entry in allSchedules.entries) {
+    if (!isValidSchedule(entry.value)) {
+      return entry.key; // return the key of the first invalid schedule
+    }
+  }
+  return "0"; // all schedules are valid
+}
+
+String formatRailwayTime(BuildContext context, int hour, int minute) {
+  final time = TimeOfDay(hour: hour, minute: minute);
+  return time.format(context);
+}
+
+String decodeDayBits(String dayBits) {
+  const List<String> dayNames = [
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+  ];
+
+  if (dayBits == '1111111') return 'Everyday';
+  if (dayBits == '0000000') return 'None';
+
+  List<String> selectedDays = [];
+
+  for (int i = 0; i < dayBits.length && i < 7; i++) {
+    if (dayBits[i] == '1') {
+      selectedDays.add(dayNames[i]);
+    }
+  }
+
+  return selectedDays.join(', ');
+}

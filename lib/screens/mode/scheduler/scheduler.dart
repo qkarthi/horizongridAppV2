@@ -12,8 +12,8 @@ import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-import '../../../model/device/raw_dynamic_request.dart';
-import 'scheduler_layout.dart';
+import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler/scheduler_layout.dart';
 
 class SchedulerPage extends StatefulWidget {
   const SchedulerPage({super.key, this.scheduleData});

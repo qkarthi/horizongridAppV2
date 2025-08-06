@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,10 +16,10 @@ import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart' show ScreenTypeEnum;
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../model/device/device_list_response.dart';
-import '../../../utils/route_path.dart';
-import 'device_details_layout.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/model/device/device_list_response.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+import 'package:horizon_grid_app/screens/device/device_details/device_details_layout.dart';
 
 class DeviceDetails extends StatefulWidget {
   final bool deviceRunning;

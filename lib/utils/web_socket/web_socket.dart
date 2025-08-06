@@ -3,22 +3,24 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:rxdart/rxdart.dart';
-import '../shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
 
 class WebsocketPool {
   static final Map<String, WebsocketManager> _instances = {};
 
-  static WebsocketManager getInstance(String id, Map<String, dynamic>? firstMsg) {
-      if (_instances.containsKey(id)) {
-        log(id);
-        return _instances[id]!;
-      } else {
-        return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
-      }
+  static WebsocketManager getInstance(
+    String id,
+    Map<String, dynamic>? firstMsg,
+  ) {
+    if (_instances.containsKey(id)) {
+      log(id);
+      return _instances[id]!;
+    } else {
+      return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
     }
+  }
 
-
-  static void  disposeInstance(String id) {
+  static void disposeInstance(String id) {
     if (_instances.containsKey(id)) {
       _instances[id]!.dispose();
       _instances.remove(id);
@@ -34,7 +36,6 @@ class WebsocketPool {
     return _instances.containsKey(id) && _instances[id]!.isConnected();
   }
 }
-
 
 class WebsocketManager {
   final Map<String, dynamic> firstMsg;
@@ -56,7 +57,9 @@ class WebsocketManager {
 
     try {
       if (!socketConnected || _socket == null) {
-        _socket = await WebSocket.connect('wss://dashboard.horizongrid.in/api/ws');
+        _socket = await WebSocket.connect(
+          'wss://dashboard.horizongrid.in/api/ws',
+        );
       }
 
       if (firstMsg.isNotEmpty && token?.isNotEmpty == true) {
@@ -71,14 +74,14 @@ class WebsocketManager {
 
   void _connectToWebSocket() {
     _socket!.listen(
-          (event) {
+      (event) {
         repeatedConnect = 0;
         socketConnected = true;
-        if(!websocketSubject.isClosed) {
+        if (!websocketSubject.isClosed) {
           websocketSubject.add(event);
         }
         if (listPageTimeSeriesUpdate(event)) {
-          if(!websocketListSubject.isClosed) {
+          if (!websocketListSubject.isClosed) {
             websocketListSubject.add(event);
           }
         }
@@ -126,10 +129,7 @@ class WebsocketManager {
                 "query": {
                   "entityFilter": {
                     "type": "singleEntity",
-                    "singleEntity": {
-                      "entityType": "DEVICE",
-                      "id": device.key,
-                    },
+                    "singleEntity": {"entityType": "DEVICE", "id": device.key},
                   },
                   "pageLink": {
                     "pageSize": 1,
@@ -204,7 +204,8 @@ class WebsocketManager {
     try {
       final data = jsonDecode(event) as Map<String, dynamic>;
       final latest = (data['update'] as List?)?.first as Map<String, dynamic>?;
-      final timeSeries = latest?['latest']?['TIME_SERIES'] as Map<String, dynamic>?;
+      final timeSeries =
+          latest?['latest']?['TIME_SERIES'] as Map<String, dynamic>?;
 
       if (timeSeries == null) return false;
 
@@ -213,13 +214,12 @@ class WebsocketManager {
           timeSeries['a1st'] != null ||
           timeSeries['a2st'] != null;
     } catch (e) {
-        print('Error parsing event: $e');
+      print('Error parsing event: $e');
       return false;
     }
   }
 
   Future<void> _handleError(String msg) async {
-    if(!websocketErrorSubject.isClosed)
-    websocketErrorSubject.add(msg);
+    if (!websocketErrorSubject.isClosed) websocketErrorSubject.add(msg);
   }
 }

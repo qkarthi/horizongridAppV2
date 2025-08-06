@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler/widget_scheduler.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
-
-import '../../../model/device/raw_dynamic_request.dart';
+import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
 
 Widget buildContentSmall(RawDynamic? scheduleData) {
   return SingleChildScrollView(

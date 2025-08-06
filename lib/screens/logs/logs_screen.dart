@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-
-import '../../bloc/device/device_bloc.dart';
-import '../../bloc/device/device_event.dart';
-import '../../bloc/device/device_state.dart';
-import '../../components/responsive/orientation_layout.dart';
-import '../../components/responsive/screen_type_layouts.dart';
-import '../../components/text_scale_factor_clamper.dart';
-import '../../utils/custom_colors.dart';
-import '../../utils/custom_images.dart';
-import '../../utils/enums.dart';
-import '../../utils/shared_preference.dart';
-import '../../utils/shared_utility.dart';
-import '../logs/logs_screen_layouts.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
+import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
+import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/custom_images.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/screens/logs/logs_screen_layouts.dart';
 
 class LogsScreen extends StatefulWidget {
   const LogsScreen({super.key, required this.deviceId});
@@ -121,7 +120,6 @@ class _LogsScreenState extends State<LogsScreen>
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarBrightness: Brightness.light,
-            // systemNavigationBarColor: Colors.white,
             statusBarColor:
                 isDark
                     ? CustomColors.primaryColor

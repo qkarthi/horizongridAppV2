@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/account/login/widget_login_screen.dart';
-
-import '../../../utils/enums.dart';
-import '../../../utils/media_query.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/media_query.dart';
 
 Widget buildContentSmall() {
   return SingleChildScrollView(

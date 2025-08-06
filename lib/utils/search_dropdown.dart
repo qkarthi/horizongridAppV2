@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
-
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -454,18 +452,6 @@ class _DropDownTextFieldState extends State<DropDownTextField>
     updateFunction(oldWidget: oldWidget);
   }
 
-  //@override
-  // void dispose() {
-  //   if (widget.searchFocusNode == null) _searchFocusNode.dispose();
-  //   if (widget.textFieldFocusNode == null) _textFieldFocusNode.dispose();
-  //   if (_controller.isAnimating) {
-  //     _controller.stop();
-  //   }
-  //   _controller.dispose();
-  //   _cnt.dispose();
-  //   super.dispose();
-  // }
-
   clearFun() {
     if (_isExpanded) {
       _isExpanded = !_isExpanded;
@@ -815,20 +801,6 @@ class _DropDownTextFieldState extends State<DropDownTextField>
                   searchDecoration: widget.searchDecoration,
                   searchShowCursor: widget.searchShowCursor,
                   listPadding: _listPadding,
-                  // onSearchTap: () {
-                  //   double posFromBot =
-                  //       MediaQuery.of(context).size.height - _offset.dy;
-                  //   if (posFromBot < _keyboardHeight &&
-                  //       !_isScrollPadding &&
-                  //       _isPortrait) {
-                  //     shiftOverlayEntry1to2();
-                  //   }
-                  // },
-                  // onSearchSubmit: () {
-                  //   if (_isScrollPadding) {
-                  //     shiftOverlayEntry2to1();
-                  //   }
-                  // },
                   clearIconProperty: widget.clearIconProperty,
                 ),
               ),

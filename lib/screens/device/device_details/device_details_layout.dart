@@ -1,10 +1,5 @@
-
-
 import 'package:flutter/material.dart';
-import 'package:horizon_grid_app/screens/device/device_details/widget_device_details.dart';
-import 'package:horizon_grid_app/utils/enums.dart';
-
-import '../../../model/device/device_list_response.dart';
+import 'package:horizon_grid_app/model/device/device_list_response.dart';
 
 Widget buildContentSmall(bool deviceRunning, DeviceDetailsListModel? deviceData) {
   return Container(

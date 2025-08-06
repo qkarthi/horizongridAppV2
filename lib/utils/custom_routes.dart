@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:horizon_grid_app/model/device/device_list_response.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
-
-import '../main.dart';
-import '../model/device/raw_dynamic_request.dart';
-import '../screens/account/change_password/change_password.dart';
-import '../screens/account/login/login_screen.dart';
-import '../screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
-import '../screens/logs/logs_screen.dart';
-import '../screens/mode/scheduler/scheduler.dart' show SchedulerPage;
-import '../screens/mode/scheduler_list/scheduler_list.dart';
-import '../splash_screen.dart';
+import 'package:horizon_grid_app/main.dart';
+import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
+import 'package:horizon_grid_app/screens/account/change_password/change_password.dart';
+import 'package:horizon_grid_app/screens/account/login/login_screen.dart';
+import 'package:horizon_grid_app/screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import 'package:horizon_grid_app/screens/logs/logs_screen.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler/scheduler.dart'
+    show SchedulerPage;
+import 'package:horizon_grid_app/screens/mode/scheduler_list/scheduler_list.dart';
+import 'package:horizon_grid_app/splash_screen.dart';
 
 class CustomRouter {
   final GoRouter router = GoRouter(

@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../bloc/auth/auth_state.dart';
-import '../../../components/responsive/orientation_layout.dart';
-import '../../../components/responsive/screen_type_layouts.dart';
-import '../../../components/text_scale_factor_clamper.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/custom_images.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
-import '../../account/change_password/change_password_layouts.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
+import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
+import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/custom_images.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/screens/account/change_password/change_password_layouts.dart';
 
 class ChangePassword extends StatefulWidget {
   const ChangePassword({super.key});
@@ -54,7 +53,6 @@ class _ChangePasswordState extends State<ChangePassword>
     );
     setState(() {
       themeChangeModeData = themeMode ?? "3";
-
     });
   }
 

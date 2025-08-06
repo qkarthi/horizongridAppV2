@@ -1,4 +1,4 @@
-import '../../model/scheduler_response.dart';
+import 'package:horizon_grid_app/template/model/scheduler_response.dart';
 
 class DeviceHGWC3P1MV2 {
   String? id;

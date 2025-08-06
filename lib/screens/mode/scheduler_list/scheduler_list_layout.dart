@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_list/widget_scheduler_list.dart';
-
-import '../../../model/device/device_list_response.dart';
-import '../../../utils/enums.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 
 Widget buildContentSmall(dynamic deviceData) {
   return Container(

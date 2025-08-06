@@ -1,11 +1,9 @@
-
-
 class WebSocketResponse {
   int? cmdId;
-  dynamic? data;
+  dynamic data;
   List<Update>? update;
   int? errorCode;
-  dynamic? errorMsg;
+  dynamic errorMsg;
   int? allowedEntities;
   String? cmdUpdateType;
 
@@ -52,8 +50,8 @@ class WebSocketResponse {
 class Update {
   EntityId? entityId;
   Latest? latest;
-  dynamic? timeseries;
-  dynamic? aggLatest;
+  dynamic timeseries;
+  dynamic aggLatest;
 
   Update({this.entityId, this.latest, this.timeseries, this.aggLatest});
 
@@ -176,10 +174,14 @@ class TIMESERIES {
         json['curb'] != null ? new TimeSeriesData.fromJson(json['curb']) : null;
     cury =
         json['cury'] != null ? new TimeSeriesData.fromJson(json['cury']) : null;
-    curr = json['curr'] != null ? new TimeSeriesData.fromJson(json['curr']) : null;
-    curd = json['curd'] != null ? new TimeSeriesData.fromJson(json['curd']) : null;
-    cure = json['cure'] != null ? new TimeSeriesData.fromJson(json['cure']) : null;
-    curf = json['curf'] != null ? new TimeSeriesData.fromJson(json['curf']) : null;
+    curr =
+        json['curr'] != null ? new TimeSeriesData.fromJson(json['curr']) : null;
+    curd =
+        json['curd'] != null ? new TimeSeriesData.fromJson(json['curd']) : null;
+    cure =
+        json['cure'] != null ? new TimeSeriesData.fromJson(json['cure']) : null;
+    curf =
+        json['curf'] != null ? new TimeSeriesData.fromJson(json['curf']) : null;
   }
 
   Map<String, dynamic> toJson() {

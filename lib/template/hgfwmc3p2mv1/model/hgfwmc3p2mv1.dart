@@ -1,4 +1,4 @@
-import '../../model/scheduler_response.dart';
+import 'package:horizon_grid_app/template/model/scheduler_response.dart';
 
 class DeviceHGWC3P2MV1 {
   final String? id;
@@ -6,7 +6,7 @@ class DeviceHGWC3P2MV1 {
   final String? hwVersion;
   final String? fwVersion;
   String? name;
-  final dynamic? priority;
+  final dynamic priority;
   final String? IPaddress;
   final String? mac;
   final dynamic rssi;
@@ -16,7 +16,7 @@ class DeviceHGWC3P2MV1 {
   final int? lastConnected;
   final int? lastDisconnected;
   final Voltage? voltage;
-  final dynamic? rtc;
+  final dynamic rtc;
   final Scheduler? scheduler;
   final List<ApplianceGroup>? appliances;
 
@@ -48,7 +48,7 @@ class DeviceHGWC3P2MV1 {
       hwVersion: json['hwVersion'],
       fwVersion: json['fwVersion'],
       name: json['name'],
-      priority: json['priority'] != "0"?json['priority']:0,
+      priority: json['priority'] != "0" ? json['priority'] : 0,
       IPaddress: json['IPaddress'],
       mac: json['mac'],
       rssi: json['rssi'],
@@ -57,13 +57,19 @@ class DeviceHGWC3P2MV1 {
       lastActive: json['lastActive'],
       lastConnected: json['lastConnected'],
       lastDisconnected: json['lastDisconnected'],
-      voltage: json['voltage'] != null ? Voltage.fromJson(json['voltage']) : null,
+      voltage:
+          json['voltage'] != null ? Voltage.fromJson(json['voltage']) : null,
       rtc: json['rtc'],
-      scheduler: json['scheduler'] != null ? Scheduler.fromJson(json['scheduler']) : null,
-      appliances: json['appliances'] != null
-          ? List<ApplianceGroup>.from(
-          json['appliances'].map((x) => ApplianceGroup.fromJson(x)))
-          : null,
+      scheduler:
+          json['scheduler'] != null
+              ? Scheduler.fromJson(json['scheduler'])
+              : null,
+      appliances:
+          json['appliances'] != null
+              ? List<ApplianceGroup>.from(
+                json['appliances'].map((x) => ApplianceGroup.fromJson(x)),
+              )
+              : null,
     );
   }
 
@@ -124,8 +130,6 @@ class Voltage {
   }
 }
 
-
-
 class ApplianceGroup {
   final List<Appliance>? a1;
   final List<Appliance>? a2;
@@ -134,12 +138,18 @@ class ApplianceGroup {
 
   factory ApplianceGroup.fromJson(Map<String, dynamic> json) {
     return ApplianceGroup(
-      a1: json['a1'] != null
-          ? List<Appliance>.from(json['a1'].map((x) => Appliance.fromJson(x)))
-          : null,
-      a2: json['a2'] != null
-          ? List<Appliance>.from(json['a2'].map((x) => Appliance.fromJson(x)))
-          : null,
+      a1:
+          json['a1'] != null
+              ? List<Appliance>.from(
+                json['a1'].map((x) => Appliance.fromJson(x)),
+              )
+              : null,
+      a2:
+          json['a2'] != null
+              ? List<Appliance>.from(
+                json['a2'].map((x) => Appliance.fromJson(x)),
+              )
+              : null,
     );
   }
 
@@ -152,15 +162,15 @@ class ApplianceGroup {
 }
 
 class Appliance {
-   String? name;
-   String? icon;
-   String? status;
-   String? aplEvent;
-   int? aplEventTs;
-   String? dryrunTh;
-   String? overloadTh;
-   Mode? mode;
-   Current? current;
+  String? name;
+  String? icon;
+  String? status;
+  String? aplEvent;
+  int? aplEventTs;
+  String? dryrunTh;
+  String? overloadTh;
+  Mode? mode;
+  Current? current;
 
   Appliance({
     this.name,
@@ -183,11 +193,13 @@ class Appliance {
       aplEventTs: json['aplEventTs'],
       dryrunTh: json['dryrunTh'],
       overloadTh: json['overloadTh'],
-      mode: json['mode'] is Map<String, dynamic>
-          ? Mode.fromJson(json['mode'])
-          : (json['mode'] is Mode ? json['mode'] : null),
+      mode:
+          json['mode'] is Map<String, dynamic>
+              ? Mode.fromJson(json['mode'])
+              : (json['mode'] is Mode ? json['mode'] : null),
 
-      current: json['current'] != null ? Current.fromJson(json['current']) : null,
+      current:
+          json['current'] != null ? Current.fromJson(json['current']) : null,
     );
   }
 
@@ -241,18 +253,10 @@ class Current {
   Current({this.r, this.y, this.b});
 
   factory Current.fromJson(Map<String, dynamic> json) {
-    return Current(
-      r: json['r'],
-      y: json['y'],
-      b: json['b'],
-    );
+    return Current(r: json['r'], y: json['y'], b: json['b']);
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'r': r,
-      'y': y,
-      'b': b,
-    };
+    return {'r': r, 'y': y, 'b': b};
   }
 }

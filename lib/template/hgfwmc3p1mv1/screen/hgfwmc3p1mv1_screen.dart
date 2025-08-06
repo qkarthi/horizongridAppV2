@@ -14,8 +14,7 @@ import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-
-import 'hgfwmc3p1mv1_screen_layouts.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen_layouts.dart';
 
 class DeviceTemplateHGFWMC3P1MV1Details extends StatefulWidget {
   final bool deviceRunning;
@@ -39,12 +38,14 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
     with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
 
+  String themeChangeModeData = "3";
+
   bool showLoading = false;
   bool reload = false;
-  String themeChangeModeData = "3";
   bool socketConnected = false;
-  late AnimationController _controller;
   bool deviceOnline = true;
+
+  late AnimationController _controller;
 
   @override
   void initState() {
@@ -171,7 +172,6 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarBrightness: Brightness.light,
-            // systemNavigationBarColor: Colors.white,
             statusBarColor:
                 isDark
                     ? CustomColors.primaryColor
@@ -228,7 +228,6 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
                           ),
                         ),
                         SizedBox(width: 50),
-
                       ],
                     ),
                     Container(),
@@ -236,61 +235,6 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
                 ),
               ),
             ),
-
-            // appBar: AppBar(
-            //   centerTitle: true,
-            //   backgroundColor: isDark ? Colors.black : Colors.black,
-            //   shape: const RoundedRectangleBorder(
-            //     borderRadius: BorderRadius.only(
-            //       bottomRight: Radius.circular(15),
-            //       bottomLeft: Radius.circular(15),
-            //     ),
-            //   ),
-            //   title: Row(
-            //     mainAxisAlignment: MainAxisAlignment.center,
-            //     children: [
-            //       Container(
-            //         height: 15,
-            //         width: 20,
-            //         decoration: BoxDecoration(
-            //           color: socketConnected ? Colors.green : Colors.red,
-            //           shape: BoxShape.circle,
-            //         ),
-            //       ),
-            //       Expanded(
-            //         child: Align(
-            //           alignment: Alignment.center,
-            //           child: SvgPicture.asset(
-            //             "assets/images/dash_logo.svg",
-            //             width: 170,
-            //             height: 30,
-            //             semanticsLabel: 'Dart Logo',
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            //   systemOverlayStyle: const SystemUiOverlayStyle(
-            //     // Status bar color
-            //     statusBarColor: Colors.white,
-            //
-            //     // Status bar brightness (optional)
-            //     statusBarIconBrightness: Brightness.dark,
-            //     // For Android (dark icons)
-            //     statusBarBrightness: Brightness.light, // For iOS (dark icons)
-            //   ),
-            //   actions: [
-            //     GestureDetector(
-            //       onTap: () {},
-            //       child: const Icon(
-            //         Icons.menu_rounded,
-            //         size: 30,
-            //         // blendMode: BlendMode.src,
-            //         color: Colors.white,
-            //       ),
-            //     ),
-            //   ],
-            // ),
             body: Stack(
               children: [
                 screenType == ScreenTypeEnum.sm.index

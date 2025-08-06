@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/logs/widget_logs_screen.dart';
-
-import '../../utils/enums.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 
 Widget buildContentSmall(deviceId) {
   return Container(

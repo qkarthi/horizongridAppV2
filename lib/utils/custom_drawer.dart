@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -7,29 +5,21 @@ import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
-import 'package:horizon_grid_app/utils/shared_utility.dart';
-
-import '../bloc/auth/auth_bloc.dart';
-import '../bloc/auth/auth_event.dart';
-import '../bloc/auth/auth_state.dart';
-import '../bloc/device/device_event.dart';
-import '../bloc/device/device_state.dart';
-import '../model/drawer_model.dart';
-import '../service/app_constants.dart';
-import 'custom_colors.dart';
-import 'custom_images.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/model/drawer_model.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/custom_images.dart';
 
 class CustomDrawer extends StatefulWidget {
   final String email;
   final String isDark;
-  final String token;
 
-  const CustomDrawer({
-    super.key,
-    required this.email,
-    required this.isDark,
-    required this.token,
-  });
+  const CustomDrawer({super.key, required this.email, required this.isDark});
 
   @override
   State<CustomDrawer> createState() => _CustomDrawerState();
@@ -107,11 +97,11 @@ class _CustomDrawerState extends State<CustomDrawer> {
     var brightness = MediaQuery.of(context).platformBrightness;
 
     bool isDark =
-    themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
 
     return Align(
       alignment: Alignment.centerRight,
@@ -161,114 +151,113 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 SizedBox(
                   height: 250,
                   child:
-                  list.isNotEmpty == true
-                      ? ListView.builder(
-                    itemCount: list.length,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemBuilder: (BuildContext conTxt, int index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          left: 10,
-                          right: 10,
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color:
-                            index == AppConstants.drawerCount
-                                ? isDark
-                                ? Colors.white
-                                : CustomColors.primaryColor
-                                : Colors.transparent,
-                            borderRadius: const BorderRadius.horizontal(
-                              left: Radius.circular(16),
-                              right: Radius.circular(16),
-                            ),
-                          ),
-                          child: InkWell(
-                            onTap: () {
-                              // selectedColor(context,index, isDark);
-
-                              setState(() {
-                                AppConstants.drawerCount = index;
-                                if (AppConstants.drawerCount == 0) {
-                                  // GoRouter.of(context).pushNamed(RoutePath.settingsScreen);
-                                } else if (AppConstants.drawerCount ==
-                                    1) {
-                                  // Navigator.pop(context);
-
-                                  _showThemeChangeDialog(
-                                    context,
-                                    widget.isDark,
-                                  );
-
-                                  // GoRouter.of(context).pushNamed(RoutePath.settingsScreen);
-                                } else if (AppConstants.drawerCount ==
-                                    2) {
-                                  Navigator.pop(context);
-                                   GoRouter.of(context).pushNamed(RoutePath.changePasswordScreen);
-                                }
-                              });
-                            },
-                            child: ListTile(
-                              horizontalTitleGap: 5.0,
-                              contentPadding: const EdgeInsets.only(
-                                left: 20,
-                                right: 10,
-                              ),
-                              trailing: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color:
-                                index == AppConstants.drawerCount
-                                    ? isDark
-                                    ? CustomColors.primaryColor
-                                    : Colors.white
-                                    : CustomColors.powerOff,
-                                size: 18,
-                              ),
-                              leading: SvgPicture.asset(
-                                width: 15,
-                                height: 15,
-                                list[index].icon,
-                                colorFilter: ColorFilter.mode(
-                                  index == AppConstants.drawerCount
-                                      ? isDark
-                                      ? CustomColors.primaryColor
-                                      : Colors.white
-                                      : isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
-                                  BlendMode.srcIn,
+                      list.isNotEmpty == true
+                          ? ListView.builder(
+                            itemCount: list.length,
+                            physics: NeverScrollableScrollPhysics(),
+                            itemBuilder: (BuildContext conTxt, int index) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 10,
+                                  right: 10,
                                 ),
-                                semanticsLabel: 'Dart Logo',
-                              ),
-                              title: Align(
-                                alignment: AlignmentDirectional.topStart,
-                                child: Text(
-                                  list[index].name,
-                                  style: TextStyle(
+                                child: Container(
+                                  decoration: BoxDecoration(
                                     color:
-                                    index == AppConstants.drawerCount
-                                        ? isDark
-                                        ? CustomColors
-                                        .primaryColor
-                                        : Colors.white
-                                        : isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
-                                    fontFamily:
-                                    AppConstants.poppinsFamily,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w400,
+                                        index == AppConstants.drawerCount
+                                            ? isDark
+                                                ? Colors.white
+                                                : CustomColors.primaryColor
+                                            : Colors.transparent,
+                                    borderRadius: const BorderRadius.horizontal(
+                                      left: Radius.circular(16),
+                                      right: Radius.circular(16),
+                                    ),
+                                  ),
+                                  child: InkWell(
+                                    onTap: () {
+                                      // selectedColor(context,index, isDark);
+
+                                      setState(() {
+                                        AppConstants.drawerCount = index;
+                                        if (AppConstants.drawerCount == 0) {
+                                        } else if (AppConstants.drawerCount ==
+                                            1) {
+                                          _showThemeChangeDialog(
+                                            context,
+                                            widget.isDark,
+                                          );
+                                        } else if (AppConstants.drawerCount ==
+                                            2) {
+                                          Navigator.pop(context);
+                                          GoRouter.of(context).pushNamed(
+                                            RoutePath.changePasswordScreen,
+                                          );
+                                        }
+                                      });
+                                    },
+                                    child: ListTile(
+                                      horizontalTitleGap: 5.0,
+                                      contentPadding: const EdgeInsets.only(
+                                        left: 20,
+                                        right: 10,
+                                      ),
+                                      trailing: Icon(
+                                        Icons.arrow_forward_ios_rounded,
+                                        color:
+                                            index == AppConstants.drawerCount
+                                                ? isDark
+                                                    ? CustomColors.primaryColor
+                                                    : Colors.white
+                                                : CustomColors.powerOff,
+                                        size: 18,
+                                      ),
+                                      leading: SvgPicture.asset(
+                                        width: 15,
+                                        height: 15,
+                                        list[index].icon,
+                                        colorFilter: ColorFilter.mode(
+                                          index == AppConstants.drawerCount
+                                              ? isDark
+                                                  ? CustomColors.primaryColor
+                                                  : Colors.white
+                                              : isDark
+                                              ? Colors.white
+                                              : CustomColors.primaryColor,
+                                          BlendMode.srcIn,
+                                        ),
+                                        semanticsLabel: 'Dart Logo',
+                                      ),
+                                      title: Align(
+                                        alignment:
+                                            AlignmentDirectional.topStart,
+                                        child: Text(
+                                          list[index].name,
+                                          style: TextStyle(
+                                            color:
+                                                index ==
+                                                        AppConstants.drawerCount
+                                                    ? isDark
+                                                        ? CustomColors
+                                                            .primaryColor
+                                                        : Colors.white
+                                                    : isDark
+                                                    ? Colors.white
+                                                    : CustomColors.primaryColor,
+                                            fontFamily:
+                                                AppConstants.poppinsFamily,
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                      : SizedBox(),
+                              );
+                            },
+                          )
+                          : SizedBox(),
                 ),
               ],
             ),
@@ -302,7 +291,6 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 ),
               ),
               onTap: () {
-                // Navigator.pop(context);
                 _showLogoutDialog(context, isDark);
               },
             ),
@@ -342,9 +330,6 @@ class _CustomDrawerState extends State<CustomDrawer> {
                     width: 40,
                     height: 40,
                     CustomImages.closeIcon,
-                    // colorFilter: ColorFilter.mode(isDark?Colors.: CustomColors.darkPrimaryColor, BlendMode.srcIn),
-                    // colorFilter: const ColorFilter.mode(CustomColors.primaryColor,
-                    //     BlendMode.srcIn),
                     semanticsLabel: 'Dart Logo',
                   ),
                 ),
@@ -370,7 +355,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         "Are you sure you want to log out?",
                         style: TextStyle(
                           color:
-                          isDark ? Colors.white : CustomColors.primaryColor,
+                              isDark ? Colors.white : CustomColors.primaryColor,
                         ),
                       ),
                       const SizedBox(height: 30),
@@ -387,9 +372,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           child: Container(
                             decoration: BoxDecoration(
                               color:
-                              isDark
-                                  ? CustomColors.darkPrimaryColor
-                                  : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryColor
+                                      : CustomColors.primaryColor,
                               borderRadius: const BorderRadius.all(
                                 Radius.circular(10),
                               ),

@@ -1,16 +1,12 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/service/response/error_response.dart';
 import 'package:http/http.dart' as http;
-
-import '../main.dart';
-import '../utils/shared_preference.dart';
-import '../utils/shared_utility.dart';
-import 'app_constants.dart';
+import 'package:horizon_grid_app/main.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 
 class HttpService<T> {
   final String? url;
@@ -27,10 +23,7 @@ class APIWeb {
       bool isNetworkConnected = await checkNetwork();
 
       if (isNetworkConnected) {
-        var request = http.Request(
-            'GET',
-            Uri.parse(resource.url!),
-          )
+        var request = http.Request('GET', Uri.parse(resource.url!))
           ..headers.addAll({
             "Authorization":
                 "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
@@ -59,7 +52,7 @@ class APIWeb {
       } else {
         return buildExceptionMessage(resource, "Enable your internet", 700);
       }
-    } catch (ex,stack) {
+    } catch (ex, stack) {
       return buildExceptionMessage(resource, ex.toString(), 600);
     }
   }
@@ -89,22 +82,6 @@ class APIWeb {
           responseJson = jsonDecode(body);
         }
 
-        // request.body = jsonEncode(params);
-        // http.Response response = (await request.send().timeout(const Duration(seconds: 100))) as http.Response;
-        //
-        // // final response = await http
-        // //     .get(
-        // //       Uri.parse(resource.url!),
-        // //       headers: {
-        // //         "Content-Type": "application/json",
-        // //         "Authorization":
-        // //             "Bearer ${await PreferenceHelper().getString(PreferenceHelper.TOKEN)}",
-        // //       },
-        // //     )
-        // //     .timeout(const Duration(seconds: 100));
-        // dynamic res;
-        // log(response.body+"getdata");
-        // var responseJson = jsonDecode(response.body);
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {

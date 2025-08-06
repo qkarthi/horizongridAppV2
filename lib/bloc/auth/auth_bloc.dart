@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import '../../repo/auth_repo.dart';
 import '../../service/http_service.dart';
 import '../../service/response/base_response.dart';

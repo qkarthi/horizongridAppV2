@@ -17,7 +17,7 @@ class DeviceFWMC3P1MV1 {
   int? lastConnected;
   int? lastDisconnected;
   Voltage? voltage;
-  dynamic? rtc;
+  dynamic rtc;
   Current? current;
   List<ApplianceModel>? appliances;
 

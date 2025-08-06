@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../repo/device_repo.dart';
@@ -84,7 +82,6 @@ void updateSharedScope(
     if (data is ErrorModel) {
       emit(UpdateSharedScopeErrorState(data.message!));
     } else {
-      log("deviceEdit");
       emit(UpdateSharedScopeLoadedState(data, event.returnResp!));
     }
   } catch (ex) {

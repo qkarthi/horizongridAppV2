@@ -1,23 +1,21 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/screens/mode/component.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
-
-import '../../../bloc/device/device_bloc.dart';
-import '../../../bloc/device/device_event.dart';
-import '../../../bloc/device/device_state.dart';
-import '../../../model/device/raw_dynamic_request.dart';
-import '../../../service/app_constants.dart';
-import '../../../template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import '../../../template/model/scheduler_response.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/enums.dart';
-import '../../../utils/shared_preference.dart';
-import '../scheduler_shared_utility.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/template/model/scheduler_response.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 
 class WidgetSchedulerList extends StatefulWidget {
   const WidgetSchedulerList({
@@ -34,18 +32,20 @@ class WidgetSchedulerList extends StatefulWidget {
 }
 
 class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
-  bool isDark = false;
+  String? deviceName1;
+  String? deviceName2;
   String themeChangeModeData = "3";
+  String? deviceId;
+
+  bool isDark = false;
+  bool? is2motor;
+
   Scheduler? scheduler;
   Map<String, String>? validSchedules;
-  String? deviceId;
-  bool? is2motor;
 
   DeviceHGWC3P1MV2? templateHGWC3P1MV2;
   DeviceHGWC3P2MV1? templateHGWC3P2MV1;
   BuildContext? deviceBlocContext;
-  String? deviceName1;
-  String? deviceName2;
 
   @override
   void initState() {
@@ -56,7 +56,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
         TemplateEnum.HGWC3P1MV2_0.value) {
       templateHGWC3P1MV2 = widget.deviceData;
       is2motor = false;
-      // scheduler = templateHGWC3P1MV2!.scheduler;
       deviceId = templateHGWC3P1MV2!.id;
       deviceName1 = templateHGWC3P1MV2!.appliances![0].a1![0].name;
       deviceName2 = "";
@@ -64,7 +63,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
         TemplateEnum.HGWC3P2MV1_0.value) {
       templateHGWC3P2MV1 = widget.deviceData;
       is2motor = true;
-      //scheduler = templateHGWC3P2MV1!.scheduler;
       deviceId = templateHGWC3P2MV1!.id;
       deviceName1 = templateHGWC3P2MV1!.appliances![0].a1![0].name;
       deviceName2 = templateHGWC3P2MV1!.appliances![0].a2![0].name;
@@ -72,7 +70,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
     RawDynamic request = RawDynamic(data: {'id': deviceId});
     BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
-    //schedulerList = widget.deviceData!.scheduler;
   }
 
   @override
@@ -123,12 +120,10 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       scheduler = state.resp;
 
       validSchedules = Map.fromEntries(
-        scheduler!
-            .asMap()
-            .entries
-            .where((entry) => isValidSchedule(entry.value)),
+        scheduler!.asMap().entries.where(
+          (entry) => isValidSchedule(entry.value),
+        ),
       );
-
     }
   }
 
@@ -141,28 +136,6 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
     setState(() {
       themeChangeModeData = themeMode ?? "3";
     });
-  }
-
-  String formatRailwayTime(BuildContext context, int hour, int minute) {
-    final time = TimeOfDay(hour: hour, minute: minute);
-    return time.format(context);
-  }
-
-  String decodeDayBits(String dayBits) {
-    const List<String> dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    if (dayBits == '1111111') return 'Everyday';
-    if (dayBits == '0000000') return 'None';
-
-    List<String> selectedDays = [];
-
-    for (int i = 0; i < dayBits.length && i < 7; i++) {
-      if (dayBits[i] == '1') {
-        selectedDays.add(dayNames[i]);
-      }
-    }
-
-    return selectedDays.join(', ');
   }
 
   Widget buildContent(BuildContext context) {
@@ -180,7 +153,9 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
         Container(
           alignment: Alignment.center,
           child: Text(
-            validSchedules != null && validSchedules!.isNotEmpty ? 'Schedule' : 'No schedules found',
+            validSchedules != null && validSchedules!.isNotEmpty
+                ? 'Schedule'
+                : 'No schedules found',
             maxLines: 1,
             style: TextStyle(
               fontFamily: AppConstants.poppinsFamily,
@@ -200,8 +175,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
             itemCount: validSchedules != null ? validSchedules!.length : 0,
             physics: BouncingScrollPhysics(),
             itemBuilder: (BuildContext conTxt, int index) {
-              final schedMap =
-                  validSchedules; // Convert to Map<String, String>
+              final schedMap = validSchedules; // Convert to Map<String, String>
               final key = schedMap!.keys.elementAt(index);
               final value = schedMap[key] ?? "";
 
@@ -218,17 +192,13 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
               final offHour = int.parse(value.substring(7, 9));
               final offMin = int.parse(value.substring(9, 11));
 
-              final onTime = TimeOfDay(hour: onHour, minute: onMin);
-              final offTime = TimeOfDay(hour: offHour, minute: offMin);
-
-              // final timeRange = "${onTime.format(context)} - ${offTime.format(context)}";
               final timeText =
                   "${formatRailwayTime(context, onHour, onMin)} - ${formatRailwayTime(context, offHour, offMin)}";
 
               final dayBits = value.substring(11, 18);
               final daysText = decodeDayBits(dayBits);
 
-              return SleepWakeExpansionTile(
+              return ScheduleListTile(
                 is2motor: is2motor!,
                 validSchedules: validSchedules,
                 value: value,
@@ -249,20 +219,12 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
             },
           ),
         ),
-
-        // Expanded(
-        //   child: ListView(
-        //     children:  [
-        //       SleepWakeExpansionTile(title: '01:15 PM - 04:30 PM', icon: Icons.schedule , initiallyExpanded: true,  isDark : isDark, time: "Mon, Wed, Fri"),
-        //     ],
-        //   ),
-        // ),
       ],
     );
   }
 }
 
-class SleepWakeExpansionTile extends StatefulWidget {
+class ScheduleListTile extends StatefulWidget {
   final bool is2motor;
   final Map<String, String>? validSchedules;
   final String value;
@@ -279,7 +241,7 @@ class SleepWakeExpansionTile extends StatefulWidget {
   final String deviceName1;
   final String deviceName2;
 
-  const SleepWakeExpansionTile({
+  const ScheduleListTile({
     super.key,
     required this.is2motor,
     required this.validSchedules,
@@ -299,16 +261,15 @@ class SleepWakeExpansionTile extends StatefulWidget {
   });
 
   @override
-  State<SleepWakeExpansionTile> createState() => _SleepWakeExpansionTileState();
+  State<ScheduleListTile> createState() => _ScheduleListTileState();
 }
 
-class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
+class _ScheduleListTileState extends State<ScheduleListTile> {
   bool initiallyExpanded = true;
 
   @override
   void initState() {
     // TODO: implement initState
-
     super.initState();
   }
 
@@ -436,7 +397,9 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
 
   _pageReload() {
     RawDynamic request = RawDynamic(data: {'id': widget.deviceId});
-    BlocProvider.of<DeviceBloc>(widget.blocContext).add(GetScheduleEvent(request));
+    BlocProvider.of<DeviceBloc>(
+      widget.blocContext,
+    ).add(GetScheduleEvent(request));
   }
 
   String updateSecondChar(String input, bool switchValue) {
@@ -525,7 +488,6 @@ class _SleepWakeExpansionTileState extends State<SleepWakeExpansionTile> {
         ),
         child: Column(
           children: [
-            // Icon(icon, color: iconColor, size: 40),
             SizedBox(height: 10),
             Text(
               title,

@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
-import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 
 import '../../model/device/raw_dynamic_request.dart';
 

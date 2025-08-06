@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../bloc/auth/auth_event.dart';
-import '../../../bloc/auth/auth_state.dart';
-import '../../../model/account/change_password_request_model.dart';
-import '../../../service/app_constants.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/media_query.dart';
-import '../../../utils/route_path.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/model/account/change_password_request_model.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/media_query.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 
 class WidgetChangePassword extends StatefulWidget {
   const WidgetChangePassword({super.key, required this.screenType});

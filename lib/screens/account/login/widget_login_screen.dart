@@ -1,22 +1,19 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../bloc/auth/auth_event.dart';
-import '../../../bloc/auth/auth_state.dart';
-import '../../../model/account/login_response_model.dart';
-import '../../../service/app_constants.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/custom_images.dart';
-import '../../../utils/custom_message.dart';
-import '../../../utils/route_path.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/model/account/login_response_model.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/custom_images.dart';
+import 'package:horizon_grid_app/utils/custom_message.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 
 class WidgetLoginScreen extends StatefulWidget {
   const WidgetLoginScreen({super.key, required this.screenType});
@@ -530,8 +527,6 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
                                 onTap: () {
                                   setState(() {
                                     themeChangeModeData = "1";
-                                    print(
-                                        "ahgghjasgdjga ${themeChangeModeData}");
                                   });
                                 },
                                 isSelected: themeChangeModeData == "1",
@@ -543,8 +538,6 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
                                 onTap: () {
                                   setState(() {
                                     themeChangeModeData = "2";
-                                    print(
-                                        "ahgghjasgdjga ${themeChangeModeData}");
                                   });
                                 },
                                 isSelected: themeChangeModeData == "2",
@@ -556,8 +549,6 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
                                 onTap: () {
                                   setState(() {
                                     themeChangeModeData = "3";
-                                    print(
-                                        "ahgghjasgdjga ${themeChangeModeData}");
                                   });
                                 },
                                 isSelected: themeChangeModeData == "3",
@@ -583,7 +574,6 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
                         _buildDialogButton(
                           label: "Update",
                           onTap: () {
-
                             changeThemeMode(themeChangeModeData);
                             Navigator.of(context).pop();
                           },

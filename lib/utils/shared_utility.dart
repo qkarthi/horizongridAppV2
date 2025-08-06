@@ -5,12 +5,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:intl/intl.dart';
-
-// import 'package:move_to_background/move_to_background.dart';
-
-import '../components/app_minimize.dart';
-import 'custom_colors.dart';
-import 'enums.dart';
+import 'package:horizon_grid_app/components/app_minimize.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 
 DateTime? currentBackPressTime;
 
@@ -28,13 +25,14 @@ Future<bool> checkNetwork() async {
 String getOperationModeDisplay(String? modeStr) {
   final modeIndex = int.tryParse(modeStr ?? '');
 
-  if (modeIndex != null && modeIndex >= 0 && modeIndex < Operation.values.length) {
+  if (modeIndex != null &&
+      modeIndex >= 0 &&
+      modeIndex < Operation.values.length) {
     return Operation.values[modeIndex].name.capitalize();
   }
 
   return "-"; // default if null, invalid, or out of bounds
 }
-
 
 willPopScope() {
   DateTime now = DateTime.now();
@@ -49,7 +47,6 @@ willPopScope() {
     return;
   }
   AppMinimizer.minimizeApp();
-  // MoveToBackground.moveTaskToBack();
 }
 
 toastMessage(message, textColor, bgColor) {
@@ -88,21 +85,6 @@ Widget internetConnectError(context) {
     ),
   );
 }
-
-// Widget buildCircleProgressLoader(showLoading) {
-//   return Visibility(
-//     visible: showLoading,
-//     child: Container(
-//       color: Colors.transparent,
-//       child: const Center(
-//         child: CircularProgressIndicator(
-//           strokeWidth: 4.0,
-//           valueColor: AlwaysStoppedAnimation<Color>(CustomColors.primaryColor),
-//         ),
-//       ),
-//     ),
-//   );
-// }
 
 @override
 extension StringExtension on String {
@@ -144,8 +126,11 @@ Widget elevatedButton(onPress, String text, double padding, color, textColor) {
     style: ElevatedButton.styleFrom(
       //backgroundColor: CustomColors.primaryColor,
       backgroundColor: color,
-      padding: EdgeInsets.symmetric(vertical: padding/3, horizontal: padding),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),side: BorderSide(color: color)),
+      padding: EdgeInsets.symmetric(vertical: padding / 3, horizontal: padding),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: BorderSide(color: color),
+      ),
     ),
     onPressed: onPress,
     child: Text(
