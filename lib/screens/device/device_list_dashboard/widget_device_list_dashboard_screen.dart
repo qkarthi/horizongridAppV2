@@ -13,26 +13,26 @@ import 'package:horizon_grid_app/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_scree
 import 'package:horizon_grid_app/template/hghwwsv1.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../bloc/auth/auth_bloc.dart';
-import '../../../bloc/auth/auth_event.dart';
-import '../../../bloc/auth/auth_state.dart';
-import '../../../bloc/device/device_bloc.dart';
-import '../../../bloc/device/device_event.dart';
-import '../../../bloc/device/device_state.dart';
-import '../../../model/account/login_response_model.dart';
-import '../../../model/device/device_list_response.dart';
-import '../../../service/app_constants.dart';
-import '../../../template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
-import '../../../template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import '../../../utils/custom_colors.dart';
-import '../../../utils/route_path.dart';
-import '../../../utils/search_dropdown.dart';
-import '../../../utils/shared_preference.dart';
-import '../../../utils/shared_utility.dart';
-import '../../../utils/web_socket/check_connectivity.dart';
-import '../../../utils/web_socket/manage_device_status.dart';
-import '../../../utils/web_socket/web_socket.dart';
-import '../../../utils/web_socket/web_socket_response.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/model/account/login_response_model.dart';
+import 'package:horizon_grid_app/model/device/device_list_response.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/route_path.dart';
+import 'package:horizon_grid_app/utils/search_dropdown.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
+import 'package:horizon_grid_app/utils/web_socket/manage_device_status.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 
 class WidgetDeviceListDashboardScreen extends StatefulWidget {
   const WidgetDeviceListDashboardScreen({super.key, required this.screenType});
@@ -48,6 +48,8 @@ class _WidgetDeviceListDashboardScreenState
     extends State<WidgetDeviceListDashboardScreen> {
   DeviceListResponseModel? deviceList;
 
+  String themeChangeModeData = "3";
+
   bool socketConnected = false;
   bool clearDeviceOfflineList = true;
   bool? internetConnected;
@@ -61,7 +63,6 @@ class _WidgetDeviceListDashboardScreenState
   List<ManageDevices> devicesStatus = [];
 
   // Theme
-  String themeChangeModeData = "3";
   var session = PreferenceHelper();
 
   // Priority DropDown
@@ -87,20 +88,17 @@ class _WidgetDeviceListDashboardScreenState
 
   late final AppLifecycleListener _listener;
 
-  handleAppCycleState(){
+  handleAppCycleState() {
     _listener = AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
       onDetach: () => _handleTransition('detach'),
     );
-
   }
 
-
-
   void _handleTransition(String name) {
-    if(name == "resume"){
+    if (name == "resume") {
       getThemeData();
     }
   }
@@ -272,10 +270,7 @@ class _WidgetDeviceListDashboardScreenState
           data.addEntries(
             {
               devicesElement['id'].toString(): {
-                "TIME_SERIES": [
-                  "a1sta",
-                  "a1st",
-                ],
+                "TIME_SERIES": ["a1sta", "a1st"],
               },
             }.entries,
           );
@@ -321,10 +316,7 @@ class _WidgetDeviceListDashboardScreenState
           data.addEntries(
             {
               devicesElement['id'].toString(): {
-                "TIME_SERIES": [
-                  "a1sta",
-                  "a1st",
-                ],
+                "TIME_SERIES": ["a1sta", "a1st"],
               },
             }.entries,
           );
@@ -368,12 +360,7 @@ class _WidgetDeviceListDashboardScreenState
           data.addEntries(
             {
               devicesElement['id'].toString(): {
-                "TIME_SERIES": [
-                  "a1sta",
-                  "a1st",
-                  "a2sta",
-                  "a2st",
-                ],
+                "TIME_SERIES": ["a1sta", "a1st", "a2sta", "a2st"],
               },
             }.entries,
           );
@@ -441,7 +428,6 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
-
   // Auth Bloc Functions  -----------------------------------------------
 
   _listenerAuthBloc(context, state) {
@@ -474,7 +460,6 @@ class _WidgetDeviceListDashboardScreenState
       }
     }
   }
-
 
   // UI ----------------------------------------
 
@@ -889,7 +874,6 @@ class _WidgetDeviceListDashboardScreenState
         DropDownTextField(
           controller: controller,
           clearOption: true,
-
           readOnly: true,
           dropdownRadius: 16,
           listPadding: ListPadding(top: 10, bottom: 10),
@@ -1004,13 +988,12 @@ class _WidgetDeviceListDashboardScreenState
           });
         }
       },
-      child:
-      deviceMotorUIBuilder(
+      child: deviceMotorUIBuilder(
         id: deviceDetails.id,
         index: 0,
         name: deviceDetails.appliances![0].a1![0].name ?? "-",
         mode: deviceDetails.appliances![0].a1![0].mode!,
-      )
+      ),
     );
   }
 
@@ -1183,10 +1166,6 @@ class _WidgetDeviceListDashboardScreenState
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.max,
             children: [
-              // checkMotorRunning(deviceDetails.id, 0)
-              //     ? Text("Station is On")
-              //     : Text("Station is Off"),
-              // SizedBox(height: 5),
               Text(
                 checkMotorRunningFunction(deviceDetails.id, 0) ? "ON" : "OFF",
                 style: TextStyle(
@@ -1206,7 +1185,6 @@ class _WidgetDeviceListDashboardScreenState
       ),
     );
   }
-
 
   // Shared UI For This Page ----------------------
 
@@ -1381,7 +1359,6 @@ class _WidgetDeviceListDashboardScreenState
     );
   }
 
-
   // Functions ------------------------------------
 
   dropDownFunction() {
@@ -1516,10 +1493,6 @@ class _WidgetDeviceListDashboardScreenState
       if (dropDownController1.dropDownValue != null &&
           dropDownController1.dropDownValue!.value != null &&
           dropDownController1.dropDownValue!.value != "") {
-        // firstDropDown.removeWhere(
-        //       (element) =>
-        //   element.value == dropDownController1.dropDownValue?.value,
-        // );
         secondDropDown.removeWhere(
           (element) =>
               element.value == dropDownController1.dropDownValue?.value,
@@ -1536,10 +1509,6 @@ class _WidgetDeviceListDashboardScreenState
           (element) =>
               element.value == dropDownController2.dropDownValue?.value,
         );
-        // secondDropDown.removeWhere(
-        //       (element) =>
-        //   element.value == dropDownController2.dropDownValue?.value,
-        // );
         thirdDropDown.removeWhere(
           (element) =>
               element.value == dropDownController2.dropDownValue?.value,
@@ -1557,10 +1526,6 @@ class _WidgetDeviceListDashboardScreenState
           (element) =>
               element.value == dropDownController3.dropDownValue?.value,
         );
-        // thirdDropDown.removeWhere(
-        //       (element) =>
-        //   element.value == dropDownController3.dropDownValue?.value,
-        // );
       }
     }
   }
@@ -1625,7 +1590,7 @@ class _WidgetDeviceListDashboardScreenState
             if (mounted) {
               setState(() {
                 socketConnected =
-                socket.socketConnected != null
+                    socket.socketConnected != null
                         ? socket.socketConnected
                         : false;
                 BlocProvider.of<DeviceBloc>(
@@ -1709,7 +1674,7 @@ class _WidgetDeviceListDashboardScreenState
     return parentDropDown
         .map(
           (e) => DropDownValueModel(name: e.name.capitalize(), value: e.value),
-    )
+        )
         .toList();
   }
 }
