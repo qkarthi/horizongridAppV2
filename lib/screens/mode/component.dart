@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
+
+import '../../utils/shared_utility.dart';
 
 getThemeMode() async {
   final preferenceHelper = PreferenceHelper();
@@ -81,7 +84,7 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
   void initState() {
     super.initState();
     _offHoursController = FixedExtentScrollController(
-      initialItem: 12 * 1000 + widget.offHrs! ??  00,
+      initialItem: 12 * 1000 + widget.offHrs! ?? 00,
     );
     _onHoursController = FixedExtentScrollController(
       initialItem: 12 * 1000 + widget.onHrs! ?? 00,
@@ -268,10 +271,10 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                   ),
                 ),
                 onPressed: () {
-                  int selectedOnHr = _onHoursController.selectedItem;
-                  int selectedOffHr = _offHoursController.selectedItem;
-                  int selectedOnMin = _onMinutesController.selectedItem;
-                  int selectedOffMin = _offMinutesController.selectedItem;
+                  int selectedOnHr = _onHoursController.selectedItem % 24;
+                  int selectedOffHr = _offHoursController.selectedItem % 24;
+                  int selectedOnMin = _onMinutesController.selectedItem % 60;
+                  int selectedOffMin = _offMinutesController.selectedItem % 60;
 
                   if (selectedOnHr == 0 && selectedOnMin == 0) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -311,6 +314,20 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                     '0',
                   ); // "07"
 
+                  if (!(isValidDuration(
+                    int.parse(onHrStr),
+                    int.parse(onMinStr),
+                    int.parse(offHrStr),
+                    int.parse(offMinStr),
+                  ))) {
+                    toastMessage(
+                      "Duration cannot exceed 24 hours. Please select a valid on and off duration",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
+                    );
+                    return;
+                  }
+
                   widget.updateCyclicMode!(
                     onHrStr,
                     onMinStr,
@@ -337,17 +354,28 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
     );
   }
 
+  bool isValidDuration(int onHrs, int onMins, int offHrs, int offMins) {
+    // Convert everything to minutes
+    int totalOnMinutes = (onHrs * 60) + onMins;
+    int totalOffMinutes = (offHrs * 60) + offMins;
+
+    int totalDurationMinutes = totalOnMinutes + totalOffMinutes;
+
+    // 24 hours in minutes = 1440
+    return totalDurationMinutes <= 1440;
+  }
+
   Widget offHours() {
     return LoopTimePicker(
       controller: _offHoursController,
       isMinOrSec: false,
       textColor: Colors.red,
-      items: List.generate(24, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(24, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
 
@@ -383,12 +411,12 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       controller: _offMinutesController,
       isMinOrSec: true,
       textColor: Colors.red,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(
@@ -423,12 +451,12 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       controller: _onHoursController,
       isMinOrSec: false,
       textColor: Colors.green.shade800,
-      items: List.generate(24, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(24, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(
@@ -463,12 +491,12 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
       controller: _onMinutesController,
       isMinOrSec: true,
       textColor: Colors.green.shade800,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(
@@ -672,8 +700,11 @@ class _AutoModeState extends State<AutoMode> {
                   ),
                 ),
                 onPressed: () {
-                  int selectedMin = _autoModeMinController.selectedItem;
-                  int selectedSec = _autoModeSecController.selectedItem;
+                  // int selectedMin = _autoModeMinController.selectedItem;
+                  // int selectedSec = _autoModeSecController.selectedItem;
+
+                  int selectedMin = _autoModeMinController.selectedItem % 60;
+                  int selectedSec = _autoModeSecController.selectedItem % 60;
 
                   int totalSeconds = (selectedMin * 60) + selectedSec;
 
@@ -736,12 +767,12 @@ class _AutoModeState extends State<AutoMode> {
       controller: _autoModeMinController,
       isMinOrSec: true,
       textColor: Colors.black,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: widget.min ?? 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
 
@@ -777,12 +808,12 @@ class _AutoModeState extends State<AutoMode> {
       controller: _autoModeSecController,
       isMinOrSec: true,
       textColor: Colors.black,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: widget.sec ?? 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(
@@ -817,7 +848,7 @@ class _AutoModeState extends State<AutoMode> {
 
 //region Count Down Timer---------------------------
 
-buildCountDownPopup(context, Function? updateCountDownMode, hrs, min) {
+buildCountDownPopup(context, Function? updateCountDownMode, hrs, min, type) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -836,11 +867,13 @@ class CountDownTimer extends StatefulWidget {
     this.updateCountDownMode,
     this.min,
     this.hrs,
+    this.type,
   });
 
   final Function? updateCountDownMode;
   final int? hrs;
   final int? min;
+  final String? type;
 
   @override
   State<CountDownTimer> createState() => _CountDownTimerState();
@@ -860,7 +893,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
       initialItem: 60 * 1000 + widget.hrs! ?? 00,
     );
     _countDownMinController = FixedExtentScrollController(
-      initialItem:60 * 1000 + widget.min! ?? 00,
+      initialItem: 60 * 1000 + widget.min! ?? 00,
     );
     getThemeData();
   }
@@ -1007,7 +1040,6 @@ class _CountDownTimerState extends State<CountDownTimer> {
                     );
                     return; // Don't proceed
                   }
-                  
 
                   String hrsStr = selectedHrs.toString().padLeft(
                     2,
@@ -1018,7 +1050,7 @@ class _CountDownTimerState extends State<CountDownTimer> {
                     '0',
                   ); // "07"
 
-                  widget.updateCountDownMode!(hrsStr, minStr);
+                  widget.updateCountDownMode!(hrsStr, minStr, widget.type);
                   Navigator.pop(context);
                 },
                 child: Text(
@@ -1044,12 +1076,12 @@ class _CountDownTimerState extends State<CountDownTimer> {
       controller: _countDownHrController,
       isMinOrSec: true,
       textColor: Colors.black,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(
@@ -1086,12 +1118,12 @@ class _CountDownTimerState extends State<CountDownTimer> {
       controller: _countDownMinController,
       isMinOrSec: true,
       textColor: Colors.black,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')), // ["00", ..., "59"]
-      initialIndex: 0, // Start at "00"
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      // ["00", ..., "59"]
+      initialIndex: 0,
+      // Start at "00"
       onChanged: (index) {
-        setState(() {
-
-        });
+        setState(() {});
       },
     );
     // return ListWheelScrollView.useDelegate(

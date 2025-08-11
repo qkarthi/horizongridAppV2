@@ -63,7 +63,7 @@ class LoopTimePicker extends StatelessWidget {
             final displayIndex = items[index % items.length];
             return Center(
               child:  Text(
-               isMinOrSec?displayIndex.toString().padLeft(2, '0'): (int.parse(displayIndex)+1).toString().padLeft(2, '0'),
+               isMinOrSec?displayIndex: displayIndex,
                 style:  TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w500,

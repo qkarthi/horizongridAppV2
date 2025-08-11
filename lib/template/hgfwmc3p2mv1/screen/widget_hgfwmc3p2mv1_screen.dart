@@ -1609,6 +1609,66 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
+
+        if(state.returnResp.data['id'] == "3")
+        {
+          String timePart = widget
+              .deviceData!
+              .appliances![0]
+              .a1![0]
+              .mode!
+              .cyclic!
+              .substring(1); // Remove 'z'
+
+          int onHr = int.parse(
+            timePart.substring(0, 2),
+          ); // "00" → 0
+          int onMin = int.parse(
+            timePart.substring(2, 4),
+          ); // "00" → 0
+          int offHr = int.parse(
+            timePart.substring(4, 6),
+          ); // "00" → 0
+          int offMin = int.parse(
+            timePart.substring(6, 8),
+          ); // "00" → 0
+
+          buildCyclicPopup(
+            context,
+            updateCyclicMode,
+            onHr,
+            onMin,
+            offHr,
+            offMin,
+          );
+        }
+        else if(state.returnResp.data['id'] == "2"){
+          String timePart = widget
+              .deviceData!
+              .appliances![0]
+              .a1![0]
+              .mode!
+              .countdown!
+              .substring(1); // "0005"
+
+          // Parse minutes and seconds
+          int hrs = int.parse(
+            timePart.substring(0, 2),
+          ); // "00" → 0
+          int min = int.parse(
+            timePart.substring(2, 4),
+          ); // "05" → 5
+
+          buildCountDownPopup(
+            context,
+            updateCountDownMode,
+            hrs,
+            min,
+            "a1cTmr"
+          );
+        }
+
+
       } else if (state.returnResp.data['type'] == "a2ops") {
         setState(() {
           widget.deviceData!.appliances![0].a2![0].mode!.opearation =
@@ -1619,6 +1679,34 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateApplianceMode("a2ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
+
+        if(state.returnResp.data['id'] == "2"){
+          String timePart = widget
+              .deviceData!
+              .appliances![0]
+              .a2![0]
+              .mode!
+              .countdown!
+              .substring(1); // "0005"
+
+          // Parse minutes and seconds
+          int hrs = int.parse(
+            timePart.substring(0, 2),
+          ); // "00" → 0
+          int min = int.parse(
+            timePart.substring(2, 4),
+          ); // "05" → 5
+
+          buildCountDownPopup(
+            context,
+            updateCountDownMode,
+            hrs,
+            min,
+              "a2cTmr"
+          );
+        }
+
+
       } else if (state.returnResp.data['type'] == "a1auDly") {
         setState(() {
           widget.deviceData!.appliances![0].a1![0].mode!.autoDelay =
@@ -1723,11 +1811,11 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
     );
   }
 
-  updateCountDownMode(hrs, min) {
-    RawDynamic request = RawDynamic(data: {"a2cTmr": "z$hrs$min"});
+  updateCountDownMode(hrs, min, type) {
+    RawDynamic request = RawDynamic(data: {type: "z$hrs$min"});
 
     RawDynamic returnRequest = RawDynamic(
-      data: {'type': "a2cTmr", 'id': "z$hrs$min"},
+      data: {'type': type, 'id': "z$hrs$min"},
     );
 
     BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
@@ -1891,6 +1979,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 updateCountDownMode,
                                 hrs,
                                 min,
+                                  "a1cTmr"
                               );
                             } else if (label == "Schedule") {
                               GoRouter.of(context)
@@ -2096,6 +2185,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 updateCountDownMode,
                                 hrs,
                                 min,
+                                  "a2cTmr"
                               );
                             } else if (label == "Schedule") {
                               GoRouter.of(context)
@@ -2500,8 +2590,8 @@ class CompactScheduleTable extends StatelessWidget {
   ScheduleTable decodeSchedule(String id, String schedule) {
     String motor =
         schedule[2] == '1'
-            ? deviceData.appliances![0].a1![0].name!
-            : deviceData.appliances![0].a2![0].name!;
+            ? "Motor 1"
+            : "Motor 2";
     int onHour = int.parse(schedule.substring(3, 5));
     int onMin = int.parse(schedule.substring(5, 7));
     int offHour = int.parse(schedule.substring(7, 9));
