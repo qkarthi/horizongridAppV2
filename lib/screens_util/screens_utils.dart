@@ -1,14 +1,11 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gif/gif.dart' show Autostart, Gif, GifController;
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 
-
 //Device Text
-Widget motorStatusText({bool ? deviceRunning}) {
+Widget motorStatusText({bool? deviceRunning}) {
   return Container(
     decoration: BoxDecoration(),
     child: Text(
@@ -22,7 +19,7 @@ Widget motorStatusText({bool ? deviceRunning}) {
   );
 }
 
-Widget deviceRunningText({bool ? deviceRunning}) {
+Widget deviceRunningText({bool? deviceRunning}) {
   return Container(
     margin: EdgeInsets.only(top: 8),
     padding: EdgeInsets.all(5),
@@ -53,23 +50,22 @@ Widget greyColorText(String status) {
   );
 }
 
-
 //Motor on and Off Switch
 
 Widget onSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-    height: 140,
-    width: 140,
-    "assets/images/green_button.svg",
-    fit: BoxFit.contain,
-  )
+        height: 140,
+        width: 140,
+        "assets/images/green_button.svg",
+        fit: BoxFit.contain,
+      )
       : SvgPicture.asset(
-    height: 105,
-    width: 105,
-    "assets/images/white_button.svg",
-    fit: BoxFit.contain,
-  );
+        height: 105,
+        width: 105,
+        "assets/images/white_button.svg",
+        fit: BoxFit.contain,
+      );
 }
 
 Widget offSwitch({bool? deviceRunning}) {
@@ -78,19 +74,19 @@ Widget offSwitch({bool? deviceRunning}) {
       borderRadius: BorderRadius.all(Radius.circular(100)),
     ),
     child:
-    deviceRunning == false
-        ? SvgPicture.asset(
-      height: 140,
-      width: 140,
-      "assets/images/red_button.svg",
-      fit: BoxFit.fill,
-    )
-        : SvgPicture.asset(
-      height: 105,
-      width: 105,
-      "assets/images/white_button.svg",
-      fit: BoxFit.contain,
-    ),
+        deviceRunning == false
+            ? SvgPicture.asset(
+              height: 140,
+              width: 140,
+              "assets/images/red_button.svg",
+              fit: BoxFit.fill,
+            )
+            : SvgPicture.asset(
+              height: 105,
+              width: 105,
+              "assets/images/white_button.svg",
+              fit: BoxFit.contain,
+            ),
 
     // const Icon(
     //   Icons.power_settings_new_rounded,
@@ -102,46 +98,49 @@ Widget offSwitch({bool? deviceRunning}) {
 
 //On and Off Popups
 
-void showTurnOffOnDialog({BuildContext? buildContext,bool? turnOn,required VoidCallback onPress}) {
-  log(turnOn.toString());
+void showTurnOffOnDialog({
+  BuildContext? buildContext,
+  bool? turnOn,
+  required VoidCallback onPress,
+}) {
   showDialog(
     context: buildContext!,
     barrierDismissible: false,
     builder:
         (context) => buildDialog(
           context,
-      icon: turnOn!? Icons.power_settings_new:Icons.power_settings_new,
-      iconColor: turnOn!?Colors.green:Colors.redAccent,
-      title: turnOn! ?'Are you sure?':'Start Motor?',
-      message: 'Do you want to turn ${turnOn!?"ON":"OFF"} the motor?',
-      confirmText: turnOn! ?'Start':"Yes",
-      cancelText: 'Keep ${turnOn!?"Off":"On"}',
+          icon: turnOn! ? Icons.power_settings_new : Icons.power_settings_new,
+          iconColor: turnOn! ? Colors.green : Colors.redAccent,
+          title: turnOn! ? 'Are you sure?' : 'Start Motor?',
+          message: 'Do you want to turn ${turnOn! ? "ON" : "OFF"} the motor?',
+          confirmText: turnOn! ? 'Start' : "Yes",
+          cancelText: 'Keep ${turnOn! ? "Off" : "On"}',
 
-      onConfirm: onPress,
-      onCancel: () {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Motor remains ${!turnOn?"ON":"OFF"}'),
-            duration: Duration(milliseconds: 750),
-          ),
-        );
-      },
-    ),
+          onConfirm: onPress,
+          onCancel: () {
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Motor remains ${!turnOn ? "ON" : "OFF"}'),
+                duration: Duration(milliseconds: 750),
+              ),
+            );
+          },
+        ),
   );
 }
 
 AlertDialog buildDialog(
-    BuildContext context, {
-      required IconData icon,
-      required Color iconColor,
-      required String title,
-      required String message,
-      required String confirmText,
-      required String cancelText,
-      required VoidCallback onConfirm,
-      required VoidCallback onCancel,
-    }) {
+  BuildContext context, {
+  required IconData icon,
+  required Color iconColor,
+  required String title,
+  required String message,
+  required String confirmText,
+  required String cancelText,
+  required VoidCallback onConfirm,
+  required VoidCallback onCancel,
+}) {
   return AlertDialog(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
@@ -163,7 +162,11 @@ AlertDialog buildDialog(
           SizedBox(height: 10),
           Text(
             title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20,color: Colors.black),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              color: Colors.black,
+            ),
           ),
         ],
       ),
@@ -171,7 +174,11 @@ AlertDialog buildDialog(
     content: Container(
       padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
       decoration: BoxDecoration(color: Colors.white),
-      child: Text(message, textAlign: TextAlign.center,style: TextStyle(color: Colors.black),),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.black),
+      ),
     ),
     actionsAlignment: MainAxisAlignment.spaceEvenly,
     actions: [
@@ -214,52 +221,49 @@ AlertDialog buildDialog(
   );
 }
 
-
-
-
 // Motor Issue Builder
-Widget issueBuilder(isWarning, icon, issueType,bool _visible) {
+Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
   return Column(
     children: [
       isWarning
           ? AnimatedOpacity(
-        opacity: _visible ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 500),
-        child: Container(
-          width: 55,
-          height: 55,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.red, width: 2),
-          ),
-          child: Center(
-            child: SvgPicture.asset(
-              icon,
-              colorFilter: ColorFilter.mode(
-                isWarning ? Colors.red : Colors.grey,
-                BlendMode.srcIn,
+            opacity: _visible ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 500),
+            child: Container(
+              width: 55,
+              height: 55,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.red, width: 2),
+              ),
+              child: Center(
+                child: SvgPicture.asset(
+                  icon,
+                  colorFilter: ColorFilter.mode(
+                    isWarning ? Colors.red : Colors.grey,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+            ),
+          )
+          : Container(
+            width: 55,
+            height: 55,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.all(Radius.circular(100)),
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                icon,
+                colorFilter: ColorFilter.mode(
+                  isWarning ? Colors.red : Colors.grey,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
           ),
-        ),
-      )
-          : Container(
-        width: 55,
-        height: 55,
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.all(Radius.circular(100)),
-        ),
-        child: Center(
-          child: SvgPicture.asset(
-            icon,
-            colorFilter: ColorFilter.mode(
-              isWarning ? Colors.red : Colors.grey,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-      ),
       const SizedBox(height: 10),
       Text(
         issueType.toUpperCase(),
@@ -274,14 +278,8 @@ Widget issueBuilder(isWarning, icon, issueType,bool _visible) {
   );
 }
 
-
-
 // Current Builder
-Widget deviceCurrentBuilder({
-  Color? bgColor,
-  String? current,
-  String? title,
-}) {
+Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
     decoration: BoxDecoration(
@@ -301,7 +299,7 @@ Widget deviceCurrentBuilder({
               fontWeight: FontWeight.w500,
               fontFamily: AppConstants.poppinsFamily,
               color: bgColor,
-              fontSize: 20,
+              fontSize: 16,
             ),
           ),
         ),
@@ -312,11 +310,11 @@ Widget deviceCurrentBuilder({
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
             color: Colors.black,
-            fontSize: 20,
+            fontSize: 18,
           ),
         ),
         Text(
-          " A",
+          "A",
           style: const TextStyle(
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
@@ -329,13 +327,8 @@ Widget deviceCurrentBuilder({
   );
 }
 
-
 //Voltage Builder
-Widget deviceVoltageBuilder({
-  Color? bgColor,
-  String? voltage,
-  String? title,
-}) {
+Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title}) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 15),
     decoration: BoxDecoration(
@@ -390,7 +383,13 @@ Widget deviceVoltageBuilder({
 }
 
 //Tab Title for All Template
-Widget buildTabTitle({String? title,int? index,int?selectedIndex,bool? isDark,required VoidCallback onPress  }) {
+Widget buildTabTitle({
+  String? title,
+  int? index,
+  int? selectedIndex,
+  bool? isDark,
+  required VoidCallback onPress,
+}) {
   return Expanded(
     child: InkWell(
       onTap: onPress,
@@ -398,13 +397,13 @@ Widget buildTabTitle({String? title,int? index,int?selectedIndex,bool? isDark,re
         height: 40,
         decoration: BoxDecoration(
           color:
-          selectedIndex == index
-              ? isDark!
-              ? CustomColors.darkPrimaryBG
-              : CustomColors.primaryColor
-              : isDark!
-              ? CustomColors.darkPrimaryColor
-              : CustomColors.containerBG,
+              selectedIndex == index
+                  ? isDark!
+                      ? CustomColors.darkPrimaryBG
+                      : CustomColors.primaryColor
+                  : isDark!
+                  ? CustomColors.darkPrimaryColor
+                  : CustomColors.containerBG,
           borderRadius: BorderRadius.all(Radius.circular(50)),
         ),
         child: Center(
@@ -414,13 +413,13 @@ Widget buildTabTitle({String? title,int? index,int?selectedIndex,bool? isDark,re
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color:
-              selectedIndex == index
-                  ? isDark!
-                  ? CustomColors.primaryColor
-                  : CustomColors.containerBG
-                  : isDark!
-                  ? Colors.white
-                  : Colors.black,
+                  selectedIndex == index
+                      ? isDark!
+                          ? CustomColors.primaryColor
+                          : CustomColors.containerBG
+                      : isDark!
+                      ? Colors.white
+                      : Colors.black,
               fontSize: 15,
             ),
           ),
@@ -429,8 +428,6 @@ Widget buildTabTitle({String? title,int? index,int?selectedIndex,bool? isDark,re
     ),
   );
 }
-
-
 
 //Device Offline Msg and Navigation Button
 Widget deviceOfflineMsg(context) {
@@ -461,8 +458,83 @@ Widget deviceOfflineMsg(context) {
   );
 }
 
+//ON and OFF success UI
 
+class TurnOnOrOFFSuccess extends StatefulWidget {
+  final bool motorTurn;
 
+  const TurnOnOrOFFSuccess({super.key, required this.motorTurn});
+
+  @override
+  State<TurnOnOrOFFSuccess> createState() => _TurnOnOrOFFSuccessState();
+}
+
+class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
+    with TickerProviderStateMixin {
+  late final GifController _controller;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    _controller = GifController(vsync: this);
+    popTimer();
+    super.initState();
+  }
+
+  popTimer() {
+    Future.delayed(Duration(seconds: 4), () {
+      Navigator.pop(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body:Container(
+        color: widget.motorTurn ? Colors.green.shade300 : Colors.red.shade600,
+        height: MediaQuery.of(context).size.height,
+        width: MediaQuery.of(context).size.width,
+        child: Container(
+          padding: EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16)
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Gif(
+                image: AssetImage("assets/gif/tick.gif"),
+                controller: _controller,
+                // if duration and fps is null, original gif fps will be used.
+                //fps: 30,
+                //duration: const Duration(seconds: 3),
+                autostart: Autostart.no,
+                placeholder: (context) => const Text(""),
+                onFetchCompleted: () {
+                  _controller.reset();
+                  _controller.forward();
+                },
+              ),
+              SizedBox(height: 10,),
+              Text(
+                widget.motorTurn ? "Motor Running" : "Motor Stopped",
+                style: TextStyle(
+                  fontSize: 25,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ) ,
+    )
+
+      ;
+  }
+}
 
 //Commented Code
 // void _showTurnOffDialog(BuildContext context, request) {

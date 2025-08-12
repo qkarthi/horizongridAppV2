@@ -5,7 +5,7 @@ import 'package:horizon_grid_app/model/log_response.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/service/http_service.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
-import 'package:horizon_grid_app/template/model/scheduler_response.dart';
+import 'package:horizon_grid_app/screens/template/model/scheduler_response.dart';
 
 class DeviceRepo {
   static getDeviceList() {

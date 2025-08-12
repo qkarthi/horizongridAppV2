@@ -1,56 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:horizon_grid_app/bloc/device/device_bloc.dart' show DeviceBloc;
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
+import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
-import 'package:horizon_grid_app/components/responsive/orientation_layout.dart'
-    show OrientationLayout;
-import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart'
-    show ScreenTypeLayout;
-import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart'
-    show TextScaleFactorClamper;
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import 'package:horizon_grid_app/utils/custom_colors.dart' show CustomColors;
+import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
+import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
+import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/custom_images.dart';
-import 'package:horizon_grid_app/utils/enums.dart' show ScreenTypeEnum;
+import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen_layouts.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen_layouts.dart';
 
-class DeviceTemplateHGFWMC3P2MV1Details extends StatefulWidget {
-  final bool device1Running;
-  final bool device2Running;
+class DeviceTemplateHGFWMC3P1MV1Details extends StatefulWidget {
+  final bool deviceRunning;
   final bool webSocketConnected;
-  final DeviceHGWC3P2MV1? deviceData;
-  final String applianceId;
+  final DeviceFWMC3P1MV1? deviceData;
 
-  const DeviceTemplateHGFWMC3P2MV1Details({
+  const DeviceTemplateHGFWMC3P1MV1Details({
     super.key,
-    required this.device1Running,
-    required this.device2Running,
+    required this.deviceRunning,
     required this.webSocketConnected,
     this.deviceData,
-    required this.applianceId,
   });
 
   @override
-  State<DeviceTemplateHGFWMC3P2MV1Details> createState() =>
-      _DeviceTemplateHGFWMC3P2MV1DetailsState();
+  State<DeviceTemplateHGFWMC3P1MV1Details> createState() =>
+      _DeviceTemplateHGFWMC3P1MV1DetailsState();
 }
 
-class _DeviceTemplateHGFWMC3P2MV1DetailsState
-    extends State<DeviceTemplateHGFWMC3P2MV1Details>
+class _DeviceTemplateHGFWMC3P1MV1DetailsState
+    extends State<DeviceTemplateHGFWMC3P1MV1Details>
     with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
 
+  String themeChangeModeData = "3";
+
   bool showLoading = false;
   bool reload = false;
-  String themeChangeModeData = "3";
   bool socketConnected = false;
-  late AnimationController _controller;
   bool deviceOnline = true;
+
+  late AnimationController _controller;
 
   @override
   void initState() {
@@ -177,7 +172,6 @@ class _DeviceTemplateHGFWMC3P2MV1DetailsState
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarBrightness: Brightness.light,
-            // systemNavigationBarColor: Colors.white,
             statusBarColor:
                 isDark
                     ? CustomColors.primaryColor
@@ -244,24 +238,15 @@ class _DeviceTemplateHGFWMC3P2MV1DetailsState
             body: Stack(
               children: [
                 screenType == ScreenTypeEnum.sm.index
-                    ? buildContentSmall(
-                      widget.device1Running,
-                      widget.device2Running,
-                      widget.deviceData,
-                      widget.applianceId,
-                    )
+                    ? buildContentSmall(widget.deviceRunning, widget.deviceData)
                     : (screenType == ScreenTypeEnum.md.index
                         ? buildContentMedium(
-                          widget.device1Running,
-                          widget.device2Running,
+                          widget.deviceRunning,
                           widget.deviceData,
-                          widget.applianceId,
                         )
                         : buildContentLarge(
-                          widget.device1Running,
-                          widget.device2Running,
+                          widget.deviceRunning,
                           widget.deviceData,
-                          widget.applianceId,
                         )),
                 buildCircleProgressLoader(showLoading, _controller, isDark),
               ],

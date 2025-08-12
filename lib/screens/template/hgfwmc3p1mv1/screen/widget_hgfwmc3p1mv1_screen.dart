@@ -14,7 +14,7 @@ import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/screens_util/screens_utils.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
@@ -64,10 +64,9 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
   BuildContext? deviceBlocContext;
 
   // App State Functions
-  late final AppLifecycleListener _listener;
 
   handleAppCycleState() {
-    _listener = AppLifecycleListener(
+     AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -448,7 +447,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     });
 
     socket!.websocketErrorSubject.listen((event) {
-      log(event);
       if (mounted) {
         socketConnected = socket!.isConnected();
         BlocProvider.of<DeviceBloc>(
@@ -862,6 +860,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
               player.play(AssetSource("audio/bell_sound.mpeg"));
+              Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
+
             }
           }
 
@@ -891,7 +891,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               offTimer!.cancel();
             }
 
-            player.play(AssetSource("audio/double_beep.mp3"));
             if (mounted) {
               widget.setDeviceRunningStatus(false);
 
@@ -902,6 +901,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
             }
+            player.play(AssetSource("audio/double_beep.mp3"));
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
+
           }
           if (((socketElement.latest != null &&
                       socketElement.latest!.tIMESERIES!.a1st != null &&

@@ -13,7 +13,6 @@ class WebsocketPool {
     Map<String, dynamic>? firstMsg,
   ) {
     if (_instances.containsKey(id)) {
-      log(id);
       return _instances[id]!;
     } else {
       return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));

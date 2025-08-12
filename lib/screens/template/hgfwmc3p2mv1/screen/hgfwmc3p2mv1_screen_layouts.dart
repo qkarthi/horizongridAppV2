@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/screen/widget_hgfwmc3p2mv1_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/screen/widget_hgfwmc3p2mv1_screen.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 
 Widget buildContentSmall(

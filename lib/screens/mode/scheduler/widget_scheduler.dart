@@ -412,8 +412,6 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         existing["offMin"],
       );
 
-      log(existingOnTime.toString());
-      log(existingOffTime.toString());
 
       // ✅ C3: Check overlapping
       final isOverlapping =

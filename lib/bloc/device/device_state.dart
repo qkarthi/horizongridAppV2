@@ -1,11 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
-
 import '../../model/device/device_list_response.dart' as device_list;
 import '../../model/device/raw_dynamic_request.dart';
 import '../../model/log_response.dart';
-import '../../template/model/scheduler_response.dart';
+import '../../screens/template/model/scheduler_response.dart';
 
 
 abstract class DeviceState extends Equatable {}

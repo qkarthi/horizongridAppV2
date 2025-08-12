@@ -8,20 +8,20 @@ import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
 import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen_layouts.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen_layouts.dart';
 
-class DeviceTemplateHGFWMC3P1MV1Details extends StatefulWidget {
+class DeviceTemplateHGWC3P1MV2Details extends StatefulWidget {
   final bool deviceRunning;
   final bool webSocketConnected;
-  final DeviceFWMC3P1MV1? deviceData;
+  final DeviceHGWC3P1MV2? deviceData;
 
-  const DeviceTemplateHGFWMC3P1MV1Details({
+  const DeviceTemplateHGWC3P1MV2Details({
     super.key,
     required this.deviceRunning,
     required this.webSocketConnected,
@@ -29,12 +29,12 @@ class DeviceTemplateHGFWMC3P1MV1Details extends StatefulWidget {
   });
 
   @override
-  State<DeviceTemplateHGFWMC3P1MV1Details> createState() =>
-      _DeviceTemplateHGFWMC3P1MV1DetailsState();
+  State<DeviceTemplateHGWC3P1MV2Details> createState() =>
+      _DeviceTemplateHGWC3P1MV2DetailsState();
 }
 
-class _DeviceTemplateHGFWMC3P1MV1DetailsState
-    extends State<DeviceTemplateHGFWMC3P1MV1Details>
+class _DeviceTemplateHGWC3P1MV2DetailsState
+    extends State<DeviceTemplateHGWC3P1MV2Details>
     with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
 
@@ -172,6 +172,7 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarBrightness: Brightness.light,
+            // systemNavigationBarColor: Colors.white,
             statusBarColor:
                 isDark
                     ? CustomColors.primaryColor
@@ -199,7 +200,7 @@ class _DeviceTemplateHGFWMC3P1MV1DetailsState
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+                  children: <Widget>[
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {

@@ -11,9 +11,9 @@ import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart'
 import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
 import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
 import 'package:horizon_grid_app/screens/mode/component.dart' show getFirstInvalidScheduleKey;
-import 'package:horizon_grid_app/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
-import 'package:horizon_grid_app/template/model/scheduler_response.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/screens/template/model/scheduler_response.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';

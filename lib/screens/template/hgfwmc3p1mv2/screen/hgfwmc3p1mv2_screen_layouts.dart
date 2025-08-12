@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv2/screen/widget_hgfwmc3p1mv2_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/widget_hgfwmc3p1mv2_screen.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
 
 Widget buildContentSmall(bool deviceRunning, DeviceHGWC3P1MV2? deviceData) {
   return Container(

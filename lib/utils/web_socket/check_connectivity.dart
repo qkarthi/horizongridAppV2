@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:rxdart/rxdart.dart';
@@ -20,7 +21,6 @@ class ConnectionStatusSingleton {
   final Connectivity _connectivity = Connectivity();
 
 
-  // Initialize the listener
   void initialize() {
     // Check if the internet is available when the page is loaded
     checkConnection();
@@ -42,6 +42,7 @@ class ConnectionStatusSingleton {
   Future<bool> checkConnection() async {
     try {
       final result = await InternetAddress.lookup('google.com');
+      log(result.isEmpty.toString()+"Imter");
       hasConnection = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } on Exception catch (_) {
       hasConnection = false;

@@ -5,12 +5,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
-import 'package:horizon_grid_app/template/generic&code01.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen.dart';
-import 'package:horizon_grid_app/template/hghwwsv1.dart';
+import 'package:horizon_grid_app/screens/template/generic&code01.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen.dart';
+import 'package:horizon_grid_app/screens/template/hghwwsv1.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
@@ -22,8 +22,8 @@ import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/model/account/login_response_model.dart';
 import 'package:horizon_grid_app/model/device/device_list_response.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
-import 'package:horizon_grid_app/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/search_dropdown.dart';
@@ -56,7 +56,7 @@ class _WidgetDeviceListDashboardScreenState
   bool isDark = false;
   List deviceOffline = [];
 
-  // Socket
+  // Connectivity Check
   ConnectionStatusSingleton connectivity =
       ConnectionStatusSingleton.getInstance();
   Map<String, dynamic> data = {};
@@ -86,10 +86,9 @@ class _WidgetDeviceListDashboardScreenState
 
   //App State Functions
 
-  late final AppLifecycleListener _listener;
 
   handleAppCycleState() {
-    _listener = AppLifecycleListener(
+     AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -99,12 +98,13 @@ class _WidgetDeviceListDashboardScreenState
 
   void _handleTransition(String name) {
     if (name == "resume") {
-      getThemeData();
+      checkNetworkFunction();
     }
   }
 
   @override
   void initState() {
+    connectivity.initialize();//
     getThemeData();
     checkNetworkFunction();
     super.initState();
@@ -1531,17 +1531,14 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   void checkNetworkFunction() async {
-    connectivity.initialize();
 
     connectivity.connectionChangeSubject.listen((event) {
-      if (mounted) {
         setState(() {
           internetConnected = event;
         });
         if (event) {
           BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
         }
-      }
     });
   }
 
