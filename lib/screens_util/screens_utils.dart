@@ -482,57 +482,68 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
   }
 
   popTimer() {
-    Future.delayed(Duration(seconds: 5), () {
+    Future.delayed(Duration(seconds: 2), () {
       Navigator.pop(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body:Container(
-        height: MediaQuery.of(context).size.height,
-        width: MediaQuery.of(context).size.width,
-        child: Container(
-          padding: EdgeInsets.all(16),
-          decoration: BoxDecoration(
-              color: widget.motorTurn ? Colors.green.shade300 : Colors.red.shade600,
+    final size = MediaQuery
+        .of(context)
+        .size;
+    final isRunning = widget.motorTurn;
+    final bgColor = isRunning ? Colors.green.shade300 : Colors.red.shade600;
 
-              borderRadius: BorderRadius.circular(16)
+    return Scaffold(
+      body: SizedBox(
+        height: size.height,
+        width: size.width,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Gif(
-                image: AssetImage("assets/gif/tick.gif"),
-                controller: _controller,
-                // if duration and fps is null, original gif fps will be used.
-                //fps: 30,
-                //duration: const Duration(seconds: 3),
-                autostart: Autostart.no,
-                placeholder: (context) => const Text(""),
-                onFetchCompleted: () {
-                  _controller.reset();
-                  _controller.forward();
-                },
+          child: Center( // No need fixed height padding container nesting
+            child: Container(
+              height: size.height * 0.2,
+              width: size.width * 0.5,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
               ),
-              SizedBox(height: 10,),
-              Text(
-                widget.motorTurn ? "Motor Running" : "Motor Stopped",
-                style: TextStyle(
-                  fontSize: 25,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Gif(
+                    image: const AssetImage("assets/gif/tick.gif"),
+                    controller: _controller,
+                    duration: const Duration(seconds: 2),
+                    autostart: Autostart.no,
+                    placeholder: (_) => const SizedBox(),
+                    onFetchCompleted: () {
+                      _controller
+                        ..reset()
+                        ..forward();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isRunning ? "Motor Running" : "Motor Stopped",
+                    style: TextStyle(
+                      fontSize: 25,
+                      color: bgColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ) ,
-    )
-
-      ;
+      ),
+    );
   }
 }
 

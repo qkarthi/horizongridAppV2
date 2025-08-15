@@ -152,14 +152,14 @@ class TIMESERIES {
   });
 
   TIMESERIES.fromJson(Map<String, dynamic> json) {
-    a1sta =
-        json['a1sta'] != null
-            ? new TimeSeriesData.fromJson(json['a1sta'])
-            : null;
-    a1sta =
-        json['a1sta'] != null
-            ? new TimeSeriesData.fromJson(json['a1sta'])
-            : null;
+    // a1sta =
+    //     json['a1sta'] != null
+    //         ? new TimeSeriesData.fromJson(json['a1sta'])
+    //         : null;
+    // a1sta =
+    //     json['a1sta'] != null
+    //         ? new TimeSeriesData.fromJson(json['a1sta'])
+    //         : null;
     a1st =
         json['j'] != null ? new TimeSeriesData.fromJson(json['j']) : null;
     a2st =
@@ -186,19 +186,19 @@ class TIMESERIES {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['a1sta'] = a1sta != null ? this.a1sta!.toJson() : null;
-    data['a2sta'] = a2sta != null ? this.a2sta!.toJson() : null;
-    data['a1st'] = a2sta != null ? this.a1st!.toJson() : null;
-    data['a2st'] = a2sta != null ? this.a2st!.toJson() : null;
-    data['volb'] = volb != null ? this.volb!.toJson() : null;
-    data['voly'] = voly != null ? this.voly!.toJson() : null;
-    data['volr'] = volr != null ? this.volr!.toJson() : null;
-    data['curb'] = curb != null ? this.curb!.toJson() : null;
-    data['curr'] = curb != null ? this.curr!.toJson() : null;
-    data['cury'] = curb != null ? this.cury!.toJson() : null;
-    data['curd'] = curb != null ? this.curd!.toJson() : null;
-    data['cure'] = curb != null ? this.cure!.toJson() : null;
-    data['curf'] = curb != null ? this.curf!.toJson() : null;
+    // data['a1sta'] = a1sta != null ? this.a1sta!.toJson() : null;
+    // data['a2sta'] = a2sta != null ? this.a2sta!.toJson() : null;
+    data['j'] = a2sta != null ? this.a1st!.toJson() : null;
+    data['i'] = a2sta != null ? this.a2st!.toJson() : null;
+    data['c'] = volb != null ? this.volb!.toJson() : null;
+    data['b'] = voly != null ? this.voly!.toJson() : null;
+    data['a'] = volr != null ? this.volr!.toJson() : null;
+    data['f'] = curb != null ? this.curb!.toJson() : null;
+    data['d'] = curr != null ? this.curr!.toJson() : null;
+    data['e'] = cury != null ? this.cury!.toJson() : null;
+    data['gh'] = curd != null ? this.curd!.toJson() : null;
+    data['cure'] = cure != null ? this.cure!.toJson() : null;
+    data['i'] = curf != null ? this.curf!.toJson() : null;
     return data;
   }
 }

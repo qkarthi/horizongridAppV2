@@ -210,8 +210,8 @@ class WebsocketManager {
 
       return timeSeries['a1sta'] != null ||
           timeSeries['a2sta'] != null ||
-          timeSeries['a1st'] != null ||
-          timeSeries['a2st'] != null;
+          timeSeries['j'] != null ||
+          timeSeries['i'] != null;
     } catch (e) {
       print('Error parsing event: $e');
       return false;

@@ -1166,9 +1166,20 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               await Future.delayed(Duration(seconds: 1), () {});
 
               turnOnMotor
-                  ? onTimer
+                  ?
+              onTimer = Timer(Duration(seconds: 20), () {
+                if (onTimer!.isActive) {
+                  BlocProvider.of<DeviceBloc>(
+                    widget.blocContext,
+                  ).add(ShowDeviceAuthLoaderEvent(false));
+                  Fluttertoast.showToast(
+                    msg:
+                    "Something went wrong with device , please try again after 15 mins",
+                  );
+                }
+              })
                   : offTimer = Timer(Duration(seconds: 20), () {
-                    if (!turnOnMotor ? onTimer!.isActive : offTimer!.isActive) {
+                    if (offTimer!.isActive) {
                       BlocProvider.of<DeviceBloc>(
                         widget.blocContext,
                       ).add(ShowDeviceAuthLoaderEvent(false));

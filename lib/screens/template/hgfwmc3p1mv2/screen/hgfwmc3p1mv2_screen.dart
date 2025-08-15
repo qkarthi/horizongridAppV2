@@ -204,7 +204,11 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        Navigator.pop(context, reload);
+                        if (deviceOnline) {
+                          Navigator.pop(context, reload);
+                        } else {
+                          Navigator.pop(context, 1);
+                        }
                       },
                       child: Icon(Icons.arrow_back, color: Colors.white),
                     ),

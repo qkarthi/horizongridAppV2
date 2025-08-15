@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../repo/device_repo.dart';
@@ -22,6 +24,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
 }
 
 void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
+  log("devicesss");
   try {
     emit(GetDeviceListLoadingState());
     final data = await APIWeb().getDeviceList(DeviceRepo.getDeviceList());
@@ -31,6 +34,7 @@ void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
       emit(GetDeviceListLoadedState(data));
     }
   } catch (ex, stack) {
+    print(stack);
     emit(GetDeviceListErrorState(ex.toString()));
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
@@ -38,6 +39,7 @@ class APIWeb {
 
         dynamic res;
         var responseJson = jsonDecode(body);
+        log(body);
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {

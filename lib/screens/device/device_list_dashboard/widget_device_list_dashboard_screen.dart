@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -167,6 +168,7 @@ class _WidgetDeviceListDashboardScreenState
         setState(() {
           clearDeviceOfflineList = true;
         });
+
         // Connect to socket
         _connectAndListenWebSocketFunction();
       }
@@ -233,6 +235,7 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   _handleApiResponseTemplateFunction() {
+    devicesStatus.clear();
     for (var (devicesElement as Map<String, dynamic>)
         in deviceList!.deviceDetails!) {
       devicesElement['status'] =
@@ -310,6 +313,7 @@ class _WidgetDeviceListDashboardScreenState
                   ],
                 ),
               );
+
             }
           }
 
@@ -1587,9 +1591,7 @@ class _WidgetDeviceListDashboardScreenState
             if (mounted) {
               setState(() {
                 socketConnected =
-                    socket.socketConnected != null
-                        ? socket.socketConnected
-                        : false;
+                    socket.socketConnected ?? false;
                 BlocProvider.of<DeviceBloc>(
                   context,
                 ).add(SocketConnectionEvent(socketConnected));
