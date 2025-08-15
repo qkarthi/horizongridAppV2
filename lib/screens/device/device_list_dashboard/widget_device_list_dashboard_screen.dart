@@ -316,7 +316,7 @@ class _WidgetDeviceListDashboardScreenState
           data.addEntries(
             {
               devicesElement['id'].toString(): {
-                "TIME_SERIES": ["a1sta", "a1st"],
+                "TIME_SERIES": ["j"],
               },
             }.entries,
           );

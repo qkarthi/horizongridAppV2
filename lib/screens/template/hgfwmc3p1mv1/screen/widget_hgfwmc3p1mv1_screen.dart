@@ -902,7 +902,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/double_beep.mp3"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: false,)));
 
           }
           if (((socketElement.latest != null &&

@@ -482,7 +482,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
   }
 
   popTimer() {
-    Future.delayed(Duration(seconds: 4), () {
+    Future.delayed(Duration(seconds: 5), () {
       Navigator.pop(context);
     });
   }
@@ -491,14 +491,14 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
   Widget build(BuildContext context) {
     return Scaffold(
       body:Container(
-        color: widget.motorTurn ? Colors.green.shade300 : Colors.red.shade600,
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         child: Container(
           padding: EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16)
+              color: widget.motorTurn ? Colors.green.shade300 : Colors.red.shade600,
+
+              borderRadius: BorderRadius.circular(16)
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -522,7 +522,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
                 widget.motorTurn ? "Motor Running" : "Motor Stopped",
                 style: TextStyle(
                   fontSize: 25,
-                  color: Colors.black,
+                  color: Colors.white,
                   fontWeight: FontWeight.w500,
                 ),
               ),

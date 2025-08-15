@@ -445,14 +445,20 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     Map<String, dynamic> data = {
       deviceData!.id!: {
         "TIME_SERIES": [
-          "a1sta",
-          "a1st",
-          "volr",
-          "voly",
-          "volb",
-          "curb",
-          "cury",
-          "curr",
+          "j",
+          "a",
+          "b",
+          "c",
+          "f",
+          "e",
+          "d"
+          // "a1st",
+          // "volr",
+          // "voly",
+          // "volb",
+          // "curb",
+          // "cury",
+          // "curr",
         ],
       },
     };
@@ -958,7 +964,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/double_beep.mp3"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: false,)));
 
           }
           if (((socketElement.latest != null &&
@@ -998,7 +1004,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/bell_sound.mpeg"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: false,)));
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
 
           }
           if (socketElement.latest != null &&

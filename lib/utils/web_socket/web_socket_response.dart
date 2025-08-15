@@ -161,27 +161,27 @@ class TIMESERIES {
             ? new TimeSeriesData.fromJson(json['a1sta'])
             : null;
     a1st =
-        json['a1st'] != null ? new TimeSeriesData.fromJson(json['a1st']) : null;
+        json['j'] != null ? new TimeSeriesData.fromJson(json['j']) : null;
     a2st =
-        json['a2st'] != null ? new TimeSeriesData.fromJson(json['a2st']) : null;
+        json['l'] != null ? new TimeSeriesData.fromJson(json['l']) : null;
     volb =
-        json['volb'] != null ? new TimeSeriesData.fromJson(json['volb']) : null;
+        json['c'] != null ? new TimeSeriesData.fromJson(json['c']) : null;
     voly =
-        json['voly'] != null ? new TimeSeriesData.fromJson(json['voly']) : null;
+        json['b'] != null ? new TimeSeriesData.fromJson(json['b']) : null;
     volr =
-        json['volr'] != null ? new TimeSeriesData.fromJson(json['volr']) : null;
+        json['a'] != null ? new TimeSeriesData.fromJson(json['a']) : null;
     curb =
-        json['curb'] != null ? new TimeSeriesData.fromJson(json['curb']) : null;
+        json['f'] != null ? new TimeSeriesData.fromJson(json['f']) : null;
     cury =
-        json['cury'] != null ? new TimeSeriesData.fromJson(json['cury']) : null;
+        json['e'] != null ? new TimeSeriesData.fromJson(json['e']) : null;
     curr =
-        json['curr'] != null ? new TimeSeriesData.fromJson(json['curr']) : null;
+        json['d'] != null ? new TimeSeriesData.fromJson(json['d']) : null;
     curd =
-        json['curd'] != null ? new TimeSeriesData.fromJson(json['curd']) : null;
+        json['g'] != null ? new TimeSeriesData.fromJson(json['g']) : null;
     cure =
-        json['cure'] != null ? new TimeSeriesData.fromJson(json['cure']) : null;
+        json['h'] != null ? new TimeSeriesData.fromJson(json['h']) : null;
     curf =
-        json['curf'] != null ? new TimeSeriesData.fromJson(json['curf']) : null;
+        json['i'] != null ? new TimeSeriesData.fromJson(json['i']) : null;
   }
 
   Map<String, dynamic> toJson() {
