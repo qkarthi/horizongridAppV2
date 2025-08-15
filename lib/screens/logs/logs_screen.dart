@@ -167,21 +167,31 @@ class _LogsScreenState extends State<LogsScreen>
                       ),
                     ),
                     GestureDetector(
-                      behavior: HitTestBehavior.opaque, // Makes the whole area tappable
+                      behavior: HitTestBehavior.opaque,
+                      // Makes the whole area tappable
                       onTap: () {
                         final now = DateTime.now();
-                        final futureDate = now.add(Duration(days: 2));
-                        final epochMillis = futureDate.millisecondsSinceEpoch;
+                        final pastDate = now.subtract(Duration(days: 8));
+                        final epochEndMillis = now.millisecondsSinceEpoch;
+                        final epochStartMillis =
+                            pastDate.millisecondsSinceEpoch;
 
                         BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
-                          GetLogsEvent(widget.deviceId!, "dlog", "0", epochMillis.toString(), "20"),
+                          GetLogsEvent(
+                            widget.deviceId!,
+                            "n",
+                            epochStartMillis.toString(),
+                            epochEndMillis.toString(),
+                            "20",
+                          ),
                         );
                       },
                       child: Container(
-                        padding: EdgeInsets.all(12), // This increases the tappable area
+                        padding: EdgeInsets.all(12),
+                        // This increases the tappable area
                         child: Icon(Icons.refresh, color: Colors.white),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),

@@ -35,6 +35,18 @@ class DeviceOfflineCheckEvent extends DeviceEvent{
 
 }
 
+class DeviceSyncEvent extends DeviceEvent{
+  final DeviceONOFF offlineCheck;
+  final String deviceId;
+
+  DeviceSyncEvent(this.offlineCheck, this.deviceId);
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [offlineCheck];
+
+}
+
 class DeviceEditEvent extends DeviceEvent{
   final dynamic deviceEdit;
   final String deviceId;

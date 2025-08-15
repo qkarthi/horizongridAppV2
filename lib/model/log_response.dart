@@ -4,9 +4,9 @@ class LogResponse {
   LogResponse({this.dlog});
 
   LogResponse.fromJson(Map<String, dynamic> json) {
-    if (json['dlog'] != null) {
+    if (json['n'] != null) {
       dlog = <Dlog>[];
-      json['dlog'].forEach((v) {
+      json['n'].forEach((v) {
         dlog!.add(new Dlog.fromJson(v));
       });
     }
@@ -15,7 +15,7 @@ class LogResponse {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     if (this.dlog != null) {
-      data['dlog'] = this.dlog!.map((v) => v.toJson()).toList();
+      data['n'] = this.dlog!.map((v) => v.toJson()).toList();
     }
     return data;
   }

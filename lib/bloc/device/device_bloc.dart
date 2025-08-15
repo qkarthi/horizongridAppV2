@@ -20,6 +20,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<GetLogsEvent>(getDeviceLogs);
     on<UpdateSharedScopeEvent>(updateSharedScope);
     on<GetScheduleEvent>(getSchedules);
+    on<DeviceSyncEvent>(getSync);
   }
 }
 
@@ -125,6 +126,25 @@ void getDeviceOfflineCheck(
     }
   } catch (ex) {
     emit(GetDeviceOfflineCheckErrorState(ex.toString()));
+  }
+}
+
+void getSync(
+    DeviceSyncEvent event,
+    Emitter<DeviceState> emit,
+    ) async {
+  try {
+    emit(GetSyncLoadingState());
+    final data = await APIWeb().post(
+      DeviceRepo.deviceOffCheck(event.deviceId, event.offlineCheck.toJson()),
+    );
+    if (data is ErrorModel) {
+      emit(GetSyncErrorState(data.message!));
+    } else {
+      emit(GetSyncLoadedState(data));
+    }
+  } catch (ex) {
+    emit(GetSyncErrorState(ex.toString()));
   }
 }
 

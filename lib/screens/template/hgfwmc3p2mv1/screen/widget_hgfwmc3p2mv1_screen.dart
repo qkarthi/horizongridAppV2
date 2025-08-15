@@ -165,6 +165,15 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     });
   }
 
+  updateProtectionVal(a1dry,a2dry,a1ovl,a2ovl ,hvTh, lvTh ) {
+    deviceData!.appliances![0].a1![0].dryrunTh = a1dry;
+    deviceData!.appliances![0].a2![0].dryrunTh = a2dry;
+    deviceData!.appliances![0].a1![0].overloadTh = a1ovl;
+    deviceData!.appliances![0].a2![0].overloadTh = a2ovl;
+    deviceData!.voltage!.hvTh = hvTh;
+    deviceData!.voltage!.lvTh = lvTh;
+  }
+
   updateApplianceMode(applianceType, value) {
     setState(() {
       if (applianceType == "a1ops") {
@@ -397,6 +406,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
     return DeviceSettingTab(
       details: widget.deviceData!,
       updateDeviceName: updateDeviceName,
+      updateProtectionVal: updateProtectionVal,
     );
   }
 }
@@ -1638,7 +1648,31 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
 
-        if(state.returnResp.data['id'] == "3")
+        if(state.returnResp.data['id'] == "1"){
+          String timePart = widget
+              .deviceData!
+              .appliances![0]
+              .a1![0]
+              .mode!
+              .autoDelay!
+              .substring(1); // "0005"
+
+          // Parse minutes and seconds
+          int minutes = int.parse(
+            timePart.substring(0, 2),
+          ); // "00" → 0
+          int seconds = int.parse(
+            timePart.substring(2, 4),
+          ); // "05" → 5
+
+          buildAutoModePopup(
+            context,
+            updateAutoMode,
+            minutes,
+            seconds,
+          );
+        }
+        else if(state.returnResp.data['id'] == "3")
         {
           String timePart = widget
               .deviceData!
@@ -1696,6 +1730,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
           );
         }
 
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
 
       } else if (state.returnResp.data['type'] == "a2ops") {
         setState(() {
@@ -1733,7 +1776,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               "a2cTmr"
           );
         }
-
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
 
       } else if (state.returnResp.data['type'] == "a1auDly") {
         setState(() {
@@ -1742,6 +1793,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cyc") {
         setState(() {
           widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
@@ -1749,6 +1809,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a2cTmr") {
         setState(() {
           widget.deviceData!.appliances![0].a2![0].mode!.countdown =
@@ -1756,7 +1825,20 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a2cTmr", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Count Down updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
       }
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
 
     if (state is GetScheduleLoadingState) {}
@@ -3606,11 +3688,13 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
 class DeviceSettingTab extends StatefulWidget {
   final DeviceHGWC3P2MV1 details;
   final Function updateDeviceName;
+  final Function updateProtectionVal;
 
   const DeviceSettingTab({
     super.key,
     required this.details,
     required this.updateDeviceName,
+    required this.updateProtectionVal,
   });
 
   @override
@@ -3708,6 +3792,20 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
       Fluttertoast.showToast(msg: "Device Name Updated Successfully");
+
+      DeviceONOFF request = DeviceONOFF(
+        method: "getSync",
+        params: "name",
+        persistent: false,
+        timeout: 5000,
+      );
+      BlocProvider.of<DeviceBloc>(
+        deviceBlocContext!,
+      ).add(DeviceOfflineCheckEvent(request, deviceDetails!.id.toString()));
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
 
     if (state is UpdateSharedScopeLoadingState) {
@@ -3724,7 +3822,27 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
 
       if (state.returnResp.data['type'] == "ProtectionVal") {
+
+        widget.updateProtectionVal("z${motor1DryRunController.text}","z${motor2DryRunController.text}","z${motor1OverloadController.text}","z${motor2OverloadController.text}", "z${overVoltageController.text}", "z${underVoltageController.text}");
+
+        deviceDetails!.appliances![0].a1![0].dryrunTh = "z${motor1DryRunController.text}";
+        deviceDetails!.appliances![0].a2![0].dryrunTh = "z${motor2DryRunController.text}";
+        deviceDetails!.appliances![0].a1![0].overloadTh = "z${motor1OverloadController.text}";
+        deviceDetails!.appliances![0].a2![0].overloadTh = "z${motor2OverloadController.text}";
+        deviceDetails!.voltage!.hvTh ="z${overVoltageController.text}";
+        deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
+
         Fluttertoast.showToast(msg: "Protection Val Updated Successfully");
+
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "preset",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(request, deviceDetails!.id.toString()));
       }
     }
   }
@@ -3994,35 +4112,35 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].dryrunTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!
+                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 motor2DryRunController.text =
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a2![0].dryrunTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a2![0].dryrunTh!
+                        ? deviceDetails!.appliances![0].a2![0].dryrunTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 motor1OverloadController.text =
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].overloadTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].overloadTh!
+                        ? deviceDetails!.appliances![0].a1![0].overloadTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 motor2OverloadController.text =
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a2![0].overloadTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a2![0].overloadTh!
+                        ? deviceDetails!.appliances![0].a2![0].overloadTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 underVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.lvTh != null
-                        ? deviceDetails!.voltage!.lvTh!
+                        ? deviceDetails!.voltage!.lvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 overVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.hvTh != null
-                        ? deviceDetails!.voltage!.hvTh!
+                        ? deviceDetails!.voltage!.hvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
 
                 _showProtectionValDialog(context);
@@ -4381,434 +4499,1070 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           ),
                           SizedBox(height: 5),
 
+                          // TextFormField(
+                          //   maxLength: 5,
+                          //   keyboardType: TextInputType.numberWithOptions(
+                          //     decimal: true,
+                          //   ),
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.allow(
+                          //       RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                          //     ),
+                          //   ],
+                          //   controller: motor1DryRunController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Motor 1 Dry Run',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000.0',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Value required';
+                          //     }
+                          //     final regex = RegExp(r'^\d{3}\.\d$');
+                          //     if (!regex.hasMatch(value)) {
+                          //       return 'Enter in 000.0 format';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
+
                           TextFormField(
                             maxLength: 5,
-                            keyboardType: TextInputType.numberWithOptions(
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                                RegExp(
+                                  r'^\d{0,2}(\.\d{0,1})?$',
+                                ), // only 00.0 format allowed
                               ),
                             ],
                             controller: motor1DryRunController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Motor 1 Dry Run',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
-                              hintText: '000.0',
+                              hintText: '00.0',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              FloatingLabelBehavior.always,
+                              suffixText: 'A',
+                              // <-- Ampere symbol
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Value required';
+                                return 'Dry run current is required';
                               }
-                              final regex = RegExp(r'^\d{3}\.\d$');
+
+                              // Match exactly two digits before decimal and one after: 00.0
+                              final regex = RegExp(r'^\d{2}\.\d$');
                               if (!regex.hasMatch(value)) {
-                                return 'Enter in 000.0 format';
+                                return 'Enter in 00.0 format';
                               }
+
+                              final number = double.tryParse(value);
+                              if (number == null) {
+                                return 'Enter a valid number';
+                              }
+
+                              if (number < 2.0) {
+                                return 'Dry run current must be at least 2.0A';
+                              }
+
                               return null;
                             },
                           ),
 
+                          // TextFormField(
+                          //   maxLength: 5,
+                          //   keyboardType: TextInputType.numberWithOptions(
+                          //     decimal: true,
+                          //   ),
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.allow(
+                          //       RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                          //     ),
+                          //   ],
+                          //   controller: motor2DryRunController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Motor 2 Dry Run',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000.0',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Value required';
+                          //     }
+                          //     final regex = RegExp(r'^\d{3}\.\d$');
+                          //     if (!regex.hasMatch(value)) {
+                          //       return 'Enter in 000.0 format';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
+
                           TextFormField(
                             maxLength: 5,
-                            keyboardType: TextInputType.numberWithOptions(
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                                RegExp(
+                                  r'^\d{0,2}(\.\d{0,1})?$',
+                                ), // only 00.0 format allowed
                               ),
                             ],
                             controller: motor2DryRunController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Motor 2 Dry Run',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
-                              hintText: '000.0',
+                              hintText: '00.0',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              FloatingLabelBehavior.always,
+                              suffixText: 'A',
+                              // <-- Ampere symbol
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Value required';
+                                return 'Dry run current is required';
                               }
-                              final regex = RegExp(r'^\d{3}\.\d$');
+
+                              // Match exactly two digits before decimal and one after: 00.0
+                              final regex = RegExp(r'^\d{2}\.\d$');
                               if (!regex.hasMatch(value)) {
-                                return 'Enter in 000.0 format';
+                                return 'Enter in 00.0 format';
                               }
+
+                              final number = double.tryParse(value);
+                              if (number == null) {
+                                return 'Enter a valid number';
+                              }
+
+                              if (number < 2.0) {
+                                return 'Dry run current must be at least 2.0A';
+                              }
+
                               return null;
                             },
                           ),
 
+                          // TextFormField(
+                          //   maxLength: 5,
+                          //   keyboardType: TextInputType.numberWithOptions(
+                          //     decimal: true,
+                          //   ),
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.allow(
+                          //       RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                          //     ),
+                          //   ],
+                          //   controller: motor1OverloadController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Motor 1 Overload',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000.0',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Value required';
+                          //     }
+                          //     final regex = RegExp(r'^\d{3}\.\d$');
+                          //     if (!regex.hasMatch(value)) {
+                          //       return 'Enter in 000.0 format';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
+
                           TextFormField(
                             maxLength: 5,
-                            keyboardType: TextInputType.numberWithOptions(
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                                RegExp(
+                                  r'^\d{0,2}(\.\d{0,1})?$',
+                                ), // only 00.0 format allowed
                               ),
                             ],
                             controller: motor1OverloadController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Motor 1 Overload',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
-                              hintText: '000.0',
+                              hintText: '00.0',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              FloatingLabelBehavior.always,
+                              suffixText: 'A',
+                              // Ampere symbol
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Value required';
+                                return 'Overload current is required';
                               }
-                              final regex = RegExp(r'^\d{3}\.\d$');
+
+                              // Match exactly two digits before decimal and one after: 00.0
+                              final regex = RegExp(r'^\d{2}\.\d$');
                               if (!regex.hasMatch(value)) {
-                                return 'Enter in 000.0 format';
+                                return 'Enter in 00.0 format';
                               }
+
+                              final number = double.tryParse(value);
+                              if (number == null) {
+                                return 'Enter a valid number';
+                              }
+
+                              // if (number < 2.0) {
+                              //   return 'Overload current must be at least 2.0A';
+                              // }
+
+                              if (number > 25.0) {
+                                return 'Overload current must not exceed 25.0A';
+                              }
+
                               return null;
                             },
                           ),
 
+
+
+                          // TextFormField(
+                          //   maxLength: 5,
+                          //   keyboardType: TextInputType.numberWithOptions(
+                          //     decimal: true,
+                          //   ),
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.allow(
+                          //       RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                          //     ),
+                          //   ],
+                          //   controller: motor2OverloadController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Motor 2 Overload',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000.0',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Value required';
+                          //     }
+                          //     final regex = RegExp(r'^\d{3}\.\d$');
+                          //     if (!regex.hasMatch(value)) {
+                          //       return 'Enter in 000.0 format';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
+
                           TextFormField(
                             maxLength: 5,
-                            keyboardType: TextInputType.numberWithOptions(
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d{0,3}(\.\d{0,1})?$'),
+                                RegExp(
+                                  r'^\d{0,2}(\.\d{0,1})?$',
+                                ), // only 00.0 format allowed
                               ),
                             ],
                             controller: motor2OverloadController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Motor 2 Overload',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
-                              hintText: '000.0',
+                              hintText: '00.0',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-
+                              FloatingLabelBehavior.always,
+                              suffixText: 'A',
+                              // Ampere symbol
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Value required';
+                                return 'Overload current is required';
                               }
-                              final regex = RegExp(r'^\d{3}\.\d$');
+
+                              // Match exactly two digits before decimal and one after: 00.0
+                              final regex = RegExp(r'^\d{2}\.\d$');
                               if (!regex.hasMatch(value)) {
-                                return 'Enter in 000.0 format';
+                                return 'Enter in 00.0 format';
                               }
+
+                              final number = double.tryParse(value);
+                              if (number == null) {
+                                return 'Enter a valid number';
+                              }
+
+                              // if (number < 2.0) {
+                              //   return 'Overload current must be at least 2.0A';
+                              // }
+
+                              if (number > 25.0) {
+                                return 'Overload current must not exceed 25.0A';
+                              }
+
                               return null;
                             },
                           ),
+
+                          // TextFormField(
+                          //   maxLength: 3,
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.digitsOnly,
+                          //     LengthLimitingTextInputFormatter(3),
+                          //   ],
+                          //   controller: underVoltageController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Under Voltage',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Under Voltage is required';
+                          //     }
+                          //     final number = int.tryParse(value);
+                          //     if (number == null) {
+                          //       return 'Enter a valid number';
+                          //     }
+                          //     if (number < 0 || number > 999) {
+                          //       return 'Max 3 digits allowed';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
 
                           TextFormField(
                             maxLength: 3,
@@ -4819,84 +5573,93 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                             controller: underVoltageController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Under Voltage',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
                               hintText: '000',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              FloatingLabelBehavior.always,
+                              suffixText: 'V',
+                              // <-- Voltage suffix
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -4909,12 +5672,121 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               if (number == null) {
                                 return 'Enter a valid number';
                               }
-                              if (number < 0 || number > 999) {
+                              if (number < 250) {
+                                return 'Under Voltage must be at least 250V';
+                              }
+                              if (number > 999) {
                                 return 'Max 3 digits allowed';
                               }
                               return null;
                             },
                           ),
+
+                          // TextFormField(
+                          //   maxLength: 3,
+                          //   inputFormatters: [
+                          //     FilteringTextInputFormatter.digitsOnly,
+                          //     LengthLimitingTextInputFormatter(3),
+                          //   ],
+                          //   controller: overVoltageController,
+                          //   style: TextStyle(
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //   ),
+                          //   cursorColor:
+                          //       isDark
+                          //           ? Colors.white
+                          //           : CustomColors.primaryColor,
+                          //   decoration: InputDecoration(
+                          //     labelText: 'Over Voltage',
+                          //     labelStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 16,
+                          //     ),
+                          //     hintText: '000',
+                          //     hintStyle: TextStyle(
+                          //       color:
+                          //           isDark
+                          //               ? Colors.white
+                          //               : CustomColors.primaryColor,
+                          //       fontSize: 10,
+                          //     ),
+                          //     counterText: '',
+                          //     floatingLabelBehavior:
+                          //         FloatingLabelBehavior.always,
+                          //     focusColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 1.5,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     disabledBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? Colors.white
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //         width: 2,
+                          //       ),
+                          //       borderRadius: BorderRadius.all(
+                          //         Radius.circular(10),
+                          //       ),
+                          //     ),
+                          //     fillColor:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     border: OutlineInputBorder(
+                          //       borderSide: BorderSide(
+                          //         color:
+                          //             isDark
+                          //                 ? CustomColors.darkPrimaryBG
+                          //                 : CustomColors.primaryColor,
+                          //       ),
+                          //       borderRadius: BorderRadius.circular(8),
+                          //     ),
+                          //   ),
+                          //   validator: (value) {
+                          //     if (value == null || value.isEmpty) {
+                          //       return 'Over Voltage is required';
+                          //     }
+                          //     final number = int.tryParse(value);
+                          //     if (number == null) {
+                          //       return 'Enter a valid number';
+                          //     }
+                          //     if (number < 0 || number > 999) {
+                          //       return 'Max 3 digits allowed';
+                          //     }
+                          //     return null;
+                          //   },
+                          // ),
 
                           TextFormField(
                             maxLength: 3,
@@ -4925,84 +5797,93 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                             controller: overVoltageController,
                             style: TextStyle(
                               color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                             ),
                             cursorColor:
-                                isDark
-                                    ? Colors.white
-                                    : CustomColors.primaryColor,
+                            isDark
+                                ? Colors.white
+                                : CustomColors.primaryColor,
                             decoration: InputDecoration(
                               labelText: 'Over Voltage',
                               labelStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 16,
                               ),
                               hintText: '000',
                               hintStyle: TextStyle(
                                 color:
-                                    isDark
-                                        ? Colors.white
-                                        : CustomColors.primaryColor,
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
                                 fontSize: 10,
                               ),
                               counterText: '',
                               floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              FloatingLabelBehavior.always,
+                              suffixText: 'V',
+                              // <-- Voltage suffix
+                              suffixStyle: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                isDark
+                                    ? Colors.white
+                                    : CustomColors.primaryColor,
+                              ),
                               focusColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 1.5,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? Colors.white
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? Colors.white
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                   width: 2,
                                 ),
-                                borderRadius: BorderRadius.all(
+                                borderRadius: const BorderRadius.all(
                                   Radius.circular(10),
                                 ),
                               ),
                               fillColor:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
+                              isDark
+                                  ? Colors.white
+                                  : CustomColors.primaryColor,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color:
-                                      isDark
-                                          ? CustomColors.darkPrimaryBG
-                                          : CustomColors.primaryColor,
+                                  isDark
+                                      ? CustomColors.darkPrimaryBG
+                                      : CustomColors.primaryColor,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -5015,8 +5896,11 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               if (number == null) {
                                 return 'Enter a valid number';
                               }
-                              if (number < 0 || number > 999) {
-                                return 'Max 3 digits allowed';
+                              if (number > 500) {
+                                return 'Over Voltage must not exceed 500V';
+                              }
+                              if (number < 0) {
+                                return 'Enter a valid positive number';
                               }
                               return null;
                             },
@@ -5075,15 +5959,15 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         RawDynamic request = RawDynamic(
                                           data: {
                                             "a1dry":
-                                                motor1DryRunController.text,
+                                                "z${motor1DryRunController.text}",
                                             "a2dry":
-                                                motor2DryRunController.text,
+                                                "z${motor2DryRunController.text}",
                                             "a1ovl":
-                                                motor1OverloadController.text,
+                                                "z${motor1OverloadController.text}",
                                             "a2ovl":
-                                                motor2OverloadController.text,
-                                            "hvTh": overVoltageController.text,
-                                            "lvTh": underVoltageController.text,
+                                                "z${motor2OverloadController.text}",
+                                            "hvTh": "z${overVoltageController.text}",
+                                            "lvTh": "z${underVoltageController.text}",
                                           },
                                         );
 

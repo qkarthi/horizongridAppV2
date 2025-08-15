@@ -101,8 +101,8 @@ class Voltage {
   final String? r;
   final String? y;
   final String? b;
-  final String? hvTh;
-  final String? lvTh;
+  String? hvTh;
+  String? lvTh;
   final String? elStat;
 
   Voltage({this.r, this.y, this.b, this.hvTh, this.lvTh, this.elStat});

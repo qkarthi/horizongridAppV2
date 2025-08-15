@@ -120,6 +120,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
   }
 
+  updateProtectionVal(a1dry,a1ovl, hvTh, lvTh ) {
+    deviceData!.appliances![0].a1![0].dryrunTh = a1dry;
+    deviceData!.appliances![0].a1![0].overloadTh = a1ovl;
+    deviceData!.voltage!.hvTh = hvTh;
+    deviceData!.voltage!.lvTh = lvTh;
+  }
+
   updateApplianceMode(applianceType, value) {
     setState(() {
       if (applianceType == "a1ops") {
@@ -340,6 +347,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     return DeviceSettingTab(
       details: widget.deviceData!,
       updateDeviceName: updateDeviceName,
+      updateProtectionVal: updateProtectionVal,
     );
   }
 }
@@ -1336,7 +1344,32 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
-        if (state.returnResp.data['id'] == "3") {
+
+        if(state.returnResp.data['id'] == "1"){
+          String timePart = widget
+              .deviceData!
+              .appliances![0]
+              .a1![0]
+              .mode!
+              .autoDelay!
+              .substring(1); // "0005"
+
+          // Parse minutes and seconds
+          int minutes = int.parse(
+            timePart.substring(0, 2),
+          ); // "00" → 0
+          int seconds = int.parse(
+            timePart.substring(2, 4),
+          ); // "05" → 5
+
+          buildAutoModePopup(
+            context,
+            updateAutoMode,
+            minutes,
+            seconds,
+          );
+        }
+       else if (state.returnResp.data['id'] == "3") {
           String timePart = widget
               .deviceData!
               .appliances![0]
@@ -1373,6 +1406,16 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
           buildCountDownPopup(context, updateCountDownMode, hrs, min, "a1cTmr");
         }
+
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1auDly") {
         setState(() {
           widget.deviceData!.appliances![0].a1![0].mode!.autoDelay =
@@ -1380,6 +1423,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cyc") {
         setState(() {
           widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
@@ -1387,6 +1439,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cTmr") {
         setState(() {
           widget.deviceData!.appliances![0].a1![0].mode!.countdown =
@@ -1394,7 +1455,20 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateModeVal("a1cTmr", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Count Down updated successfully");
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       }
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
 
     if (state is GetScheduleLoadingState) {}
@@ -2982,11 +3056,13 @@ class _DeviceScheduleTabState extends State<DeviceScheduleTab> {
 class DeviceSettingTab extends StatefulWidget {
   final DeviceHGWC3P1MV2 details;
   final Function updateDeviceName;
+  final Function updateProtectionVal;
 
   const DeviceSettingTab({
     super.key,
     required this.details,
     required this.updateDeviceName,
+    required this.updateProtectionVal,
   });
 
   @override
@@ -3081,6 +3157,21 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
       Fluttertoast.showToast(msg: "Device Name Updated Successfully");
+
+      DeviceONOFF request = DeviceONOFF(
+        method: "getSync",
+        params: "name",
+        persistent: false,
+        timeout: 5000,
+      );
+      BlocProvider.of<DeviceBloc>(
+        deviceBlocContext!,
+      ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
+
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
 
     if (state is UpdateSharedScopeLoadingState) {
@@ -3097,7 +3188,26 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
 
       if (state.returnResp.data['type'] == "ProtectionVal") {
+      widget.updateProtectionVal("z${motor1DryRunController.text}","z${motor1OverloadController.text}", "z${overVoltageController.text}", "z${underVoltageController.text}");
+
+      deviceDetails!.appliances![0].a1![0].dryrunTh = "z${motor1DryRunController.text}";
+      deviceDetails!.appliances![0].a1![0].overloadTh = "z${motor1OverloadController.text}";
+      deviceDetails!.voltage!.hvTh ="z${overVoltageController.text}";
+      deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
+
         Fluttertoast.showToast(msg: "Protection Val Updated Successfully");
+
+
+      DeviceONOFF request = DeviceONOFF(
+        method: "getSync",
+        params: "preset",
+        persistent: false,
+        timeout: 5000,
+      );
+      BlocProvider.of<DeviceBloc>(
+        deviceBlocContext!,
+      ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
+
       }
     }
   }
@@ -3367,23 +3477,23 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].dryrunTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!
+                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 motor1OverloadController.text =
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].overloadTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].overloadTh!
+                        ? deviceDetails!.appliances![0].a1![0].overloadTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 underVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.lvTh != null
-                        ? deviceDetails!.voltage!.lvTh!
+                        ? deviceDetails!.voltage!.lvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 overVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.hvTh != null
-                        ? deviceDetails!.voltage!.hvTh!
+                        ? deviceDetails!.voltage!.hvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
 
                 _showProtectionValDialog(context);
@@ -4715,11 +4825,11 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                         RawDynamic request = RawDynamic(
                                           data: {
                                             "a1dry":
-                                                motor1DryRunController.text,
+                                                "z${motor1DryRunController.text}",
                                             "a1ovl":
-                                                motor1OverloadController.text,
-                                            "hvTh": overVoltageController.text,
-                                            "lvTh": underVoltageController.text,
+                                                "z${motor1OverloadController.text}",
+                                            "hvTh": "z${overVoltageController.text}",
+                                            "lvTh": "z${underVoltageController.text}",
                                           },
                                         );
 

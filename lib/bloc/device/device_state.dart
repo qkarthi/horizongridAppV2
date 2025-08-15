@@ -106,6 +106,29 @@ class GetDeviceOfflineCheckErrorState extends DeviceState {
   List<Object?> get props => [error];
 }
 
+class GetSyncLoadingState extends DeviceState {
+  @override
+  List<Object?> get props => [];
+}
+
+class GetSyncLoadedState extends DeviceState {
+  final DeviceCheck checkResponse ;
+
+  GetSyncLoadedState(this.checkResponse);
+
+  @override
+  List<Object?> get props => [checkResponse];
+}
+
+class GetSyncErrorState extends DeviceState {
+  final String error;
+
+  GetSyncErrorState(this.error);
+
+  @override
+  List<Object?> get props => [error];
+}
+
 
 // Device Name, Priority
 

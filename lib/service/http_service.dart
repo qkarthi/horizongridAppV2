@@ -126,6 +126,7 @@ class APIWeb {
         if (body.toString().isNotEmpty) {
           responseJson = jsonDecode(body);
         }
+        log(responseJson.toString());
         if (response.statusCode == 200) {
           res = resource.parse!(BaseResponseModel.success(responseJson));
         } else {

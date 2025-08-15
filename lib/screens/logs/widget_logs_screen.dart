@@ -11,7 +11,11 @@ import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
 
 class WidgetLogsScreen extends StatefulWidget {
-  const WidgetLogsScreen({super.key, required this.screenType, required this.deviceId});
+  const WidgetLogsScreen({
+    super.key,
+    required this.screenType,
+    required this.deviceId,
+  });
 
   final int screenType;
   final String deviceId;
@@ -29,11 +33,18 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
   @override
   void initState() {
     final now = DateTime.now();
-    final futureDate = now.add(Duration(days: 2));
-    final epochMillis = futureDate.millisecondsSinceEpoch;
+    final pastDate = now.subtract(Duration(days: 8));
+    final epochEndMillis = now.millisecondsSinceEpoch;
+    final epochStartMillis = pastDate.millisecondsSinceEpoch;
 
     BlocProvider.of<DeviceBloc>(context).add(
-      GetLogsEvent(widget.deviceId, "dlog", "0", epochMillis.toString(), "20"),
+      GetLogsEvent(
+        widget.deviceId,
+        "n",
+        epochStartMillis.toString(),
+        epochEndMillis.toString(),
+        "20",
+      ),
     );
 
     getThemeData();
@@ -42,7 +53,9 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
 
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
-    final themeMode = await preferenceHelper.getString(PreferenceHelper.CHANGE_THEME_MODE);
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
 
     setState(() {
       themeChangeModeData = themeMode ?? "3";
@@ -66,10 +79,18 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
     if (state is GetLogsLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     } else if (state is GetLogsErrorState) {
-      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
-      toastMessage("Api Error ${state.error}", CustomColors.darkPrimaryColor, CustomColors.containerBG);
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+      toastMessage(
+        "Api Error ${state.error}",
+        CustomColors.darkPrimaryColor,
+        CustomColors.containerBG,
+      );
     } else if (state is GetLogsLoadedState) {
-      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
 
       if (state.resp.dlog != null && state.resp.dlog!.isNotEmpty) {
         setState(() {
@@ -81,23 +102,24 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
 
   Widget buildContent(BuildContext context) {
     var brightness = MediaQuery.of(context).platformBrightness;
-    isDark = themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
     Map<String, List<Dlog>> groupedLogs = groupLogsByDate(dlog!);
     return groupedLogs.isEmpty
         ? Center(child: Text('No Logs Found'))
         : ListView.builder(
-      itemCount: groupedLogs.length,
-      itemBuilder: (context, index) {
-        String dateKey = groupedLogs.keys.elementAt(index);
-        List<Dlog> logsForDate = groupedLogs[dateKey]!;
+          itemCount: groupedLogs.length,
+          itemBuilder: (context, index) {
+            String dateKey = groupedLogs.keys.elementAt(index);
+            List<Dlog> logsForDate = groupedLogs[dateKey]!;
 
-        return buildLogsCard(dateKey, logsForDate);
-      },
-    );
+            return buildLogsCard(dateKey, logsForDate);
+          },
+        );
   }
 
   Widget buildLogsCard(String date, List<Dlog> logs) {
@@ -116,7 +138,11 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
                 SizedBox(width: 8),
                 Text(
                   date, // Directly using the date string
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black ),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
                 ),
               ],
             ),
@@ -135,14 +161,16 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
     );
   }
 
-
   Widget buildTimelineItem(Dlog log, bool showConnector) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Column(
           children: [
-            Icon(getLogIcon(getApplianceEventLabel(log.value!)), color: getLogColor(getApplianceEventLabel(log.value!))),
+            Icon(
+              getLogIcon(getApplianceEventLabel(log.value!)),
+              color: getLogColor(getApplianceEventLabel(log.value!)),
+            ),
             if (showConnector)
               Container(width: 2, height: 30, color: Colors.grey.shade400),
           ],
@@ -153,14 +181,16 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
           children: [
             Text(
               getApplianceEventLabel(log.value!),
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: getLogColor(getApplianceEventLabel(log.value!)))),
-
-            Text(
-              formatTime(log.ts!),
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: getLogColor(getApplianceEventLabel(log.value!)),
+              ),
             ),
+
+            Text(formatTime(log.ts!), style: TextStyle(color: Colors.grey)),
           ],
-        )
+        ),
       ],
     );
   }
@@ -172,14 +202,13 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
   }
 
   String formatTime(int timestamp) {
-
     final time = DateTime.fromMillisecondsSinceEpoch(timestamp);
     return DateFormat('h:mm a').format(time);
   }
 
   IconData getLogIcon(String value) {
     if (value.contains("ON")) return Icons.power;
-    if (value.contains("OFF"))return Icons.flash_on ;
+    if (value.contains("OFF")) return Icons.flash_on;
     if (value.contains("Set")) return Icons.explore;
     return Icons.info;
   }
@@ -204,5 +233,4 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
     }
     return groupedLogs;
   }
-
 }

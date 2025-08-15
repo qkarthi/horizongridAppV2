@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
@@ -277,25 +279,19 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                   int selectedOffMin = _offMinutesController.selectedItem % 60;
 
                   if (selectedOnHr == 0 && selectedOnMin == 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Please select On Duration time greater than 0.",
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
+                    toastMessage(
+                      "Please select On Duration time greater than 0.",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
 
                   if (selectedOffHr == 0 && selectedOffMin == 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Please select Off Duration time greater than 0.",
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
+                    toastMessage(
+                      "Please select Off Duration time greater than 0.",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
@@ -709,25 +705,19 @@ class _AutoModeState extends State<AutoMode> {
                   int totalSeconds = (selectedMin * 60) + selectedSec;
 
                   if (selectedMin == 0 && selectedSec == 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Please select a delay time greater than 0.",
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
+                    toastMessage(
+                      "Please select a delay time greater than 0.",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
 
-                  if (totalSeconds <= 10) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Delay time should be greater than 10 seconds.",
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
+                  if (totalSeconds <= 5) {
+                    toastMessage(
+                      "Delay time should be greater than 5 seconds.",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
                     );
                     return; // Prevent apply
                   }
@@ -857,6 +847,7 @@ buildCountDownPopup(context, Function? updateCountDownMode, hrs, min, type) {
           updateCountDownMode: updateCountDownMode,
           hrs: hrs,
           min: min,
+          type: type,
         ),
   );
 }
@@ -1030,13 +1021,10 @@ class _CountDownTimerState extends State<CountDownTimer> {
                   int selectedMin = _countDownMinController.selectedItem % 60;
 
                   if (selectedHrs == 0 && selectedMin == 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "Please select a count down time greater than 0.",
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
+                    toastMessage(
+                      "Please select a count down time greater than 0.",
+                      CustomColors.darkPrimaryColor,
+                      CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
@@ -1049,6 +1037,9 @@ class _CountDownTimerState extends State<CountDownTimer> {
                     2,
                     '0',
                   ); // "07"
+
+                  log(hrsStr);
+                  log(minStr);
 
                   widget.updateCountDownMode!(hrsStr, minStr, widget.type);
                   Navigator.pop(context);

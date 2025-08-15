@@ -66,7 +66,7 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
   // App State Functions
 
   handleAppCycleState() {
-     AppLifecycleListener(
+    AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -860,8 +860,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
               player.play(AssetSource("audio/bell_sound.mpeg"));
-              Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
-
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => TurnOnOrOFFSuccess(motorTurn: true),
+                ),
+              );
             }
           }
 
@@ -902,8 +906,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/double_beep.mp3"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: false,)));
-
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => TurnOnOrOFFSuccess(motorTurn: false),
+              ),
+            );
           }
           if (((socketElement.latest != null &&
                       socketElement.latest!.tIMESERIES!.a1st != null &&
@@ -1751,7 +1759,22 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
+
       Fluttertoast.showToast(msg: "Device Name Updated Successfully");
+
+      DeviceONOFF request = DeviceONOFF(
+        method: "getSync",
+        params: "name",
+        persistent: false,
+        timeout: 5000,
+      );
+      BlocProvider.of<DeviceBloc>(
+        deviceBlocContext!,
+      ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
   }
 

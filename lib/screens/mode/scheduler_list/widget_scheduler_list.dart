@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/screens/mode/component.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
@@ -102,6 +103,21 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
       RawDynamic request = RawDynamic(data: {'id': deviceId});
       BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
+
+      DeviceONOFF requestSync = DeviceONOFF(
+        method: "getSync",
+        params: "scheduler",
+        persistent: false,
+        timeout: 5000,
+      );
+      BlocProvider.of<DeviceBloc>(
+        deviceBlocContext!,
+      ).add(DeviceOfflineCheckEvent(requestSync, widget.deviceData!.id.toString()));
+
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
 
     if (state is GetScheduleLoadingState) {

@@ -103,6 +103,13 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
               });
             }
 
+            if (state is UpdateSharedScopeLoadedState) {
+              setState(() {
+                reload = true;
+              });
+            }
+
+
             if (state is DeviceThemeModeLoadedState) {
               setState(() {
                 themeChangeModeData = state.isDark;

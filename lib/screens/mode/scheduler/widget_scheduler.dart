@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/screens/mode/component.dart' show getMinutes;
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
@@ -246,16 +247,41 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       if (state.returnResp.data['process'] == "Sub") {
         Fluttertoast.showToast(msg: "Schedule Updated Successfully");
 
+        DeviceONOFF requestSync = DeviceONOFF(
+          method: "getSync",
+          params: "scheduler",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(requestSync, deviceId.toString()));
+
         await Future.delayed(Duration(seconds: 1), () {
           Navigator.pop(context, true);
         });
       } else if (state.returnResp.data['process'] == "Del") {
         Fluttertoast.showToast(msg: "Schedule Deleted Successfully");
 
+        DeviceONOFF requestSync = DeviceONOFF(
+          method: "getSync",
+          params: "scheduler",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceOfflineCheckEvent(requestSync, deviceId.toString()));
+
+
         await Future.delayed(Duration(seconds: 1), () {
           Navigator.pop(context, true);
         });
       }
+    }
+
+    if (state is GetSyncLoadedState) {
+      print("synced");
     }
   }
 
