@@ -1372,71 +1372,10 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
 
-        if(state.returnResp.data['id'] == "1"){
-          String timePart = widget
-              .deviceData!
-              .appliances![0]
-              .a1![0]
-              .mode!
-              .autoDelay!
-              .substring(1); // "0005"
-
-          // Parse minutes and seconds
-          int minutes = int.parse(
-            timePart.substring(0, 2),
-          ); // "00" → 0
-          int seconds = int.parse(
-            timePart.substring(2, 4),
-          ); // "05" → 5
-
-          buildAutoModePopup(
-            context,
-            updateAutoMode,
-            minutes,
-            seconds,
-          );
-        }
-       else if (state.returnResp.data['id'] == "3") {
-          String timePart = widget
-              .deviceData!
-              .appliances![0]
-              .a1![0]
-              .mode!
-              .cyclic!
-              .substring(1); // Remove 'z'
-
-          int onHr = int.parse(timePart.substring(0, 2)); // "00" → 0
-          int onMin = int.parse(timePart.substring(2, 4)); // "00" → 0
-          int offHr = int.parse(timePart.substring(4, 6)); // "00" → 0
-          int offMin = int.parse(timePart.substring(6, 8)); // "00" → 0
-
-          buildCyclicPopup(
-            context,
-            updateCyclicMode,
-            onHr,
-            onMin,
-            offHr,
-            offMin,
-          );
-        } else if (state.returnResp.data['id'] == "2") {
-          String timePart = widget
-              .deviceData!
-              .appliances![0]
-              .a1![0]
-              .mode!
-              .countdown!
-              .substring(1); // "0005"
-
-          // Parse minutes and seconds
-          int hrs = int.parse(timePart.substring(0, 2)); // "00" → 0
-          int min = int.parse(timePart.substring(2, 4)); // "05" → 5
-
-          buildCountDownPopup(context, updateCountDownMode, hrs, min, "a1cTmr");
-        }
 
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
-          params: "mode",
+          params: state.returnResp.data['id'] == 0 ? "a1ops" : state.returnResp.data['id'] == 4 ? "scheduler" : "mode",
           persistent: false,
           timeout: 5000,
         );
@@ -1445,14 +1384,21 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1auDly") {
         setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
+          "1";
+          toggleStates.updateAll(
+                (key, _) => key == "Auto On",
+          );
+
           widget.deviceData!.appliances![0].a1![0].mode!.autoDelay =
               state.returnResp.data['id'];
         });
+        widget.updateApplianceMode("a1ops", "1");
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
-          params: "mode",
+          params: "a1auDly",
           persistent: false,
           timeout: 5000,
         );
@@ -1461,14 +1407,22 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cyc") {
         setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
+          "3";
+          toggleStates.updateAll(
+                (key, _) => key == "Auto On",
+          );
+
           widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
               state.returnResp.data['id'];
         });
+        widget.updateApplianceMode("a1ops", "3");
+
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
-          params: "mode",
+          params: "a1cyc",
           persistent: false,
           timeout: 5000,
         );
@@ -1477,14 +1431,22 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cTmr") {
         setState(() {
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
+          "2";
+          toggleStates.updateAll(
+                (key, _) => key == "Auto On",
+          );
+
           widget.deviceData!.appliances![0].a1![0].mode!.countdown =
               state.returnResp.data['id'];
         });
+        widget.updateApplianceMode("a1ops", "2");
+
         widget.updateModeVal("a1cTmr", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Count Down updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
-          params: "mode",
+          params: "a1cTmr",
           persistent: false,
           timeout: 5000,
         );
@@ -1541,7 +1503,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   ];
 
   updateAutoMode(min, sec) {
-    RawDynamic request = RawDynamic(data: {"a1auDly": "z$min$sec"});
+    RawDynamic request = RawDynamic(data: {"a1auDly": "z$min$sec", "a1ops": "1"});
 
     RawDynamic returnRequest = RawDynamic(
       data: {'type': "a1auDly", 'id': "z$min$sec"},
@@ -1554,7 +1516,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
   updateCyclicMode(onHrs, onMin, offHrs, offMin) {
     RawDynamic request = RawDynamic(
-      data: {"a1cyc": "z$onHrs$onMin$offHrs$offMin"},
+      data: {"a1cyc": "z$onHrs$onMin$offHrs$offMin", "a1ops": "3"},
     );
 
     RawDynamic returnRequest = RawDynamic(
@@ -1567,7 +1529,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   }
 
   updateCountDownMode(hrs, min, type) {
-    RawDynamic request = RawDynamic(data: {type: "z$hrs$min"});
+    RawDynamic request = RawDynamic(data: {type: "z$hrs$min", "a1ops": "2"});
 
     RawDynamic returnRequest = RawDynamic(
       data: {'type': type, 'id': "z$hrs$min"},
@@ -1651,7 +1613,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                         toggleStates.updateAll((key, _) => key == defaultLabel);
                         return GestureDetector(
                           onTap: () {
-                           widget.updateDeviceMode(label);
+                           // widget.updateDeviceMode(label);
                             if (toggleStates[label] != true) {
                               _showChangeModeDialog(
                                 context,
@@ -1978,19 +1940,95 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               cancelText: 'Cancel',
               onConfirm: () async {
                 Navigator.of(context).pop();
-                RawDynamic request = RawDynamic(data: {type: id});
 
-                RawDynamic returnRequest = RawDynamic(
-                  data: {'type': type, 'id': id, 'label': label},
-                );
 
-                BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
-                  UpdateSharedScopeEvent(
-                    request,
-                    widget.deviceData!.id!,
-                    returnRequest,
-                  ),
-                );
+                if(id == "1"){
+                  String timePart = widget
+                      .deviceData!
+                      .appliances![0]
+                      .a1![0]
+                      .mode!
+                      .autoDelay!
+                      .substring(1); // "0005"
+
+                  // Parse minutes and seconds
+                  int minutes = int.parse(
+                    timePart.substring(0, 2),
+                  ); // "00" → 0
+                  int seconds = int.parse(
+                    timePart.substring(2, 4),
+                  ); // "05" → 5
+
+                  buildAutoModePopup(
+                    context,
+                    updateAutoMode,
+                    minutes,
+                    seconds,
+                  );
+                }
+                else if (id == "3") {
+                  String timePart = widget
+                      .deviceData!
+                      .appliances![0]
+                      .a1![0]
+                      .mode!
+                      .cyclic!
+                      .substring(1); // Remove 'z'
+
+                  int onHr = int.parse(timePart.substring(0, 2)); // "00" → 0
+                  int onMin = int.parse(timePart.substring(2, 4)); // "00" → 0
+                  int offHr = int.parse(timePart.substring(4, 6)); // "00" → 0
+                  int offMin = int.parse(timePart.substring(6, 8)); // "00" → 0
+
+                  buildCyclicPopup(
+                    context,
+                    updateCyclicMode,
+                    onHr,
+                    onMin,
+                    offHr,
+                    offMin,
+                  );
+                } else if (id == "2") {
+                  String timePart = widget
+                      .deviceData!
+                      .appliances![0]
+                      .a1![0]
+                      .mode!
+                      .countdown!
+                      .substring(1); // "0005"
+
+                  // Parse minutes and seconds
+                  int hrs = int.parse(timePart.substring(0, 2)); // "00" → 0
+                  int min = int.parse(timePart.substring(2, 4)); // "05" → 5
+
+                  buildCountDownPopup(context, updateCountDownMode, hrs, min, "a1cTmr");
+                }else if(id == "0" || id == "4")
+                  {
+                    RawDynamic request = RawDynamic(data: {type: id});
+
+                    RawDynamic returnRequest = RawDynamic(
+                      data: {'type': type, 'id': id, 'label': label},
+                    );
+
+                    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                      UpdateSharedScopeEvent(
+                        request,
+                        widget.deviceData!.id!,
+                        returnRequest,
+                      ),
+                    );
+                  }
+
+
+
+
+
+
+
+
+
+
+
               },
               onCancel: () {
                 Navigator.of(context).pop();
