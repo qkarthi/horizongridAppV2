@@ -733,7 +733,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget offHours() {
-    return LoopTimePicker(
+    return LoopTimePickerScheduler(
       controller: _offHoursController,
       isMinOrSec: false,
       textColor: Colors.red,
@@ -750,7 +750,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget offMinutes() {
-    return LoopTimePicker(
+    return LoopTimePickerScheduler(
       controller: _offMinutesController,
       isMinOrSec: true,
       textColor: Colors.red,
@@ -860,7 +860,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget onHours() {
-    return LoopTimePicker(
+    return LoopTimePickerScheduler(
       controller: _onHoursController,
       isMinOrSec: false,
       textColor: Colors.green,
@@ -877,7 +877,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
   }
 
   Widget onMinutes() {
-    return LoopTimePicker(
+    return LoopTimePickerScheduler(
       controller: _onMinutesController,
       isMinOrSec: true,
       textColor: Colors.green,
