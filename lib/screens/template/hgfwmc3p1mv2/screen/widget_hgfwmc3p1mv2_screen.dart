@@ -102,24 +102,35 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
   }
 
+  //To show current device running status when tab swicthed
   setDeviceRunningStatus(bool status) {
     setState(() {
       deviceRunning = status;
     });
   }
 
+  //To Show Update deviceData of current and voltage etc when tab are switchd
   setDeviceDetails(details) {
     setState(() {
       deviceData = details;
     });
   }
 
+  //Update Device Name from settings page
   updateDeviceName(dName) {
     setState(() {
       deviceData!.name = dName;
     });
   }
 
+  //Update Mode Name if changed from mode page
+  updateDeviceMode(updatedMode) {
+    setState(() {
+      deviceData!.appliances![0].a1![0].mode = updatedMode;
+    });
+  }
+
+  //To Update schedule
   updateProtectionVal(a1dry,a1ovl, hvTh, lvTh ) {
     deviceData!.appliances![0].a1![0].dryrunTh = a1dry;
     deviceData!.appliances![0].a1![0].overloadTh = a1ovl;
@@ -147,6 +158,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
   }
 
+  //To switch page
   void tabChange(int value) {
     setState(() {
       if (value <= 2) {
@@ -159,6 +171,8 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
   }
 
+
+  // API Fetch to get device offline status
   getThemeData() async {
       DeviceONOFF request = DeviceONOFF(
         method: "checkStatus",
@@ -340,6 +354,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       deviceData: widget.deviceData!,
       updateApplianceMode: updateApplianceMode,
       updateModeVal: updateModeVal,
+      updateDeviceMode: updateDeviceMode,
     );
   }
 
@@ -372,12 +387,8 @@ class DeviceControlTab extends StatefulWidget {
 }
 
 class _DeviceControlTabState extends State<DeviceControlTab> {
-  Timer? onTimer;
-  Timer? offTimer;
-  Timer? blinking;
   int selectedIndex = 0;
 
-  bool _visible = false;
   bool deviceRunning = false;
   bool socketConnected = true;
   String token = "";
@@ -401,11 +412,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
   @override
   void dispose() {
-    if (blinking != null) {
-      blinking!.cancel();
-    }
     WebsocketPool.disposeInstance(deviceData!.id!);
-
     super.dispose();
   }
 
@@ -413,25 +420,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
-    blinkingTimerInitialize();
     getThemeData();
     listenWebSocket();
     super.initState();
   }
 
-  blinkingTimerInitialize() async {
-    if (deviceData!.appliances![0].a1![0].dryrunTh == "1" ||
-        (widget.deviceData.voltage?.hvTh == '1' ||
-            widget.deviceData.voltage?.lvTh == '1') ||
-        deviceData!.appliances![0].a1![0].overloadTh == "1") {
-      blinking = Timer.periodic(Duration(milliseconds: 500), (timer) {
-        setState(() {
-          _visible = !_visible;
-        });
-      });
-    }
-  }
 
+  // TO Get theme data
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
     final themeMode = await preferenceHelper.getString(
@@ -445,6 +440,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     themeChangeModeData = themeMode ?? "3";
   }
 
+
+  //Socket  connect and initialize
   void listenWebSocket() async {
     vr = deviceData!.voltage!.r;
     vb = deviceData!.voltage!.b;
@@ -504,6 +501,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     });
   }
 
+
+  //Handling received response from socket
   handleWebSocketResponse(WebSocketResponse res) async {
     if (res.update != null && res.update!.isNotEmpty) {
       for (var socketElement in res.update!) {
@@ -618,6 +617,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     );
   }
 
+  //To make loader stop from on and off switch
   _listenOnOff(context, state) async {
     if (state is GetDeviceONOFFErrorState) {
       BlocProvider.of<DeviceBloc>(
@@ -815,6 +815,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   }
 }
 
+
+// Sub page from control page
 class DeviceControlMotorDetails extends StatefulWidget {
   final bool deviceRunning;
   final int deviceNo;
@@ -1105,6 +1107,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           deviceRunningText(deviceRunning: deviceRunning),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -1143,6 +1146,28 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             ],
           ),
           SizedBox(height: 15),
+          Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark ? Colors.transparent : Colors.grey,
+                    blurRadius: 2,
+                  ),
+                ],
+                color:Colors.white),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("Mode : ",style: TextStyle(fontSize: 14,color: Colors.grey,fontWeight: FontWeight.w500),),
+                Text(getOperationModeDisplay(deviceData!.appliances![0].a1![0].mode!.opearation!),style: TextStyle(fontSize: 16,color: Colors.green.shade800,fontWeight: FontWeight.w500),),
+              ],
+            ),
+          ),
+
+          SizedBox(height: 25),
           issues(),
         ],
       ),
@@ -1265,10 +1290,12 @@ class DeviceModeTab extends StatefulWidget {
     required this.deviceData,
     required this.updateApplianceMode,
     required this.updateModeVal,
+    required this.updateDeviceMode,
   });
 
   final Function updateApplianceMode;
   final Function updateModeVal;
+  final Function updateDeviceMode;
 
   final DeviceHGWC3P1MV2? deviceData;
 
@@ -1624,6 +1651,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                         toggleStates.updateAll((key, _) => key == defaultLabel);
                         return GestureDetector(
                           onTap: () {
+                           widget.updateDeviceMode(label);
                             if (toggleStates[label] != true) {
                               _showChangeModeDialog(
                                 context,

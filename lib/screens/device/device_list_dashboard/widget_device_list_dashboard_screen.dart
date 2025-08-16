@@ -1,19 +1,10 @@
 import 'dart:convert';
-import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:horizon_grid_app/model/device/device_edit_request.dart';
-import 'package:horizon_grid_app/screens/template/generic&code01.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen.dart';
-import 'package:horizon_grid_app/screens/template/hghwwsv1.dart';
-import 'package:horizon_grid_app/utils/enums.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_state.dart';
@@ -21,11 +12,19 @@ import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/model/account/login_response_model.dart';
+import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_list_response.dart';
-import 'package:horizon_grid_app/service/app_constants.dart';
+import 'package:horizon_grid_app/screens/template/generic&code01.dart';
 import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/model/hgfwmc3p1mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv1/screen/hgfwmc3p1mv1_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
 import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/model/hgfwmc3p2mv1.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p2mv1/screen/hgfwmc3p2mv1_screen.dart';
+import 'package:horizon_grid_app/screens/template/hghwwsv1.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/search_dropdown.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
@@ -34,6 +33,7 @@ import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
 import 'package:horizon_grid_app/utils/web_socket/manage_device_status.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:rxdart/rxdart.dart';
 
 class WidgetDeviceListDashboardScreen extends StatefulWidget {
   const WidgetDeviceListDashboardScreen({super.key, required this.screenType});
@@ -86,10 +86,8 @@ class _WidgetDeviceListDashboardScreenState
   BuildContext? authBlocContext;
 
   //App State Functions
-
-
   handleAppCycleState() {
-     AppLifecycleListener(
+    AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -99,15 +97,15 @@ class _WidgetDeviceListDashboardScreenState
 
   void _handleTransition(String name) {
     if (name == "resume") {
-      checkNetworkFunction();
+      checkNetworkAndFetchAPIFunction();
     }
   }
 
   @override
   void initState() {
-    connectivity.initialize();//
+    connectivity.initialize(); //
     getThemeData();
-    checkNetworkFunction();
+    checkNetworkAndFetchAPIFunction();
     super.initState();
   }
 
@@ -169,10 +167,11 @@ class _WidgetDeviceListDashboardScreenState
           clearDeviceOfflineList = true;
         });
 
-        // Connect to socket
+        // Connect and listen to socket only On and off status
         _connectAndListenWebSocketFunction();
       }
 
+      //Valid session expired after api hit
       _sessionExpireFunction();
       BlocProvider.of<DeviceBloc>(
         context,
@@ -243,155 +242,182 @@ class _WidgetDeviceListDashboardScreenState
               ? false
               : devicesElement['status'];
 
-      if (devicesElement['template'].toString() ==
-          TemplateEnum.HGWC3P1MV1_0.value) {
-        DeviceFWMC3P1MV1 deviceFWMC3P1MV1 = DeviceFWMC3P1MV1.fromJson(
-          devicesElement,
-        );
-        if (deviceFWMC3P1MV1.appliances!.isNotEmpty) {
-          for (var appliancesElement in devicesElement['appliances']! as List) {
-            for (
-              int index = 0;
-              index < appliancesElement['a1']!.length;
-              index++
-            ) {
-              devicesStatus.add(
-                ManageDevices(
-                  id: devicesElement['id'].toString(),
-                  appliancesStatus: [
-                    ManageDeviceApplianceStatus(
-                      devicesStatus:
-                          appliancesElement['a1']![index]['status'] == "1",
-                      id: "a${index + 1}sta",
-                    ),
-                  ],
-                ),
-              );
-            }
+      //Template 3P1MV1 function
+      handlingTemplate3P1MV1(devicesElement);
+
+      //Template 3P1MV12 functions
+      handlingTemplate3P1MV2(devicesElement);
+
+      //Template 3P2MV12 functions
+      handlingTemplate3P2MV2(devicesElement);
+    }
+  }
+
+  //Template 3P1MV1
+  handlingTemplate3P1MV1(Map<String, dynamic> devicesElement) {
+    if (devicesElement['template'].toString() ==
+        TemplateEnum.HGWC3P1MV1_0.value) {
+      DeviceFWMC3P1MV1 deviceFWMC3P1MV1 = DeviceFWMC3P1MV1.fromJson(
+        devicesElement,
+      );
+      if (deviceFWMC3P1MV1.appliances!.isNotEmpty) {
+        for (var appliancesElement in devicesElement['appliances']! as List) {
+          for (
+            int index = 0;
+            index < appliancesElement['a1']!.length;
+            index++
+          ) {
+            //Adding device current status
+            devicesStatus.add(
+              ManageDevices(
+                id: devicesElement['id'].toString(),
+                appliancesStatus: [
+                  ManageDeviceApplianceStatus(
+                    devicesStatus:
+                        appliancesElement['a1']![index]['status'] == "1",
+                    id: "a${index + 1}sta",
+                  ),
+                ],
+              ),
+            );
           }
-
-          data.addEntries(
-            {
-              devicesElement['id'].toString(): {
-                "TIME_SERIES": ["a1sta", "a1st"],
-              },
-            }.entries,
-          );
-        } else {
-          devicesStatus.add(
-            ManageDevices(
-              id: "0",
-              appliancesStatus: [
-                ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
-              ],
-            ),
-          );
         }
-      }
 
-      if (devicesElement['template'].toString() ==
-          TemplateEnum.HGWC3P1MV2_0.value) {
-        DeviceHGWC3P1MV2 deviceHGWC3P1MV2 = DeviceHGWC3P1MV2.fromJson(
-          devicesElement,
+        // adding websocket first msg data
+        data.addEntries(
+          {
+            devicesElement['id'].toString(): {
+              "TIME_SERIES": ["a1sta", "a1st"],
+            },
+          }.entries,
         );
-        if (deviceHGWC3P1MV2.appliances!.isNotEmpty) {
-          for (var appliancesElement in devicesElement['appliances']) {
-            for (
-              int index = 0;
-              index < appliancesElement['a1']!.length;
-              index++
-            ) {
-              devicesStatus.add(
-                ManageDevices(
-                  id: devicesElement['id'].toString(),
-                  appliancesStatus: [
-                    ManageDeviceApplianceStatus(
-                      devicesStatus:
-                          appliancesElement['a1'][index]['status'] == "1",
-                      id: "a${index + 1}sta",
-                    ),
-                  ],
-                ),
-              );
-
-            }
-          }
-
-          data.addEntries(
-            {
-              devicesElement['id'].toString(): {
-                "TIME_SERIES": ["j"],
-              },
-            }.entries,
-          );
-        } else {
-          devicesStatus.add(
-            ManageDevices(
-              id: "0",
-              appliancesStatus: [
-                ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
-              ],
-            ),
-          );
-        }
-      }
-
-      if (devicesElement['template'].toString() ==
-          TemplateEnum.HGWC3P2MV1_0.value) {
-        DeviceHGWC3P2MV1 deviceHGWC3P2MV1 = DeviceHGWC3P2MV1.fromJson(
-          devicesElement,
-        );
-        if (deviceHGWC3P2MV1.appliances != null &&
-            deviceHGWC3P2MV1.appliances!.isNotEmpty) {
-          devicesStatus.add(
-            ManageDevices(
-              id: devicesElement['id'].toString(),
-              appliancesStatus: [
-                ManageDeviceApplianceStatus(
-                  devicesStatus:
-                      deviceHGWC3P2MV1.appliances![0].a1![0].status == "1",
-                  id: "a1sta",
-                ),
-                ManageDeviceApplianceStatus(
-                  devicesStatus:
-                      deviceHGWC3P2MV1.appliances![0].a2![0].status == "1",
-                  id: "a2sta",
-                ),
-              ],
-            ),
-          );
-
-          data.addEntries(
-            {
-              devicesElement['id'].toString(): {
-                "TIME_SERIES": ["a1sta", "a1st", "a2sta", "a2st"],
-              },
-            }.entries,
-          );
-        } else {
-          devicesStatus.add(
-            ManageDevices(
-              id: "0",
-              appliancesStatus: [
-                ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
-              ],
-            ),
-          );
-        }
       } else {
+        // adding device status as offline
         devicesStatus.add(
           ManageDevices(
-            id:
-                devicesElement['id'] != null &&
-                        devicesElement['id'].toString().isNotEmpty
-                    ? devicesElement['id']
-                    : "0",
+            id: "0",
             appliancesStatus: [
               ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
             ],
           ),
         );
       }
+    }
+  }
+
+  //Template 3P1MV2
+  handlingTemplate3P1MV2(Map<String, dynamic> devicesElement) {
+    if (devicesElement['template'].toString() ==
+        TemplateEnum.HGWC3P1MV2_0.value) {
+      DeviceHGWC3P1MV2 deviceHGWC3P1MV2 = DeviceHGWC3P1MV2.fromJson(
+        devicesElement,
+      );
+      if (deviceHGWC3P1MV2.appliances!.isNotEmpty) {
+        for (var appliancesElement in devicesElement['appliances']) {
+          for (
+            int index = 0;
+            index < appliancesElement['a1']!.length;
+            index++
+          ) {
+            //Adding device current status
+            devicesStatus.add(
+              ManageDevices(
+                id: devicesElement['id'].toString(),
+                appliancesStatus: [
+                  ManageDeviceApplianceStatus(
+                    devicesStatus:
+                        appliancesElement['a1'][index]['status'] == "1",
+                    id: "a${index + 1}sta",
+                  ),
+                ],
+              ),
+            );
+          }
+        }
+
+        // adding websocket first msg data
+        data.addEntries(
+          {
+            devicesElement['id'].toString(): {
+              "TIME_SERIES": ["j"],
+            },
+          }.entries,
+        );
+      } else {
+        //Adding device status as offline
+        devicesStatus.add(
+          ManageDevices(
+            id: "0",
+            appliancesStatus: [
+              ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+            ],
+          ),
+        );
+      }
+    }
+  }
+
+  //Template 3P2MV2
+  handlingTemplate3P2MV2(Map<String, dynamic> devicesElement) {
+    if (devicesElement['template'].toString() ==
+        TemplateEnum.HGWC3P2MV1_0.value) {
+      DeviceHGWC3P2MV1 deviceHGWC3P2MV1 = DeviceHGWC3P2MV1.fromJson(
+        devicesElement,
+      );
+      if (deviceHGWC3P2MV1.appliances != null &&
+          deviceHGWC3P2MV1.appliances!.isNotEmpty) {
+        // adding current device status
+        devicesStatus.add(
+          ManageDevices(
+            id: devicesElement['id'].toString(),
+            appliancesStatus: [
+              ManageDeviceApplianceStatus(
+                devicesStatus:
+                    deviceHGWC3P2MV1.appliances![0].a1![0].status == "1",
+                id: "a1sta",
+              ),
+              ManageDeviceApplianceStatus(
+                devicesStatus:
+                    deviceHGWC3P2MV1.appliances![0].a2![0].status == "1",
+                id: "a2sta",
+              ),
+            ],
+          ),
+        );
+
+        //adding websocket first msg data
+        data.addEntries(
+          {
+            devicesElement['id'].toString(): {
+              "TIME_SERIES": ["a1sta", "a1st", "a2sta", "a2st"],
+            },
+          }.entries,
+        );
+      } else {
+        //adding device status as offline
+        devicesStatus.add(
+          ManageDevices(
+            id: "0",
+            appliancesStatus: [
+              ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+            ],
+          ),
+        );
+      }
+    } else {
+      //adding device status as offline
+      devicesStatus.add(
+        ManageDevices(
+          id:
+              devicesElement['id'] != null &&
+                      devicesElement['id'].toString().isNotEmpty
+                  ? devicesElement['id']
+                  : "0",
+          appliancesStatus: [
+            ManageDeviceApplianceStatus(devicesStatus: false, id: "0"),
+          ],
+        ),
+      );
     }
   }
 
@@ -433,7 +459,6 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   // Auth Bloc Functions  -----------------------------------------------
-
   _listenerAuthBloc(context, state) {
     if (state is GetAuthTokenLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
@@ -453,7 +478,7 @@ class _WidgetDeviceListDashboardScreenState
       ).add(ShowDeviceAuthLoaderEvent(false));
       if (state.resp.token!.isNotEmpty) {
         session.saveString(PreferenceHelper.TOKEN, "${state.resp.token}");
-        checkNetworkFunction();
+        checkNetworkAndFetchAPIFunction();
       } else {
         toastMessage(
           "Auth token is empty",
@@ -1019,21 +1044,23 @@ class _WidgetDeviceListDashboardScreenState
                   ),
             ),
           ).then((value) {
-            if (value != null && value == true) {
-              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-            }
-            if (value != null && value == 1) {
-              setState(() {
-                clearDeviceOfflineList = false;
-              });
-              deviceOffline.add(
-                devicesStatus[devicesStatus.indexWhere(
-                      (element) => element.id == deviceDetails.id,
-                    )]
-                    .id,
-              );
-              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-            }
+            navigationHandlingFunctions(value,deviceDetails.id);
+
+            // if (value != null && value == true) {
+            //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            // }
+            // if (value != null && value == 1) {
+            //   setState(() {
+            //     clearDeviceOfflineList = false;
+            //   });
+            //   deviceOffline.add(
+            //     devicesStatus[devicesStatus.indexWhere(
+            //           (element) => element.id == deviceDetails.id,
+            //         )]
+            //         .id,
+            //   );
+            //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            // }
           });
         }
       },
@@ -1070,21 +1097,23 @@ class _WidgetDeviceListDashboardScreenState
                     ),
               ),
             ).then((value) {
-              if (value != null && value == true) {
-                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-              }
-              if (value != null && value == 1) {
-                setState(() {
-                  clearDeviceOfflineList = false;
-                });
-                deviceOffline.add(
-                  devicesStatus[devicesStatus.indexWhere(
-                        (element) => element.id == deviceDetails.id,
-                      )]
-                      .id,
-                );
-                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-              }
+              navigationHandlingFunctions(value,deviceDetails.id);
+
+              // if (value != null && value == true) {
+              //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              // }
+              // if (value != null && value == 1) {
+              //   setState(() {
+              //     clearDeviceOfflineList = false;
+              //   });
+              //   deviceOffline.add(
+              //     devicesStatus[devicesStatus.indexWhere(
+              //           (element) => element.id == deviceDetails.id,
+              //         )]
+              //         .id,
+              //   );
+              //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              // }
             });
           },
           child: deviceMotorUIBuilder(
@@ -1118,21 +1147,22 @@ class _WidgetDeviceListDashboardScreenState
                     ),
               ),
             ).then((value) {
-              if (value != null && value == true) {
-                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-              }
-              if (value != null && value == 1) {
-                setState(() {
-                  clearDeviceOfflineList = false;
-                });
-                deviceOffline.add(
-                  devicesStatus[devicesStatus.indexWhere(
-                        (element) => element.id == deviceDetails.id,
-                      )]
-                      .id,
-                );
-                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-              }
+              navigationHandlingFunctions(value,deviceDetails.id);
+              // if (value != null && value == true) {
+              //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              // }
+              // if (value != null && value == 1) {
+              //   setState(() {
+              //     clearDeviceOfflineList = false;
+              //   });
+              //   deviceOffline.add(
+              //     devicesStatus[devicesStatus.indexWhere(
+              //           (element) => element.id == deviceDetails.id,
+              //         )]
+              //         .id,
+              //   );
+              //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              // }
             });
           },
           child: deviceMotorUIBuilder(
@@ -1365,6 +1395,7 @@ class _WidgetDeviceListDashboardScreenState
 
   // Functions ------------------------------------
 
+  //Dropdown
   dropDownFunction() {
     //Dropdown 1 Function
     if (dropDownController2.dropDownValue != null ||
@@ -1534,18 +1565,29 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
-  void checkNetworkFunction() async {
+  List<DropDownValueModel> parentList() {
+    return parentDropDown
+        .map(
+          (e) => DropDownValueModel(name: e.name.capitalize(), value: e.value),
+        )
+        .toList();
+  }
 
+
+
+  //Network check and API
+  void checkNetworkAndFetchAPIFunction() async {
     connectivity.connectionChangeSubject.listen((event) {
-        setState(() {
-          internetConnected = event;
-        });
-        if (event) {
-          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        }
+      setState(() {
+        internetConnected = event;
+      });
+      if (event) {
+        BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+      }
     });
   }
 
+  //Websockets
   Future<void> _connectAndListenWebSocketFunction() async {
     if (deviceList != null &&
         deviceList!.deviceDetails != null &&
@@ -1564,6 +1606,7 @@ class _WidgetDeviceListDashboardScreenState
         }
       });
       socket.websocketListSubject.listen((event) {
+        //In this page websocket response filtered and recieve only on and off data
         List<WebSocketResponse> socketResponse = [];
         if (socket.socketConnected) {
           WebSocketResponse response = WebSocketResponse.fromJson(
@@ -1582,6 +1625,7 @@ class _WidgetDeviceListDashboardScreenState
         }
       });
 
+      //Websocket error handling stream
       socket.websocketErrorSubject
           .switchMap((event) async* {
             yield await event;
@@ -1590,8 +1634,7 @@ class _WidgetDeviceListDashboardScreenState
             Fluttertoast.showToast(msg: event.toString());
             if (mounted) {
               setState(() {
-                socketConnected =
-                    socket.socketConnected ?? false;
+                socketConnected = socket.socketConnected ?? false;
                 BlocProvider.of<DeviceBloc>(
                   context,
                 ).add(SocketConnectionEvent(socketConnected));
@@ -1645,6 +1688,7 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
+  //Common
   checkMotorRunningFunction(id, applianceIndex) {
     int index = devicesStatus.indexWhere((element) => element.id == id);
     return devicesStatus.elementAt(index).appliancesStatus != null
@@ -1669,11 +1713,33 @@ class _WidgetDeviceListDashboardScreenState
     return Colors.white;
   }
 
-  List<DropDownValueModel> parentList() {
-    return parentDropDown
-        .map(
-          (e) => DropDownValueModel(name: e.name.capitalize(), value: e.value),
-        )
-        .toList();
+  //Reload function if navigated from details page
+
+  navigationHandlingFunctions(value, deviceId) {
+
+    //reload if data changed in details page
+    if (value != null && value == true) {
+      BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+    }
+
+    //Adding device as offline if device gone as offline while navigating to details page
+    if (value != null && value == 1) {
+      setState(() {
+        clearDeviceOfflineList = false;
+      });
+      deviceOffline.add(
+        devicesStatus[devicesStatus.indexWhere(
+              (element) => element.id == deviceId,
+            )]
+            .id,
+      );
+      BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+    }
+
+    //Reconnected socket if disconnected
+    if(!socketConnected){
+      checkNetworkAndFetchAPIFunction();
+    }
+
   }
 }
