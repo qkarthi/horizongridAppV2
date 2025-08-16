@@ -1270,13 +1270,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           widget.deviceData!.voltage?.hvTh == '1' ||
               widget.deviceData!.voltage?.lvTh == '1',
           "assets/images/thunder.svg",
-          'Voltage',
+          'Overload',
           _visible,
         ),
         issueBuilder(
           deviceData!.appliances![0].a1![0].overloadTh == "1",
           "assets/images/overloaded.svg",
-          'Low Power',
+          'Electricity',
           _visible,
         ),
       ],
