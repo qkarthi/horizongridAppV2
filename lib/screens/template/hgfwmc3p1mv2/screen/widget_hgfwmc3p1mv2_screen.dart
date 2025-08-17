@@ -97,18 +97,17 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   void checkNetworkAndFetchAPIFunction() async {
-    //_deviceBloc is Used as context stored variable in case of app goes on background
 
-    DeviceONOFF request = DeviceONOFF(
-      method: "checkStatus",
-      params: {},
-      persistent: false,
-      timeout: 5000,
-    );
-
-    _deviceBloc.add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
     try {
+      //_deviceBloc is Used as context stored variable in case of app goes on background
+      DeviceONOFF request = DeviceONOFF(
+        method: "checkStatus",
+        params: {},
+        persistent: false,
+        timeout: 5000,
+      );
 
+      _deviceBloc.add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
     if (!internetConnected) {
       connectivity.connectionChangeSubject.listen((event) {
         //Updating internet status
