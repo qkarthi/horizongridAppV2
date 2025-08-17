@@ -11,7 +11,7 @@ import 'package:horizon_grid_app/utils/enums.dart';
 
 DateTime? currentBackPressTime;
 
-Future<bool> checkNetwork() async {
+Future<bool> checkNetworkConnect() async {
   final List<ConnectivityResult> connectivityResult =
       await (Connectivity().checkConnectivity());
   if (connectivityResult.contains(ConnectivityResult.mobile)) {

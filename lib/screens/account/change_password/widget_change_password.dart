@@ -416,7 +416,7 @@ class _WidgetChangePasswordState extends State<WidgetChangePassword> {
 
         InkWell(
           onTap: (){
-            checkNetwork().then((internet) {
+            checkNetworkConnect().then((internet) {
               if (internet) {
                 FocusScopeNode currentFocus = FocusScope.of(context);
                 FocusScope.of(context).requestFocus(FocusNode());

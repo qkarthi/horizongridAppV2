@@ -46,7 +46,8 @@ class WidgetDeviceListDashboardScreen extends StatefulWidget {
 }
 
 class _WidgetDeviceListDashboardScreenState
-    extends State<WidgetDeviceListDashboardScreen> {
+    extends State<WidgetDeviceListDashboardScreen>
+    with WidgetsBindingObserver {
   DeviceListResponseModel? deviceList;
 
   String themeChangeModeData = "3";
@@ -85,6 +86,10 @@ class _WidgetDeviceListDashboardScreenState
   BuildContext? deviceBlocContext;
   BuildContext? authBlocContext;
 
+  //Storing blocContext after app goes background
+  late DeviceBloc _deviceBloc;
+
+
   //App State Functions
   handleAppCycleState() {
     AppLifecycleListener(
@@ -103,8 +108,12 @@ class _WidgetDeviceListDashboardScreenState
 
   @override
   void initState() {
+    //Storing device bloc context
+    _deviceBloc = BlocProvider.of<DeviceBloc>(context);
+
     connectivity.initialize(); //
     getThemeData();
+    handleAppCycleState();
     checkNetworkAndFetchAPIFunction();
     super.initState();
   }
@@ -140,6 +149,12 @@ class _WidgetDeviceListDashboardScreenState
 
   // Device Bloc Functions   ---------------------------------------------
   _listenerDeviceBloc(context, state) async {
+    //Internet State
+    if (state is InternetConnectionLoadedState) {
+      internetConnected = state.isConnected;
+    }
+
+    //List State
     if (state is GetDeviceListLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     } else if (state is GetDeviceListErrorState) {
@@ -178,12 +193,14 @@ class _WidgetDeviceListDashboardScreenState
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
 
+    //Theme State
     if (state is DeviceThemeModeLoadedState) {
       setState(() {
         themeChangeModeData = state.isDark;
       });
     }
 
+    //Device Priority Edit STate
     if (state is DeviceEditLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
@@ -501,37 +518,49 @@ class _WidgetDeviceListDashboardScreenState
             ? true
             : brightness == Brightness.dark;
     return internetConnected != null
-        ? internetConnected!
-            ? Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+        ? RefreshIndicator(
+          onRefresh: () async {
+            checkNetworkAndFetchAPIFunction();
+          },
+          child: ListView(
+            physics: AlwaysScrollableScrollPhysics(),
+            children:
+                internetConnected!
+                    ? [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
 
-              child:
-                  deviceList != null
-                      ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 20),
-                          loginDetails(),
-                          SizedBox(height: 20),
-                          listBody(),
-                        ],
-                      )
-                      : SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.85,
-                        child: Center(
-                          child: Text(
-                            "Devices not found...",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 20,
-                              fontFamily: AppConstants.poppinsFamily,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
+                        child:
+                            deviceList != null
+                                ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 20),
+                                    loginDetails(),
+                                    SizedBox(height: 20),
+                                    listBody(),
+                                  ],
+                                )
+                                : SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.85,
+                                  child: Center(
+                                    child: Text(
+                                      "Devices not found...",
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 20,
+                                        fontFamily: AppConstants.poppinsFamily,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                       ),
-            )
-            : internetConnectError(context)
+                    ]
+                    : [internetConnectError(context)],
+          ),
+        )
         : Container();
   }
 
@@ -1044,7 +1073,7 @@ class _WidgetDeviceListDashboardScreenState
                   ),
             ),
           ).then((value) {
-            navigationHandlingFunctions(value,deviceDetails.id);
+            navigationHandlingFunctions(value, deviceDetails.id);
 
             // if (value != null && value == true) {
             //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
@@ -1097,7 +1126,7 @@ class _WidgetDeviceListDashboardScreenState
                     ),
               ),
             ).then((value) {
-              navigationHandlingFunctions(value,deviceDetails.id);
+              navigationHandlingFunctions(value, deviceDetails.id);
 
               // if (value != null && value == true) {
               //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
@@ -1147,7 +1176,7 @@ class _WidgetDeviceListDashboardScreenState
                     ),
               ),
             ).then((value) {
-              navigationHandlingFunctions(value,deviceDetails.id);
+              navigationHandlingFunctions(value, deviceDetails.id);
               // if (value != null && value == true) {
               //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
               // }
@@ -1573,18 +1602,24 @@ class _WidgetDeviceListDashboardScreenState
         .toList();
   }
 
-
-
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
-    connectivity.connectionChangeSubject.listen((event) {
-      setState(() {
-        internetConnected = event;
+    if (internetConnected == null) {
+      connectivity.connectionChangeSubject.listen((event) {
+        //Updating internet connected
+        try {
+          _deviceBloc.add(InternetConnectionEvent(event));
+
+          if (event) {
+            //Used context stored variable in case of app goes on background
+            _deviceBloc.add(GetDeviceListEvent());
+          }
+        }catch(ex){}
       });
-      if (event) {
-        BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-      }
-    });
+    } else {
+      _deviceBloc.add(InternetConnectionEvent(true));
+      _deviceBloc.add(GetDeviceListEvent());
+    }
   }
 
   //Websockets
@@ -1716,7 +1751,6 @@ class _WidgetDeviceListDashboardScreenState
   //Reload function if navigated from details page
 
   navigationHandlingFunctions(value, deviceId) {
-
     //reload if data changed in details page
     if (value != null && value == true) {
       BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
@@ -1737,9 +1771,8 @@ class _WidgetDeviceListDashboardScreenState
     }
 
     //Reconnected socket if disconnected
-    if(!socketConnected){
+    if (!socketConnected) {
       checkNetworkAndFetchAPIFunction();
     }
-
   }
 }

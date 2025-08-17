@@ -209,6 +209,15 @@ class SocketConnectionLoadedState extends DeviceState {
   List<Object?> get props => [isConnected];
 }
 
+class InternetConnectionLoadedState extends DeviceState {
+  final bool isConnected;
+
+  InternetConnectionLoadedState(this.isConnected);
+
+  @override
+  List<Object?> get props => [isConnected];
+}
+
 class GetLogsLoadingState extends DeviceState {
   @override
   List<Object?> get props => [];

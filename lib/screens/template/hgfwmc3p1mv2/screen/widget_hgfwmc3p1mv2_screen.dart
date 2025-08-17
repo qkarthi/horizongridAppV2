@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -16,10 +15,10 @@ import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
 import 'package:horizon_grid_app/screens/mode/component.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
-import 'package:horizon_grid_app/screens_util/screens_utils.dart';
-import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
 import 'package:horizon_grid_app/screens/template/model/scheduler_response.dart';
+import 'package:horizon_grid_app/screens_util/screens_utils.dart';
+import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
@@ -66,10 +65,12 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       ConnectionStatusSingleton.getInstance();
   BuildContext? deviceBlocContext;
 
-  //App State Functions
+  //Storing blocContext if app goes background
+  late DeviceBloc _deviceBloc;
 
+  //App State Functions
   handleAppCycleState() {
-     AppLifecycleListener(
+    AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -79,7 +80,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
   void _handleTransition(String name) {
     if (name == "resume") {
-      getThemeData();
+      checkNetworkAndFetchAPIFunction();
     }
   }
 
@@ -88,18 +89,36 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     deviceRunning = widget.deviceRunning;
     deviceData = widget.deviceData;
     getThemeData();
-    checkNetwork();
     handleAppCycleState();
     super.initState();
   }
 
-  void checkNetwork() async {
-    connectivity.connectionChangeSubject.listen((event) {
-          internetConnected = event;
-        if (event) {
-            BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        }
-    });
+  void checkNetworkAndFetchAPIFunction() async {
+    //_deviceBloc is Used as context stored variable in case of app goes on background
+
+    DeviceONOFF request = DeviceONOFF(
+      method: "checkStatus",
+      params: {},
+      persistent: false,
+      timeout: 5000,
+    );
+
+    _deviceBloc.add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
+    if (!internetConnected) {
+      connectivity.connectionChangeSubject.listen((event) {
+        //Updating internet connected
+        try {
+          _deviceBloc.add(InternetConnectionEvent(event));
+
+          if (event) {
+            _deviceBloc.add(GetDeviceListEvent());
+          }
+        }catch(ex){}
+      });
+    } else {
+      _deviceBloc.add(InternetConnectionEvent(true));
+      _deviceBloc.add(GetDeviceListEvent());
+    }
   }
 
   //To show current device running status when tab swicthed
@@ -131,7 +150,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   //To Update schedule
-  updateProtectionVal(a1dry,a1ovl, hvTh, lvTh ) {
+  updateProtectionVal(a1dry, a1ovl, hvTh, lvTh) {
     deviceData!.appliances![0].a1![0].dryrunTh = a1dry;
     deviceData!.appliances![0].a1![0].overloadTh = a1ovl;
     deviceData!.voltage!.hvTh = hvTh;
@@ -171,26 +190,18 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
   }
 
-
   // API Fetch to get device offline status
   getThemeData() async {
-      DeviceONOFF request = DeviceONOFF(
-        method: "checkStatus",
-        params: {},
-        persistent: false,
-        timeout: 5000,
-      );
-      BlocProvider.of<DeviceBloc>(
-        context,
-      ).add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
-      final preferenceHelper = PreferenceHelper();
-      final themeMode = await preferenceHelper.getString(
-        PreferenceHelper.CHANGE_THEME_MODE,
-      );
+       //Mounted checked after app goes on background
 
-      setState(() {
-        themeChangeModeData = themeMode ?? "3";
-      });
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
+
+    setState(() {
+      themeChangeModeData = themeMode ?? "3";
+    });
   }
 
   @override
@@ -208,18 +219,33 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       },
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
-        return internetConnected
-            ? deviceOnline != null
-                ? deviceOnline!
-                    ? buildDeviceDetailsTab()
-                    : deviceOfflineMsg(context)
-                : Container()
-            : internetConnectError(context);
+        return RefreshIndicator(
+          onRefresh: () async {
+            checkNetworkAndFetchAPIFunction();
+          },
+          child: ListView(
+            children: [
+              internetConnected
+                  ? deviceOnline != null
+                      ? deviceOnline!
+                          ? buildDeviceDetailsTab()
+                          : deviceOfflineMsg(context)
+                      : Container()
+                  : internetConnectError(context),
+            ],
+          ),
+        );
       },
     );
   }
 
   listenerDevice(context, state) {
+    //Internet State
+    if (state is InternetConnectionLoadedState) {
+      internetConnected = state.isConnected;
+    }
+
+    //Device offline check State
     if (state is GetDeviceOfflineCheckLoadingState) {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
     }
@@ -232,7 +258,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       ).add(ShowDeviceAuthLoaderEvent(false));
     }
     if (state is GetDeviceOfflineCheckLoadedState) {
-
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
       });
@@ -244,98 +269,100 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   Widget buildDeviceDetailsTab() {
-    return Container(
-      color: isDark ? CustomColors.primaryColor : Colors.white,
-      margin: EdgeInsets.only(top: 15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
-            child: Center(
-              child: Text(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                deviceData != null && deviceData!.name != null
-                    ? deviceData!.name!.capitalize()
-                    : "-",
-                style: TextStyle(
-                  fontFamily: AppConstants.poppinsFamily,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18,
-                  color: isDark ? Colors.white : Colors.black,
+    return Expanded(
+      child: Container(
+        color: isDark ? CustomColors.primaryColor : Colors.white,
+        margin: EdgeInsets.only(top: 15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
+              child: Center(
+                child: Text(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  deviceData != null && deviceData!.name != null
+                      ? deviceData!.name!.capitalize()
+                      : "-",
+                  style: TextStyle(
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(left: 10, right: 10),
-            child: Container(
+            SizedBox(height: 10),
+            Padding(
               padding: const EdgeInsets.only(left: 10, right: 10),
-              height: 50,
-              decoration: BoxDecoration(
-                color:
-                    isDark
-                        ? CustomColors.darkPrimaryColor
-                        : CustomColors.containerBG,
-                borderRadius: const BorderRadius.all(Radius.circular(50)),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark ? Colors.transparent : Colors.grey.shade300,
-                    blurRadius: 2,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  buildTabTitle(
-                    title: "Control",
-                    index: 0,
-                    selectedIndex: selectedIndex,
-                    isDark: isDark,
-                    onPress: () {
-                      tabChange(0);
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  buildTabTitle(
-                    title: "Mode",
-                    index: 1,
-                    selectedIndex: selectedIndex,
-                    isDark: isDark,
-                    onPress: () {
-                      tabChange(1);
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  buildTabTitle(
-                    title: "Settings",
-                    index: 2,
-                    selectedIndex: selectedIndex,
-                    isDark: isDark,
-                    onPress: () {
-                      tabChange(2);
-                    },
-                  ),
-                ],
+              child: Container(
+                padding: const EdgeInsets.only(left: 10, right: 10),
+                height: 50,
+                decoration: BoxDecoration(
+                  color:
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : CustomColors.containerBG,
+                  borderRadius: const BorderRadius.all(Radius.circular(50)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: isDark ? Colors.transparent : Colors.grey.shade300,
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    buildTabTitle(
+                      title: "Control",
+                      index: 0,
+                      selectedIndex: selectedIndex,
+                      isDark: isDark,
+                      onPress: () {
+                        tabChange(0);
+                      },
+                    ),
+                    const SizedBox(width: 5),
+                    buildTabTitle(
+                      title: "Mode",
+                      index: 1,
+                      selectedIndex: selectedIndex,
+                      isDark: isDark,
+                      onPress: () {
+                        tabChange(1);
+                      },
+                    ),
+                    const SizedBox(width: 5),
+                    buildTabTitle(
+                      title: "Settings",
+                      index: 2,
+                      selectedIndex: selectedIndex,
+                      isDark: isDark,
+                      onPress: () {
+                        tabChange(2);
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: PageView(
-              controller: _controller,
-              allowImplicitScrolling: false,
-              onPageChanged: (int value) {
-                setState(() {
-                  tabChange(value);
-                });
-              },
-              children: [buildTabControl(), buildTabMode(), buildTabSettings()],
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                allowImplicitScrolling: false,
+                onPageChanged: (int value) {
+                  setState(() {
+                    tabChange(value);
+                  });
+                },
+                children: [buildTabControl(), buildTabMode(), buildTabSettings()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -425,7 +452,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     super.initState();
   }
 
-
   // TO Get theme data
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
@@ -439,7 +465,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
     themeChangeModeData = themeMode ?? "3";
   }
-
 
   //Socket  connect and initialize
   void listenWebSocket() async {
@@ -456,7 +481,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           "c",
           "f",
           "e",
-          "d"
+          "d",
           // "a1st",
           // "volr",
           // "voly",
@@ -491,8 +516,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
     socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
-        socketConnected =
-            socket!.isConnected() ?? false;
+        socketConnected = socket!.isConnected() ?? false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -500,7 +524,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       }
     });
   }
-
 
   //Handling received response from socket
   handleWebSocketResponse(WebSocketResponse res) async {
@@ -745,7 +768,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                   title: "Y",
                   bgColor: Color(0xFFFFAA32),
                   current:
-                              deviceData != null &&
+                      deviceData != null &&
                               deviceData!.appliances![0].a1![0].current !=
                                   null &&
                               deviceData!.appliances![0].a1![0].current!.y !=
@@ -814,7 +837,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     });
   }
 }
-
 
 // Sub page from control page
 class DeviceControlMotorDetails extends StatefulWidget {
@@ -974,8 +996,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/double_beep.mp3"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: false,)));
-
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => TurnOnOrOFFSuccess(motorTurn: false),
+              ),
+            );
           }
           if (((socketElement.latest != null &&
                       socketElement.latest!.tIMESERIES!.a1st != null &&
@@ -1002,7 +1028,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               offTimer!.cancel();
             }
 
-
             if (mounted) {
               widget.setDeviceRunningStatus(true);
 
@@ -1014,8 +1039,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               });
             }
             player.play(AssetSource("audio/bell_sound.mpeg"));
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>TurnOnOrOFFSuccess(motorTurn: true,)));
-
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => TurnOnOrOFFSuccess(motorTurn: true),
+              ),
+            );
           }
           if (socketElement.latest != null &&
               socketElement.latest!.tIMESERIES!.curb != null &&
@@ -1113,6 +1142,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             children: [
               InkWell(
                 onTap: () async {
+                  if (onTimer != null) onTimer!.cancel();
+
+                  if (offTimer != null) offTimer!.cancel();
                   motorONOFF(turnOnMotor: true, buildContext: buildContext);
                 },
                 child: Column(
@@ -1129,6 +1161,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               ),
               InkWell(
                 onTap: () {
+                  if (onTimer != null) onTimer!.cancel();
+
+                  if (offTimer != null) offTimer!.cancel();
+
                   motorONOFF(turnOnMotor: false, buildContext: buildContext);
                 },
                 child: Column(
@@ -1149,20 +1185,37 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           Container(
             padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark ? Colors.transparent : Colors.grey,
-                    blurRadius: 2,
-                  ),
-                ],
-                color:Colors.white),
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: isDark ? Colors.transparent : Colors.grey,
+                  blurRadius: 2,
+                ),
+              ],
+              color: Colors.white,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text("Mode : ",style: TextStyle(fontSize: 14,color: Colors.grey,fontWeight: FontWeight.w500),),
-                Text(getOperationModeDisplay(deviceData!.appliances![0].a1![0].mode!.opearation!),style: TextStyle(fontSize: 16,color: Colors.green.shade800,fontWeight: FontWeight.w500),),
+                Text(
+                  "Mode : ",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  getOperationModeDisplay(
+                    deviceData!.appliances![0].a1![0].mode!.opearation!,
+                  ),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.green.shade800,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1199,18 +1252,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               await Future.delayed(Duration(seconds: 1), () {});
 
               turnOnMotor
-                  ?
-              onTimer = Timer(Duration(seconds: 20), () {
-                if (onTimer!.isActive) {
-                  BlocProvider.of<DeviceBloc>(
-                    widget.blocContext,
-                  ).add(ShowDeviceAuthLoaderEvent(false));
-                  Fluttertoast.showToast(
-                    msg:
-                    "Something went wrong with device , please try again after 15 mins",
-                  );
-                }
-              })
+                  ? onTimer = Timer(Duration(seconds: 20), () {
+                    if (onTimer!.isActive) {
+                      BlocProvider.of<DeviceBloc>(
+                        widget.blocContext,
+                      ).add(ShowDeviceAuthLoaderEvent(false));
+                      Fluttertoast.showToast(
+                        msg:
+                            "Something went wrong with device , please try again after 15 mins",
+                      );
+                    }
+                  })
                   : offTimer = Timer(Duration(seconds: 20), () {
                     if (offTimer!.isActive) {
                       BlocProvider.of<DeviceBloc>(
@@ -1372,10 +1424,14 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
 
-
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
-          params: state.returnResp.data['id'] == 0 ? "a1ops" : state.returnResp.data['id'] == 4 ? "scheduler" : "mode",
+          params:
+              state.returnResp.data['id'] == 0
+                  ? "a1ops"
+                  : state.returnResp.data['id'] == 4
+                  ? "scheduler"
+                  : "mode",
           persistent: false,
           timeout: 5000,
         );
@@ -1384,11 +1440,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1auDly") {
         setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
-          "1";
-          toggleStates.updateAll(
-                (key, _) => key == "Auto On",
-          );
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "1";
+          toggleStates.updateAll((key, _) => key == "Auto On");
 
           widget.deviceData!.appliances![0].a1![0].mode!.autoDelay =
               state.returnResp.data['id'];
@@ -1407,11 +1460,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cyc") {
         setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
-          "3";
-          toggleStates.updateAll(
-                (key, _) => key == "Auto On",
-          );
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "3";
+          toggleStates.updateAll((key, _) => key == "Auto On");
 
           widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
               state.returnResp.data['id'];
@@ -1431,11 +1481,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cTmr") {
         setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation =
-          "2";
-          toggleStates.updateAll(
-                (key, _) => key == "Auto On",
-          );
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "2";
+          toggleStates.updateAll((key, _) => key == "Auto On");
 
           widget.deviceData!.appliances![0].a1![0].mode!.countdown =
               state.returnResp.data['id'];
@@ -1503,7 +1550,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   ];
 
   updateAutoMode(min, sec) {
-    RawDynamic request = RawDynamic(data: {"a1auDly": "z$min$sec", "a1ops": "1"});
+    RawDynamic request = RawDynamic(
+      data: {"a1auDly": "z$min$sec", "a1ops": "1"},
+    );
 
     RawDynamic returnRequest = RawDynamic(
       data: {'type': "a1auDly", 'id': "z$min$sec"},
@@ -1613,7 +1662,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                         toggleStates.updateAll((key, _) => key == defaultLabel);
                         return GestureDetector(
                           onTap: () {
-                           // widget.updateDeviceMode(label);
+                            // widget.updateDeviceMode(label);
                             if (toggleStates[label] != true) {
                               _showChangeModeDialog(
                                 context,
@@ -1941,8 +1990,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               onConfirm: () async {
                 Navigator.of(context).pop();
 
-
-                if(id == "1"){
+                if (id == "1") {
                   String timePart = widget
                       .deviceData!
                       .appliances![0]
@@ -1952,21 +2000,11 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                       .substring(1); // "0005"
 
                   // Parse minutes and seconds
-                  int minutes = int.parse(
-                    timePart.substring(0, 2),
-                  ); // "00" → 0
-                  int seconds = int.parse(
-                    timePart.substring(2, 4),
-                  ); // "05" → 5
+                  int minutes = int.parse(timePart.substring(0, 2)); // "00" → 0
+                  int seconds = int.parse(timePart.substring(2, 4)); // "05" → 5
 
-                  buildAutoModePopup(
-                    context,
-                    updateAutoMode,
-                    minutes,
-                    seconds,
-                  );
-                }
-                else if (id == "3") {
+                  buildAutoModePopup(context, updateAutoMode, minutes, seconds);
+                } else if (id == "3") {
                   String timePart = widget
                       .deviceData!
                       .appliances![0]
@@ -2001,34 +2039,28 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   int hrs = int.parse(timePart.substring(0, 2)); // "00" → 0
                   int min = int.parse(timePart.substring(2, 4)); // "05" → 5
 
-                  buildCountDownPopup(context, updateCountDownMode, hrs, min, "a1cTmr");
-                }else if(id == "0" || id == "4")
-                  {
-                    RawDynamic request = RawDynamic(data: {type: id});
+                  buildCountDownPopup(
+                    context,
+                    updateCountDownMode,
+                    hrs,
+                    min,
+                    "a1cTmr",
+                  );
+                } else if (id == "0" || id == "4") {
+                  RawDynamic request = RawDynamic(data: {type: id});
 
-                    RawDynamic returnRequest = RawDynamic(
-                      data: {'type': type, 'id': id, 'label': label},
-                    );
+                  RawDynamic returnRequest = RawDynamic(
+                    data: {'type': type, 'id': id, 'label': label},
+                  );
 
-                    BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
-                      UpdateSharedScopeEvent(
-                        request,
-                        widget.deviceData!.id!,
-                        returnRequest,
-                      ),
-                    );
-                  }
-
-
-
-
-
-
-
-
-
-
-
+                  BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+                    UpdateSharedScopeEvent(
+                      request,
+                      widget.deviceData!.id!,
+                      returnRequest,
+                    ),
+                  );
+                }
               },
               onCancel: () {
                 Navigator.of(context).pop();
@@ -3233,7 +3265,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       BlocProvider.of<DeviceBloc>(
         deviceBlocContext!,
       ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
-
     }
 
     if (state is GetSyncLoadedState) {
@@ -3254,26 +3285,31 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
 
       if (state.returnResp.data['type'] == "ProtectionVal") {
-      widget.updateProtectionVal("z${motor1DryRunController.text}","z${motor1OverloadController.text}", "z${overVoltageController.text}", "z${underVoltageController.text}");
+        widget.updateProtectionVal(
+          "z${motor1DryRunController.text}",
+          "z${motor1OverloadController.text}",
+          "z${overVoltageController.text}",
+          "z${underVoltageController.text}",
+        );
 
-      deviceDetails!.appliances![0].a1![0].dryrunTh = "z${motor1DryRunController.text}";
-      deviceDetails!.appliances![0].a1![0].overloadTh = "z${motor1OverloadController.text}";
-      deviceDetails!.voltage!.hvTh ="z${overVoltageController.text}";
-      deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
+        deviceDetails!.appliances![0].a1![0].dryrunTh =
+            "z${motor1DryRunController.text}";
+        deviceDetails!.appliances![0].a1![0].overloadTh =
+            "z${motor1OverloadController.text}";
+        deviceDetails!.voltage!.hvTh = "z${overVoltageController.text}";
+        deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
 
         Fluttertoast.showToast(msg: "Protection Val Updated Successfully");
 
-
-      DeviceONOFF request = DeviceONOFF(
-        method: "getSync",
-        params: "preset",
-        persistent: false,
-        timeout: 5000,
-      );
-      BlocProvider.of<DeviceBloc>(
-        deviceBlocContext!,
-      ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
-
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params: "preset",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, deviceDetails!.id.toString()));
       }
     }
   }
@@ -3543,23 +3579,31 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].dryrunTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
+                        ? deviceDetails!.appliances![0].a1![0].dryrunTh!
+                            .replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 motor1OverloadController.text =
                     deviceDetails != null &&
                             deviceDetails!.appliances![0].a1![0].overloadTh !=
                                 null
-                        ? deviceDetails!.appliances![0].a1![0].overloadTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
+                        ? deviceDetails!.appliances![0].a1![0].overloadTh!
+                            .replaceAll(RegExp(r'z', caseSensitive: false), '')
                         : "";
                 underVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.lvTh != null
-                        ? deviceDetails!.voltage!.lvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
+                        ? deviceDetails!.voltage!.lvTh!.replaceAll(
+                          RegExp(r'z', caseSensitive: false),
+                          '',
+                        )
                         : "";
                 overVoltageController.text =
                     deviceDetails != null &&
                             deviceDetails!.voltage!.hvTh != null
-                        ? deviceDetails!.voltage!.hvTh!.replaceAll(RegExp(r'z', caseSensitive: false), '')
+                        ? deviceDetails!.voltage!.hvTh!.replaceAll(
+                          RegExp(r'z', caseSensitive: false),
+                          '',
+                        )
                         : "";
 
                 _showProtectionValDialog(context);
@@ -4894,8 +4938,10 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                                 "z${motor1DryRunController.text}",
                                             "a1ovl":
                                                 "z${motor1OverloadController.text}",
-                                            "hvTh": "z${overVoltageController.text}",
-                                            "lvTh": "z${underVoltageController.text}",
+                                            "hvTh":
+                                                "z${overVoltageController.text}",
+                                            "lvTh":
+                                                "z${underVoltageController.text}",
                                           },
                                         );
 

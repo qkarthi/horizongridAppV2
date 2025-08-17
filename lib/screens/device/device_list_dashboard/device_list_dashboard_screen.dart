@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
-import 'package:horizon_grid_app/bloc/device/device_event.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
@@ -15,6 +14,7 @@ import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
+
 import 'device_list_dashboard_screen_layouts.dart';
 
 class DeviceListDashboardScreen extends StatefulWidget {
@@ -140,119 +140,110 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
             ? true
             : brightness == Brightness.dark;
 
-    Future<void> callDeviceList() async {
-      BlocProvider.of<DeviceBloc>(deviceContext!).add(GetDeviceListEvent());
-    }
-
     return WillPopScope(
       onWillPop: () async {
         willPopScope();
         return false;
       },
       child: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: callDeviceList,
-          color: isDark ? Colors.white : CustomColors.primaryColor,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarBrightness: Brightness.light,
-              // systemNavigationBarColor: Colors.white,
-              statusBarColor:
-                  isDark
-                      ? CustomColors.primaryColor
-                      : CustomColors.darkPrimaryColor,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarBrightness: Brightness.light,
+            // systemNavigationBarColor: Colors.white,
+            statusBarColor:
+                isDark
+                    ? CustomColors.primaryColor
+                    : CustomColors.darkPrimaryColor,
+          ),
+          child: Scaffold(
+            key: _scaffoldState,
+            backgroundColor:
+                showLoading
+                    ? Colors.white
+                    : isDark
+                    ? CustomColors.primaryColor
+                    : Colors.white,
+            endDrawer: CustomDrawer(
+              email: email ?? "N/A",
+              isDark: themeChangeModeData,
             ),
-            child: Scaffold(
-              key: _scaffoldState,
-              backgroundColor:
-                  showLoading
-                      ? Colors.white
-                      : isDark
-                      ? CustomColors.primaryColor
-                      : Colors.white,
-              endDrawer: CustomDrawer(
-                email: email ?? "Test@gmail.com",
-                isDark: themeChangeModeData,
-              ),
-              endDrawerEnableOpenDragGesture: true,
-              drawerEdgeDragWidth: MediaQuery.of(context).size.width * 0.2,
-              appBar: PreferredSize(
-                preferredSize: const Size.fromHeight(60),
-                child: Container(
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color:
-                        isDark
-                            ? CustomColors.darkPrimaryColor
-                            : CustomColors.primaryColor,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(10),
-                      bottomRight: Radius.circular(10),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(),
-                      Row(
-                        children: [
-                          SizedBox(width: 10),
-                          Container(
-                            height: 15,
-                            width: 20,
-                            decoration: BoxDecoration(
-                              color:
-                                  socketConnected ? Colors.green : Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Align(
-                            alignment: Alignment.center,
-                            child: SvgPicture.asset(
-                              CustomImages.dashLogo,
-                              width: 170,
-                              height: 30,
-                              semanticsLabel: 'Dart Logo',
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16.0),
-                        child: InkWell(
-                          onTap: () {
-                            _scaffoldState.currentState?.openEndDrawer();
-                          },
-                          child: const Icon(
-                            Icons.menu_rounded,
-                            size: 30,
-                            // blendMode: BlendMode.src,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
+            endDrawerEnableOpenDragGesture: true,
+            drawerEdgeDragWidth: MediaQuery.of(context).size.width * 0.2,
+            appBar: PreferredSize(
+              preferredSize: const Size.fromHeight(60),
+              child: Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color:
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : CustomColors.primaryColor,
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(10),
+                    bottomRight: Radius.circular(10),
                   ),
                 ),
-              ),
-              body: Stack(
-                children: [
-                  screenType == ScreenTypeEnum.sm.index
-                      ? buildContentSmall()
-                      : (screenType == ScreenTypeEnum.md.index
-                          ? buildContentMedium()
-                          : buildContentLarge()),
-                  Container(
-                    color: isDark ? Colors.black : Colors.white,
-                    child: buildCircleProgressLoader(
-                      showLoading,
-                      _controller,
-                      isDark,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(),
+                    Row(
+                      children: [
+                        SizedBox(width: 10),
+                        Container(
+                          height: 15,
+                          width: 20,
+                          decoration: BoxDecoration(
+                            color: socketConnected ? Colors.green : Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Align(
+                          alignment: Alignment.center,
+                          child: SvgPicture.asset(
+                            CustomImages.dashLogo,
+                            width: 170,
+                            height: 30,
+                            semanticsLabel: 'Dart Logo',
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: InkWell(
+                        onTap: () {
+                          _scaffoldState.currentState?.openEndDrawer();
+                        },
+                        child: const Icon(
+                          Icons.menu_rounded,
+                          size: 30,
+                          // blendMode: BlendMode.src,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+            ),
+            body: Stack(
+              children: [
+                screenType == ScreenTypeEnum.sm.index
+                    ? buildContentSmall()
+                    : (screenType == ScreenTypeEnum.md.index
+                        ? buildContentMedium()
+                        : buildContentLarge()),
+                Container(
+                  color: isDark ? Colors.black : Colors.white,
+                  child: buildCircleProgressLoader(
+                    showLoading,
+                    _controller,
+                    isDark,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

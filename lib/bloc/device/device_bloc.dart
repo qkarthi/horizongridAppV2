@@ -17,6 +17,7 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<DeviceOfflineCheckEvent>(getDeviceOfflineCheck);
     on<DeviceEditEvent>(deviceEdit);
     on<SocketConnectionEvent>(socketConnectionStatus);
+    on<InternetConnectionEvent>(internetConnectionStatus);
     on<GetLogsEvent>(getDeviceLogs);
     on<UpdateSharedScopeEvent>(updateSharedScope);
     on<GetScheduleEvent>(getSchedules);
@@ -172,6 +173,15 @@ void socketConnectionStatus(
 ) {
   try {
     emit(SocketConnectionLoadedState(event.isConnected));
+  } catch (ex) {}
+}
+
+void internetConnectionStatus(
+    InternetConnectionEvent event,
+    Emitter<DeviceState> emit,
+    ) {
+  try {
+    emit(InternetConnectionLoadedState(event.isConnected));
   } catch (ex) {}
 }
 

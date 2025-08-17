@@ -21,7 +21,7 @@ class HttpService<T> {
 class APIWeb {
   Future<T> getDeviceList<T>(HttpService<T> resource) async {
     try {
-      bool isNetworkConnected = await checkNetwork();
+      bool isNetworkConnected = await checkNetworkConnect();
 
       if (isNetworkConnected) {
         var request = http.Request('GET', Uri.parse(resource.url!))
@@ -61,7 +61,7 @@ class APIWeb {
 
   Future<T> get<T>(HttpService<T> resource) async {
     try {
-      bool isNetworkConnected = await checkNetwork();
+      bool isNetworkConnected = await checkNetworkConnect();
 
       if (isNetworkConnected) {
         var request = http.Request('GET', Uri.parse(resource.url!))
@@ -105,7 +105,7 @@ class APIWeb {
 
   Future<T> post<T>(HttpService<T> resource) async {
     try {
-      bool isNetworkConnected = await checkNetwork();
+      bool isNetworkConnected = await checkNetworkConnect();
 
       if (isNetworkConnected) {
         var request = http.Request('POST', Uri.parse(resource.url!))

@@ -35,14 +35,13 @@ class ConnectionStatusSingleton {
   }
 
   void dispose() {
-    connectionChangeSubject.close();
+    //connectionChangeSubject.close();
   }
 
   // Check actual internet connectivity
   Future<bool> checkConnection() async {
     try {
       final result = await InternetAddress.lookup('google.com');
-      log(result.isEmpty.toString()+"Imter");
       hasConnection = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } on Exception catch (_) {
       hasConnection = false;
