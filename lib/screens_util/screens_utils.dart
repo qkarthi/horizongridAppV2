@@ -462,8 +462,9 @@ Widget deviceOfflineMsg(context) {
 
 class TurnOnOrOFFSuccess extends StatefulWidget {
   final bool motorTurn;
+  final String motorName;
 
-  const TurnOnOrOFFSuccess({super.key, required this.motorTurn});
+  const TurnOnOrOFFSuccess({super.key, required this.motorTurn, required this.motorName});
 
   @override
   State<TurnOnOrOFFSuccess> createState() => _TurnOnOrOFFSuccessState();

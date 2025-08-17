@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -88,7 +89,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   void initState() {
     deviceRunning = widget.deviceRunning;
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
-    
+
     deviceData = widget.deviceData;
     getThemeData();
     checkNetworkAndFetchAPIFunction();
@@ -97,7 +98,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   void checkNetworkAndFetchAPIFunction() async {
-
     try {
       //_deviceBloc is Used as context stored variable in case of app goes on background
       DeviceONOFF request = DeviceONOFF(
@@ -107,31 +107,139 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         timeout: 5000,
       );
 
-      _deviceBloc.add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
-    if (!internetConnected) {
-      connectivity.connectionChangeSubject.listen((event) {
-        //Updating internet status
+      _deviceBloc.add(
+        DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()),
+      );
+      if (!internetConnected) {
+        connectivity.connectionChangeSubject.listen((event) {
+          //Updating internet status
           _deviceBloc.add(InternetConnectionEvent(event));
 
           if (event) {
             _deviceBloc.add(GetDeviceListEvent());
           }
-      });
-    } else {
-      _deviceBloc.add(InternetConnectionEvent(true));
-      _deviceBloc.add(GetDeviceListEvent());
-    }
-    }catch(ex){}
+        });
+      } else {
+        _deviceBloc.add(InternetConnectionEvent(true));
+        _deviceBloc.add(GetDeviceListEvent());
+      }
+    } catch (ex) {}
   }
 
-  //To show current device running status when tab swicthed
+  //Parent Socket
+  void listenWebSocket() async {
+    Map<String, dynamic> data = {
+      deviceData!.id!: {
+        "TIME_SERIES": [
+          "j",
+          "a",
+          "b",
+          "c",
+          "f",
+          "e",
+          "d",
+          // "a1st",
+          // "volr",
+          // "voly",
+          // "volb",
+          // "curb",
+          // "cury",
+          // "curr",
+        ],
+      },
+    };
+    var socket = WebsocketPool.getInstance(deviceData!.id!, data);
+    socket.initialize();
+
+    socket.websocketSubject.listen((event) {
+      log(event+"parentWebsocket");
+        BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
+        if (socket.isConnected()) {
+          WebSocketResponse response = WebSocketResponse.fromJson(
+            jsonDecode(event),
+          );
+          if (response.update != null && response.update!.isNotEmpty) {
+            if (response.update![0].entityId!.id == widget.deviceData!.id!) {
+              handleWebSocketResponse(response);
+            }
+          }
+      }
+    });
+
+    socket!.websocketErrorSubject.listen((event) {
+      if (mounted) {
+        BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(false));
+        Fluttertoast.showToast(msg: event.toString());
+      }
+    });
+  }
+
+  //Handling received response from socket
+  handleWebSocketResponse(WebSocketResponse res) async {
+    if (res.update != null && res.update!.isNotEmpty) {
+      for (var socketElement in res.update!) {
+        if (socketElement.entityId!.id == widget.deviceData!.id) {
+          if (((socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a1st != null &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! == "0"))) {
+            if (mounted) {
+              setDeviceRunningStatus(false);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) => TurnOnOrOFFSuccess(
+                        motorTurn: false,
+                        motorName: deviceData!.name!,
+                      ),
+                ),
+              );
+            }
+          }
+          if (((socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a1st != null &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
+              (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES!.a2st != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
+                  socketElement.latest!.tIMESERIES!.a2st!.value! == "1"))) {
+            if (mounted) {
+              setDeviceRunningStatus(true);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) => TurnOnOrOFFSuccess(
+                        motorTurn: true,
+                        motorName: deviceData!.name!,
+                      ),
+                ),
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+
+  //To show current device running status when tab switched
   setDeviceRunningStatus(bool status) {
     setState(() {
       deviceRunning = status;
     });
   }
 
-  //To Show Update deviceData of current and voltage etc when tab are switchd
+  //To Show Update deviceData of current and voltage etc when tab are switched
   setDeviceDetails(details) {
     setState(() {
       deviceData = details;
@@ -195,7 +303,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
   // API Fetch to get device offline status
   getThemeData() async {
-       //Mounted checked after app goes on background
+    //Mounted checked after app goes on background
 
     final preferenceHelper = PreferenceHelper();
     final themeMode = await preferenceHelper.getString(
@@ -254,6 +362,9 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     if (state is GetDeviceOfflineCheckLoadedState) {
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
+        if(deviceOnline!){
+          listenWebSocket();
+        }
       });
 
       BlocProvider.of<DeviceBloc>(
@@ -464,28 +575,28 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     vb = deviceData!.voltage!.b;
     vy = deviceData!.voltage!.y;
 
-    Map<String, dynamic> data = {
-      deviceData!.id!: {
-        "TIME_SERIES": [
-          "j",
-          "a",
-          "b",
-          "c",
-          "f",
-          "e",
-          "d",
-          // "a1st",
-          // "volr",
-          // "voly",
-          // "volb",
-          // "curb",
-          // "cury",
-          // "curr",
-        ],
-      },
-    };
-    socket = WebsocketPool.getInstance(deviceData!.id!, data);
-    socket!.initialize();
+    // Map<String, dynamic> data = {
+    //   deviceData!.id!: {
+    //     "TIME_SERIES": [
+    //       "j",
+    //       "a",
+    //       "b",
+    //       "c",
+    //       "f",
+    //       "e",
+    //       "d",
+    //       // "a1st",
+    //       // "volr",
+    //       // "voly",
+    //       // "volb",
+    //       // "curb",
+    //       // "cury",
+    //       // "curr",
+    //     ],
+    //   },
+    // };
+    socket = WebsocketPool.getInstance(deviceData!.id!, {});
+    //socket!.initialize();
 
     socket!.websocketSubject.listen((event) {
       if (mounted) {
@@ -991,7 +1102,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => TurnOnOrOFFSuccess(motorTurn: false),
+                builder:
+                    (context) => TurnOnOrOFFSuccess(
+                      motorTurn: false,
+                      motorName: deviceData!.name!,
+                    ),
               ),
             );
           }
@@ -1034,7 +1149,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => TurnOnOrOFFSuccess(motorTurn: true),
+                builder:
+                    (context) => TurnOnOrOFFSuccess(
+                      motorTurn: true,
+                      motorName: deviceData!.name!,
+                    ),
               ),
             );
           }

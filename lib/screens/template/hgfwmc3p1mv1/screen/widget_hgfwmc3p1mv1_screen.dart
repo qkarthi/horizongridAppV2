@@ -863,7 +863,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => TurnOnOrOFFSuccess(motorTurn: true),
+                  builder: (context) => TurnOnOrOFFSuccess(motorTurn: true,motorName: deviceData!.name!,),
                 ),
               );
             }
@@ -909,7 +909,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => TurnOnOrOFFSuccess(motorTurn: false),
+                builder: (context) => TurnOnOrOFFSuccess(motorTurn: false,motorName: deviceData!.name!,),
               ),
             );
           }
