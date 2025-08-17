@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -101,12 +103,14 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       ).add(ShowDeviceAuthLoaderEvent(false));
       Fluttertoast.showToast(msg: "Schedule Updated Successfully");
 
+      log(state.returnResp.data['type']);
+
       RawDynamic request = RawDynamic(data: {'id': deviceId});
       BlocProvider.of<DeviceBloc>(context).add(GetScheduleEvent(request));
 
       DeviceONOFF requestSync = DeviceONOFF(
         method: "getSync",
-        params: "scheduler",
+        params: "“sch”:{“${state.returnResp.data['type']}”}",
         persistent: false,
         timeout: 5000,
       );

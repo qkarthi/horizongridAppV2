@@ -1430,7 +1430,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               state.returnResp.data['id'] == "0"
                   ? "a1ops"
                   : state.returnResp.data['id'] == "4"
-                  ? "scheduler"
+                  ? "a1ops"
                   : "mode",
           persistent: false,
           timeout: 5000,
