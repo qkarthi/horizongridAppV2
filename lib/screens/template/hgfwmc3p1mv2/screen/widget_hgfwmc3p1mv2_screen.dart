@@ -1571,13 +1571,13 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cyc") {
         setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "3";
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "2";
           toggleStates.updateAll((key, _) => key == "Auto On");
 
           widget.deviceData!.appliances![0].a1![0].mode!.cyclic =
               state.returnResp.data['id'];
         });
-        widget.updateApplianceMode("a1ops", "3");
+        widget.updateApplianceMode("a1ops", "2");
 
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
@@ -1592,13 +1592,13 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
       } else if (state.returnResp.data['type'] == "a1cTmr") {
         setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "2";
+          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "3";
           toggleStates.updateAll((key, _) => key == "Auto On");
 
           widget.deviceData!.appliances![0].a1![0].mode!.countdown =
               state.returnResp.data['id'];
         });
-        widget.updateApplianceMode("a1ops", "2");
+        widget.updateApplianceMode("a1ops", "3");
 
         widget.updateModeVal("a1cTmr", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Count Down updated successfully");
@@ -1655,8 +1655,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   final List<Map<String, dynamic>> options = [
     {'label': 'Normal', 'id': '0', 'icon': Icons.indeterminate_check_box_sharp},
     {'label': 'Auto On', 'id': '1', 'icon': Icons.auto_mode},
-    {'label': 'Cyclic Timer', 'id': '3', 'icon': Icons.loop},
-    {'label': 'Count Down', 'id': '2', 'icon': Icons.timer},
+    {'label': 'Cyclic Timer', 'id': '2', 'icon': Icons.loop},
+    {'label': 'Count Down', 'id': '3', 'icon': Icons.timer},
     {'label': 'Schedule', 'id': '4', 'icon': Icons.calendar_today},
   ];
 
@@ -1676,7 +1676,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
   updateCyclicMode(onHrs, onMin, offHrs, offMin) {
     RawDynamic request = RawDynamic(
-      data: {"a1cyc": "z$onHrs$onMin$offHrs$offMin", "a1ops": "3"},
+      data: {"a1cyc": "z$onHrs$onMin$offHrs$offMin", "a1ops": "2"},
     );
 
     RawDynamic returnRequest = RawDynamic(
@@ -1689,7 +1689,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   }
 
   updateCountDownMode(hrs, min, type) {
-    RawDynamic request = RawDynamic(data: {type: "z$hrs$min", "a1ops": "2"});
+    RawDynamic request = RawDynamic(data: {type: "z$hrs$min", "a1ops": "3"});
 
     RawDynamic returnRequest = RawDynamic(
       data: {'type': type, 'id': "z$hrs$min"},
@@ -1762,9 +1762,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                                 ? "Normal"
                                 : operationId == "1"
                                 ? "Auto On"
-                                : operationId == "3"
-                                ? "Cyclic Timer"
                                 : operationId == "2"
+                                ? "Cyclic Timer"
+                                : operationId == "3"
                                 ? "Count Down"
                                 : operationId == "4"
                                 ? "Schedule"
@@ -2028,7 +2028,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
             if (validSchedulerMap!.isNotEmpty &&
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
-                    "3"))
+                    "2"))
               Column(
                 children: [
                   Center(
@@ -2051,7 +2051,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
             if (validSchedulerMap!.isNotEmpty &&
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
-                    "2"))
+                    "3"))
               Column(
                 children: [
                   Center(
@@ -2115,7 +2115,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   int seconds = int.parse(timePart.substring(2, 4)); // "05" → 5
 
                   buildAutoModePopup(context, updateAutoMode, minutes, seconds);
-                } else if (id == "3") {
+                } else if (id == "2") {
                   String timePart = widget
                       .deviceData!
                       .appliances![0]
@@ -2137,7 +2137,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                     offHr,
                     offMin,
                   );
-                } else if (id == "2") {
+                } else if (id == "3") {
                   String timePart = widget
                       .deviceData!
                       .appliances![0]
