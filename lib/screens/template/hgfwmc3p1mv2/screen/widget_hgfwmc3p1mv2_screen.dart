@@ -87,8 +87,11 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   @override
   void initState() {
     deviceRunning = widget.deviceRunning;
+    _deviceBloc = BlocProvider.of<DeviceBloc>(context);
+    
     deviceData = widget.deviceData;
     getThemeData();
+    checkNetworkAndFetchAPIFunction();
     handleAppCycleState();
     super.initState();
   }
@@ -104,21 +107,22 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     );
 
     _deviceBloc.add(DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()));
+    try {
+
     if (!internetConnected) {
       connectivity.connectionChangeSubject.listen((event) {
-        //Updating internet connected
-        try {
+        //Updating internet status
           _deviceBloc.add(InternetConnectionEvent(event));
 
           if (event) {
             _deviceBloc.add(GetDeviceListEvent());
           }
-        }catch(ex){}
       });
     } else {
       _deviceBloc.add(InternetConnectionEvent(true));
       _deviceBloc.add(GetDeviceListEvent());
     }
+    }catch(ex){}
   }
 
   //To show current device running status when tab swicthed
@@ -219,22 +223,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       },
       builder: (context, DeviceState state) {
         deviceBlocContext = context;
-        return RefreshIndicator(
-          onRefresh: () async {
-            checkNetworkAndFetchAPIFunction();
-          },
-          child: ListView(
-            children: [
-              internetConnected
-                  ? deviceOnline != null
-                      ? deviceOnline!
-                          ? buildDeviceDetailsTab()
-                          : deviceOfflineMsg(context)
-                      : Container()
-                  : internetConnectError(context),
-            ],
-          ),
-        );
+        return internetConnected
+            ? deviceOnline != null
+                ? deviceOnline!
+                    ? buildDeviceDetailsTab()
+                    : deviceOfflineMsg(context)
+                : Container()
+            : internetConnectError(context);
       },
     );
   }
@@ -269,100 +264,98 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   Widget buildDeviceDetailsTab() {
-    return Expanded(
-      child: Container(
-        color: isDark ? CustomColors.primaryColor : Colors.white,
-        margin: EdgeInsets.only(top: 15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
-              child: Center(
-                child: Text(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  deviceData != null && deviceData!.name != null
-                      ? deviceData!.name!.capitalize()
-                      : "-",
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
+    return Container(
+      color: isDark ? CustomColors.primaryColor : Colors.white,
+      margin: EdgeInsets.only(top: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
+            child: Center(
+              child: Text(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                deviceData != null && deviceData!.name != null
+                    ? deviceData!.name!.capitalize()
+                    : "-",
+                style: TextStyle(
+                  fontFamily: AppConstants.poppinsFamily,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                  color: isDark ? Colors.white : Colors.black,
                 ),
               ),
             ),
-            SizedBox(height: 10),
-            Padding(
+          ),
+          SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 10, right: 10),
+            child: Container(
               padding: const EdgeInsets.only(left: 10, right: 10),
-              child: Container(
-                padding: const EdgeInsets.only(left: 10, right: 10),
-                height: 50,
-                decoration: BoxDecoration(
-                  color:
-                      isDark
-                          ? CustomColors.darkPrimaryColor
-                          : CustomColors.containerBG,
-                  borderRadius: const BorderRadius.all(Radius.circular(50)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark ? Colors.transparent : Colors.grey.shade300,
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    buildTabTitle(
-                      title: "Control",
-                      index: 0,
-                      selectedIndex: selectedIndex,
-                      isDark: isDark,
-                      onPress: () {
-                        tabChange(0);
-                      },
-                    ),
-                    const SizedBox(width: 5),
-                    buildTabTitle(
-                      title: "Mode",
-                      index: 1,
-                      selectedIndex: selectedIndex,
-                      isDark: isDark,
-                      onPress: () {
-                        tabChange(1);
-                      },
-                    ),
-                    const SizedBox(width: 5),
-                    buildTabTitle(
-                      title: "Settings",
-                      index: 2,
-                      selectedIndex: selectedIndex,
-                      isDark: isDark,
-                      onPress: () {
-                        tabChange(2);
-                      },
-                    ),
-                  ],
-                ),
+              height: 50,
+              decoration: BoxDecoration(
+                color:
+                    isDark
+                        ? CustomColors.darkPrimaryColor
+                        : CustomColors.containerBG,
+                borderRadius: const BorderRadius.all(Radius.circular(50)),
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark ? Colors.transparent : Colors.grey.shade300,
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  buildTabTitle(
+                    title: "Control",
+                    index: 0,
+                    selectedIndex: selectedIndex,
+                    isDark: isDark,
+                    onPress: () {
+                      tabChange(0);
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  buildTabTitle(
+                    title: "Mode",
+                    index: 1,
+                    selectedIndex: selectedIndex,
+                    isDark: isDark,
+                    onPress: () {
+                      tabChange(1);
+                    },
+                  ),
+                  const SizedBox(width: 5),
+                  buildTabTitle(
+                    title: "Settings",
+                    index: 2,
+                    selectedIndex: selectedIndex,
+                    isDark: isDark,
+                    onPress: () {
+                      tabChange(2);
+                    },
+                  ),
+                ],
               ),
             ),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                allowImplicitScrolling: false,
-                onPageChanged: (int value) {
-                  setState(() {
-                    tabChange(value);
-                  });
-                },
-                children: [buildTabControl(), buildTabMode(), buildTabSettings()],
-              ),
+          ),
+          Expanded(
+            child: PageView(
+              controller: _controller,
+              allowImplicitScrolling: false,
+              onPageChanged: (int value) {
+                setState(() {
+                  tabChange(value);
+                });
+              },
+              children: [buildTabControl(), buildTabMode(), buildTabSettings()],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

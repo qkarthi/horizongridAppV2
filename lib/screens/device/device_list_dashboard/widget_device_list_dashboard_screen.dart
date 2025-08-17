@@ -110,7 +110,7 @@ class _WidgetDeviceListDashboardScreenState
   void initState() {
     //Storing device bloc context
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
-
+    internetConnected=null;
     connectivity.initialize(); //
     getThemeData();
     handleAppCycleState();
@@ -1604,22 +1604,24 @@ class _WidgetDeviceListDashboardScreenState
 
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
+    try {
+
     if (internetConnected == null) {
       connectivity.connectionChangeSubject.listen((event) {
         //Updating internet connected
-        try {
           _deviceBloc.add(InternetConnectionEvent(event));
 
           if (event) {
             //Used context stored variable in case of app goes on background
             _deviceBloc.add(GetDeviceListEvent());
           }
-        }catch(ex){}
       });
     } else {
       _deviceBloc.add(InternetConnectionEvent(true));
       _deviceBloc.add(GetDeviceListEvent());
     }
+    }catch(ex){}
+
   }
 
   //Websockets
