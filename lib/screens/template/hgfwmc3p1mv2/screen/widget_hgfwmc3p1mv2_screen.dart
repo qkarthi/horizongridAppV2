@@ -1427,9 +1427,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
           params:
-              state.returnResp.data['id'] == 0
+              state.returnResp.data['id'] == "0"
                   ? "a1ops"
-                  : state.returnResp.data['id'] == 4
+                  : state.returnResp.data['id'] == "4"
                   ? "scheduler"
                   : "mode",
           persistent: false,
