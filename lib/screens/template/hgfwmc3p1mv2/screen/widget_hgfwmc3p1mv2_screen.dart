@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +20,7 @@ import 'package:horizon_grid_app/screens/template/model/scheduler_response.dart'
 import 'package:horizon_grid_app/screens_util/screens_utils.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
@@ -152,7 +152,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     socket.initialize();
 
     socket.websocketSubject.listen((event) {
-      log(event+"parentWebsocket");
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
         if (socket.isConnected()) {
           WebSocketResponse response = WebSocketResponse.fromJson(
@@ -166,7 +165,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       }
     });
 
-    socket!.websocketErrorSubject.listen((event) {
+    socket.websocketErrorSubject.listen((event) {
       if (mounted) {
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(false));
         Fluttertoast.showToast(msg: event.toString());
@@ -977,6 +976,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   String themeChangeModeData = "3";
   DeviceHGWC3P1MV2? deviceData;
 
+  //Bloc Context
+  BuildContext? blocContext;
+
   final player = AudioPlayer();
   Current? current;
   String? cr;
@@ -1217,6 +1219,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         _listenOnOff(context, state);
       },
       builder: (context, DeviceState state) {
+        blocContext=context;
         return Column(
           spacing: 20,
           children: [currentBuilder(), motorDetails(context)],
@@ -1254,9 +1257,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () async {
                   if (onTimer != null) onTimer!.cancel();
-
                   if (offTimer != null) offTimer!.cancel();
-                  motorONOFF(turnOnMotor: true, buildContext: buildContext);
+                  if( deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.auto.index.toString() ||
+                      deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.cyclic.index.toString()){
+                    setMode(turnOnMotor: true, buildContext: buildContext);
+                  }
+                  else {
+                    motorONOFF(turnOnMotor: true, buildContext: buildContext);
+                  }
                 },
                 child: Column(
                   children: [
@@ -1276,7 +1284,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
                   if (offTimer != null) offTimer!.cancel();
 
-                  motorONOFF(turnOnMotor: false, buildContext: buildContext);
+                  if( deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.auto.index.toString() ||
+                      deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.cyclic.index.toString()){
+                    setMode(turnOnMotor: false, buildContext: buildContext);
+                  }
+                  else {
+                    motorONOFF(turnOnMotor: false, buildContext: buildContext);
+                  }
                 },
                 child: Column(
                   children: [
@@ -1402,6 +1416,50 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             "Unable to operate motor. Check if sufficient water or voltage or current are available",
       );
     }
+  }
+
+  setMode({bool? turnOnMotor, BuildContext? buildContext}) {
+    showDialog(
+      context: buildContext!,
+      barrierDismissible: false,
+      builder:
+          (context) => buildDialog(
+        context,
+        icon:Icons.mode_edit_outlined ,
+        iconColor:Colors.green ,
+        title: turnOnMotor! ?"Motor ON":"Motor Off",
+        message: '"Would you like to change the mode while the motor is ${turnOnMotor ? "ON" : "OFF"}',
+        confirmText: turnOnMotor ? 'Start' : "Yes",
+        cancelText: 'Keep ${turnOnMotor ? "Off" : "On"}',
+
+        onConfirm: (){
+          RawDynamic request = RawDynamic(data: {"a1ops": "0"});
+
+          RawDynamic returnRequest = RawDynamic(
+            data: {'type': "a1ops", 'id': "0", 'label': "Normal"},
+          );
+
+          BlocProvider.of<DeviceBloc>(blocContext!).add(
+            UpdateSharedScopeEvent(
+              request,
+              widget.deviceData!.id!,
+              returnRequest,
+            ),
+          );
+
+          motorONOFF(turnOnMotor: turnOnMotor,buildContext: context);
+        },
+        onCancel: () {
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Motor remains ${!turnOnMotor ? "ON" : "OFF"}'),
+              duration: Duration(milliseconds: 750),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget currentBuilder() {
