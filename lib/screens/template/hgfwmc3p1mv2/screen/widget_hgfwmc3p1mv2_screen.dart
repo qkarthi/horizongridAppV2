@@ -341,6 +341,35 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   listenerDevice(context, state) {
+
+
+    if (state is UpdateSharedScopeLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+      if (state.returnResp.data['type'] == "a1ops") {
+
+        updateApplianceMode("a1ops", state.returnResp.data['id']);
+        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+
+        DeviceONOFF request = DeviceONOFF(
+          method: "getSync",
+          params:
+          state.returnResp.data['id'] == "0"
+              ? "a1ops"
+              : state.returnResp.data['id'] == "4"
+              ? "a1ops"
+              : "mode",
+          persistent: false,
+          timeout: 5000,
+        );
+        BlocProvider.of<DeviceBloc>(
+          deviceBlocContext!,
+        ).add(DeviceSyncEvent(request, widget.deviceData!.id.toString()));
+      }
+    }
+
+
     //Internet State
     if (state is InternetConnectionLoadedState) {
       internetConnected = state.isConnected;
@@ -618,7 +647,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
     socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
-        socketConnected = socket!.isConnected() ?? false;
+        socketConnected = socket!.isConnected();
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -1448,6 +1477,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           );
 
           motorONOFF(turnOnMotor: turnOnMotor,buildContext: context);
+          setState(() {
+            widget
+                .deviceData!
+                .appliances![0]
+                .a1![0]
+                .mode!
+                .opearation="0";
+          });
         },
         onCancel: () {
           Navigator.of(context).pop();
