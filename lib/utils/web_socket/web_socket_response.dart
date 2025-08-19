@@ -196,8 +196,8 @@ class TIMESERIES {
     data['f'] = curb != null ? this.curb!.toJson() : null;
     data['d'] = curr != null ? this.curr!.toJson() : null;
     data['e'] = cury != null ? this.cury!.toJson() : null;
-    data['gh'] = curd != null ? this.curd!.toJson() : null;
-    data['cure'] = cure != null ? this.cure!.toJson() : null;
+    data['g'] = curd != null ? this.curd!.toJson() : null;
+    data['h'] = cure != null ? this.cure!.toJson() : null;
     data['i'] = curf != null ? this.curf!.toJson() : null;
     return data;
   }
