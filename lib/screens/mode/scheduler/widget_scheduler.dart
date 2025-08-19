@@ -249,7 +249,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
         DeviceONOFF requestSync = DeviceONOFF(
           method: "getSync",
-          params: "“sch”:{“$index”}",
+          params: "sch_$index",
           persistent: false,
           timeout: 5000,
         );
@@ -265,7 +265,7 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
 
         DeviceONOFF requestSync = DeviceONOFF(
           method: "getSync",
-          params: "“sch”:{“$index”}",
+          params: "sch_$index",
           persistent: false,
           timeout: 5000,
         );

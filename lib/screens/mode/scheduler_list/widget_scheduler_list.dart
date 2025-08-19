@@ -110,7 +110,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
 
       DeviceONOFF requestSync = DeviceONOFF(
         method: "getSync",
-        params: "“sch”:{“${state.returnResp.data['type']}”}",
+        params: "sch_${state.returnResp.data['type']}",
         persistent: false,
         timeout: 5000,
       );
