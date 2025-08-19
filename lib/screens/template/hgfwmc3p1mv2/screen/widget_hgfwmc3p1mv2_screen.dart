@@ -1260,7 +1260,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   if (offTimer != null) offTimer!.cancel();
                   if( deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.auto.index.toString() ||
                       deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.cyclic.index.toString()){
-                    setMode(turnOnMotor: true, buildContext: buildContext);
+                    resetMode(turnOnMotor: true, buildContext: buildContext);
                   }
                   else {
                     motorONOFF(turnOnMotor: true, buildContext: buildContext);
@@ -1286,7 +1286,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
                   if( deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.auto.index.toString() ||
                       deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.cyclic.index.toString()){
-                    setMode(turnOnMotor: false, buildContext: buildContext);
+                    resetMode(turnOnMotor: false, buildContext: buildContext);
                   }
                   else {
                     motorONOFF(turnOnMotor: false, buildContext: buildContext);
@@ -1418,7 +1418,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     }
   }
 
-  setMode({bool? turnOnMotor, BuildContext? buildContext}) {
+  resetMode({bool? turnOnMotor, BuildContext? buildContext}) {
     showDialog(
       context: buildContext!,
       barrierDismissible: false,
