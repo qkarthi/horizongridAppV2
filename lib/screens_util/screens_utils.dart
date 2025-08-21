@@ -3,6 +3,31 @@ import 'package:flutter_svg/svg.dart';
 import 'package:gif/gif.dart' show Autostart, Gif, GifController;
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:toastification/toastification.dart';
+
+
+//Success POPUP
+successToast(String success){
+ return toastification.show(
+type: ToastificationType.success,
+    showIcon: true,
+    autoCloseDuration: const Duration(seconds: 5),
+    description: Text(success,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
+  );
+}
+
+
+errorToast(String error){
+  return toastification.show(
+    type: ToastificationType.error,
+    showIcon: true,
+    autoCloseDuration: const Duration(seconds: 5),
+    description: Text(error,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
+  );
+}
+
+
+
 
 //Device Text
 Widget motorStatusText({bool? deviceRunning}) {

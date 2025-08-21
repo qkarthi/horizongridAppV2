@@ -153,16 +153,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
     socket.websocketSubject.listen((event) {
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
-        if (socket.isConnected()) {
+
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
           if (response.update != null && response.update!.isNotEmpty) {
-            if (response.update![0].entityId!.id == widget.deviceData!.id!) {
               handleWebSocketResponse(response);
-            }
           }
-      }
     });
 
     socket.websocketErrorSubject.listen((event) {
@@ -175,56 +172,37 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
   //Handling received response from socket
   handleWebSocketResponse(WebSocketResponse res) async {
-    if (res.update != null && res.update!.isNotEmpty) {
-      for (var socketElement in res.update!) {
-        if (socketElement.entityId!.id == widget.deviceData!.id) {
-          if (((socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a1st != null &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value != null &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2st != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value! == "0"))) {
-            if (mounted) {
+    if(selectedIndex != 0) {
+      if (res.update != null && res.update!.isNotEmpty) {
+        for (var socketElement in res.update!) {
+
+            if (((socketElement.latest != null &&
+                socketElement.latest!.tIMESERIES!.a1st != null &&
+                socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
+                socketElement.latest!.tIMESERIES!.a1st!.value! == "0") ||
+                (socketElement.latest != null &&
+                    socketElement.latest!.tIMESERIES!.a2st != null &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value! == "0"))) {
               setDeviceRunningStatus(false);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => TurnOnOrOFFSuccess(
-                        motorTurn: false,
-                        motorName: deviceData!.name!,
-                      ),
-                ),
-              );
+              errorToast("${widget.deviceData!.name!}Motor Stopped" );
+
             }
-          }
-          if (((socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a1st != null &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value != null &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
-              (socketElement.latest != null &&
-                  socketElement.latest!.tIMESERIES!.a2st != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value != null &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
-                  socketElement.latest!.tIMESERIES!.a2st!.value! == "1"))) {
-            if (mounted) {
+            if (((socketElement.latest != null &&
+                socketElement.latest!.tIMESERIES!.a1st != null &&
+                socketElement.latest!.tIMESERIES!.a1st!.value != null &&
+                socketElement.latest!.tIMESERIES!.a1st!.value!.isNotEmpty &&
+                socketElement.latest!.tIMESERIES!.a1st!.value! == "1") ||
+                (socketElement.latest != null &&
+                    socketElement.latest!.tIMESERIES!.a2st != null &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value != null &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
+                    socketElement.latest!.tIMESERIES!.a2st!.value! == "1"))) {
               setDeviceRunningStatus(true);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => TurnOnOrOFFSuccess(
-                        motorTurn: true,
-                        motorName: deviceData!.name!,
-                      ),
-                ),
-              );
-            }
+              successToast("${widget.deviceData!.name!}Motor Running" );
+
           }
         }
       }
@@ -1405,9 +1383,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
               await Future.delayed(Duration(seconds: 1), () {});
 
+              setState(() {
+
               turnOnMotor
                   ? onTimer = Timer(Duration(seconds: 20), () {
-                    if (onTimer!.isActive) {
+                    onTimer!.cancel();
                       BlocProvider.of<DeviceBloc>(
                         widget.blocContext,
                       ).add(ShowDeviceAuthLoaderEvent(false));
@@ -1415,10 +1395,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         msg:
                             "Something went wrong with device , please try again after 15 mins",
                       );
-                    }
                   })
                   : offTimer = Timer(Duration(seconds: 20), () {
-                    if (offTimer!.isActive) {
+                offTimer!.cancel();
                       BlocProvider.of<DeviceBloc>(
                         widget.blocContext,
                       ).add(ShowDeviceAuthLoaderEvent(false));
@@ -1426,8 +1405,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         msg:
                             "Something went wrong with device , please try again after 15 mins",
                       );
-                    }
                   });
+              });
+
               BlocProvider.of<DeviceBloc>(
                 widget.blocContext,
               ).add(DeviceONOFFEvent(request, widget.deviceData!.id!));
@@ -1462,19 +1442,19 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         cancelText: 'Keep ${turnOnMotor ? "Off" : "On"}',
 
         onConfirm: (){
-          RawDynamic request = RawDynamic(data: {"a1ops": "0"});
-
-          RawDynamic returnRequest = RawDynamic(
-            data: {'type': "a1ops", 'id': "0", 'label': "Normal"},
-          );
-
-          BlocProvider.of<DeviceBloc>(blocContext!).add(
-            UpdateSharedScopeEvent(
-              request,
-              widget.deviceData!.id!,
-              returnRequest,
-            ),
-          );
+          // RawDynamic request = RawDynamic(data: {"a1ops": "0"});
+          //
+          // RawDynamic returnRequest = RawDynamic(
+          //   data: {'type': "a1ops", 'id': "0", 'label': "Normal"},
+          // );
+          //
+          // BlocProvider.of<DeviceBloc>(blocContext!).add(
+          //   UpdateSharedScopeEvent(
+          //     request,
+          //     widget.deviceData!.id!,
+          //     returnRequest,
+          //   ),
+          // );
 
           motorONOFF(turnOnMotor: turnOnMotor,buildContext: context);
           setState(() {
@@ -3641,7 +3621,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 height: 140,
                                 child: SleekCircularSlider(
                                   min: 0,
-                                  max: 100,
+                                  max: 150  ,
                                   initialValue:
                                       double.tryParse(
                                         "${deviceDetails!.rssi}",

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
-import 'package:horizon_grid_app/utils/custom_routes.dart';
+
+import 'package:horizon_grid_app/utils/custom_routes.dart';import 'package:toastification/toastification.dart' show ToastificationWrapper;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,25 +24,27 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'Horizon Grid App',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        brightness: Brightness.light,
-        // Define light theme colors
-        drawerTheme: DrawerThemeData(backgroundColor: Colors.white),
-      ),
-      darkTheme: ThemeData.dark().copyWith(
-        // Define dark theme colors
-        drawerTheme: DrawerThemeData(
-          backgroundColor: CustomColors.primaryColor,
+    return ToastificationWrapper(
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        title: 'Horizon Grid App',
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          brightness: Brightness.light,
+          // Define light theme colors
+          drawerTheme: DrawerThemeData(backgroundColor: Colors.white),
         ),
+        darkTheme: ThemeData.dark().copyWith(
+          // Define dark theme colors
+          drawerTheme: DrawerThemeData(
+            backgroundColor: CustomColors.primaryColor,
+          ),
+        ),
+        // Provide dark theme.
+        themeMode: ThemeMode.system,
+      
+        routerConfig: CustomRouter().router,
       ),
-      // Provide dark theme.
-      themeMode: ThemeMode.system,
-
-      routerConfig: CustomRouter().router,
     );
   }
 }

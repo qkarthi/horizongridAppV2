@@ -188,8 +188,8 @@ class TIMESERIES {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     // data['a1sta'] = a1sta != null ? this.a1sta!.toJson() : null;
     // data['a2sta'] = a2sta != null ? this.a2sta!.toJson() : null;
-    data['j'] = a2sta != null ? this.a1st!.toJson() : null;
-    data['i'] = a2sta != null ? this.a2st!.toJson() : null;
+    data['j'] = a1st != null ? this.a1st!.toJson() : null;
+    data['i'] = a2st != null ? this.a2st!.toJson() : null;
     data['c'] = volb != null ? this.volb!.toJson() : null;
     data['b'] = voly != null ? this.voly!.toJson() : null;
     data['a'] = volr != null ? this.volr!.toJson() : null;

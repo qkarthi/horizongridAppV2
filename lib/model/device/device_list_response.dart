@@ -68,7 +68,7 @@ class DeviceDetailsListModel {
   int? lastDisconnected;
   Voltage? voltage;
   Current? current;
-  List<Appliances>? appliances;
+  List< Appliances>? appliances;
   String? info;
   String? hwVersion;
   String? led;
