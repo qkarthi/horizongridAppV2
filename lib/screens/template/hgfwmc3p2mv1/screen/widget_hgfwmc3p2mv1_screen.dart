@@ -5210,6 +5210,13 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 return 'Overload current must not exceed 25.0A';
                               }
 
+                              // Compare with Dry Run
+                              final dryRunValue = double.tryParse(motor1DryRunController.text);
+                              if (dryRunValue != null && number <= dryRunValue) {
+                                return 'Overload must be greater than Dry Run (${dryRunValue.toStringAsFixed(1)}A)';
+                              }
+
+
                               return null;
                             },
                           ),
@@ -5453,6 +5460,13 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               if (number > 25.0) {
                                 return 'Overload current must not exceed 25.0A';
                               }
+
+                              // Compare with Dry Run
+                              final dryRunValue = double.tryParse(motor2DryRunController.text);
+                              if (dryRunValue != null && number <= dryRunValue) {
+                                return 'Overload must be greater than Dry Run (${dryRunValue.toStringAsFixed(1)}A)';
+                              }
+
 
                               return null;
                             },
