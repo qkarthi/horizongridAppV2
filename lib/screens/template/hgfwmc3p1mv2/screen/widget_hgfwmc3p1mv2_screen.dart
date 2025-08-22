@@ -48,8 +48,7 @@ class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
 }
 
 class _WidgetDetailsTemplateHGWC3P1MV2State
-    extends State<WidgetDetailsTemplateHGWC3P1MV2>
-    with TickerProviderStateMixin {
+    extends State<WidgetDetailsTemplateHGWC3P1MV2> {
   final PageController _controller = PageController();
 
   String themeChangeModeData = "3";
@@ -94,6 +93,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     getThemeData();
     checkNetworkAndFetchAPIFunction();
     handleAppCycleState();
+        listenWebSocket();
     super.initState();
   }
 
@@ -150,16 +150,18 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     };
     var socket = WebsocketPool.getInstance(deviceData!.id!, data);
     socket.initialize();
-
+    log("Subash");
     socket.websocketSubject.listen((event) {
+      log(event.toString()+"Subash");
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
 
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
-          if (response.update != null && response.update!.isNotEmpty) {
+      log(selectedIndex.toString()+"Subash");
+
               handleWebSocketResponse(response);
-          }
+
     });
 
     socket.websocketErrorSubject.listen((event) {
@@ -172,6 +174,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
   //Handling received response from socket
   handleWebSocketResponse(WebSocketResponse res) async {
+    try{
     if(selectedIndex != 0) {
       if (res.update != null && res.update!.isNotEmpty) {
         for (var socketElement in res.update!) {
@@ -187,7 +190,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
                     socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
                     socketElement.latest!.tIMESERIES!.a2st!.value! == "0"))) {
               setDeviceRunningStatus(false);
-              errorToast("${widget.deviceData!.name!}Motor Stopped" );
+              errorToast("${widget.deviceData!.name!} Stopped" );
 
             }
             if (((socketElement.latest != null &&
@@ -201,11 +204,14 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
                     socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
                     socketElement.latest!.tIMESERIES!.a2st!.value! == "1"))) {
               setDeviceRunningStatus(true);
-              successToast("${widget.deviceData!.name!}Motor Running" );
+              successToast("${widget.deviceData!.name!} Running" );
 
           }
         }
       }
+    }
+    }catch(ex){
+
     }
   }
 
@@ -368,9 +374,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     if (state is GetDeviceOfflineCheckLoadedState) {
       setState(() {
         deviceOnline = state.checkResponse.value == 1;
-        if(deviceOnline!){
-          listenWebSocket();
-        }
+
       });
 
       BlocProvider.of<DeviceBloc>(
@@ -1140,8 +1144,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                           .isNotEmpty &&
                       socketElement.latest!.tIMESERIES!.a2st!.value! == "1")) &&
               !deviceRunning) {
-            if (offTimer != null) {
-              offTimer!.cancel();
+            if (onTimer != null) {
+              onTimer!.cancel();
             }
 
             if (mounted) {
@@ -1435,9 +1439,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           (context) => buildDialog(
         context,
         icon:Icons.mode_edit_outlined ,
-        iconColor:Colors.green ,
+        iconColor:Colors.white ,
         title: turnOnMotor! ?"Motor ON":"Motor Off",
-        message: '"Would you like to change the mode while the motor is ${turnOnMotor ? "ON" : "OFF"}',
+        message: "The motor is currently ${turnOnMotor ? "ON" : "OFF"}. Changing the mode while it is ${turnOnMotor ? "running" : "stopped"} may affect its operation. Do you want to continue?",
         confirmText: turnOnMotor ? 'Start' : "Yes",
         cancelText: 'Keep ${turnOnMotor ? "Off" : "On"}',
 

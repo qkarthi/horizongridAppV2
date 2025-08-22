@@ -556,7 +556,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    isRunning ? "Motor Running" : "Motor Stopped",
+                    "${widget.motorName} ${isRunning ? "Running" : "Stopped"}",
                     style: TextStyle(
                       fontSize: 25,
                       color: bgColor,

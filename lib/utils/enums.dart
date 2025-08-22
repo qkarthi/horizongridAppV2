@@ -24,8 +24,8 @@ extension TemplateEnumExtension on TemplateEnum {
 enum Operation {
   normal,       // 0
   auto,         // 1
-  countdown,    // 2
-  cyclic,       // 3
+  cyclic,       //2
+  countdown,    // 3
   scheduler     // 4
 }
 

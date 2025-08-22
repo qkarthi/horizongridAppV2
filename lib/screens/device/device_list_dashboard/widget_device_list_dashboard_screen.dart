@@ -1644,7 +1644,6 @@ class _WidgetDeviceListDashboardScreenState
       });
       socket.websocketListSubject.listen((event) {
         //In this page websocket response filtered and receive only on and off data
-        print(event);
         List<WebSocketResponse> socketResponse = [];
         if (socket.socketConnected) {
           WebSocketResponse response = WebSocketResponse.fromJson(
