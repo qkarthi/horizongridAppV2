@@ -7,21 +7,23 @@ import 'package:toastification/toastification.dart';
 
 
 //Success POPUP
-successToast(String success){
+motorOnToast(String success){
  return toastification.show(
 type: ToastificationType.success,
     showIcon: true,
-    autoCloseDuration: const Duration(seconds: 5),
+    style: ToastificationStyle.fillColored,
+    autoCloseDuration: const Duration(seconds: 7),
     description: Text(success,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
   );
 }
 
 
-errorToast(String error){
+motorOffToast(String error){
   return toastification.show(
     type: ToastificationType.error,
     showIcon: true,
-    autoCloseDuration: const Duration(seconds: 5),
+    style: ToastificationStyle.fillColored,
+    autoCloseDuration: const Duration(seconds: 7),
     description: Text(error,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
   );
 }
@@ -136,8 +138,8 @@ void showTurnOffOnDialog({
           context,
           icon: turnOn! ? Icons.power_settings_new : Icons.power_settings_new,
           iconColor: turnOn! ? Colors.green : Colors.redAccent,
-          title: turnOn! ? 'Are you sure?' : 'Start Motor?',
-          message: 'Do you want to turn ${turnOn! ? "ON" : "OFF"} the motor?',
+          title: turnOn! ? 'Start Motor' : 'Stop Motor?',
+          message: 'Are you sure do you want to turn ${turnOn! ? "ON" : "OFF"} the motor?',
           confirmText: turnOn! ? 'Start' : "Yes",
           cancelText: 'Keep ${turnOn! ? "Off" : "On"}',
 
@@ -501,23 +503,28 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
 
   @override
   void initState() {
-    // TODO: implement initState
+    super.initState();
     _controller = GifController(vsync: this);
     popTimer();
-    super.initState();
   }
 
-  popTimer() {
-    Future.delayed(Duration(seconds: 2), () {
-      Navigator.pop(context);
+  void popTimer() {
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        Navigator.pop(context);
+      }
     });
   }
 
   @override
+  void dispose() {
+    _controller.dispose(); // ✅ clean up controller
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final size = MediaQuery
-        .of(context)
-        .size;
+    final size = MediaQuery.of(context).size;
     final isRunning = widget.motorTurn;
     final bgColor = isRunning ? Colors.green.shade300 : Colors.red.shade600;
 
@@ -531,7 +538,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
             color: bgColor,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Center( // No need fixed height padding container nesting
+          child: Center(
             child: Container(
               height: size.height * 0.2,
               width: size.width * 0.5,
@@ -556,9 +563,17 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    "${widget.motorName} ${isRunning ? "Running" : "Stopped"}",
+                    widget.motorName,
                     style: TextStyle(
-                      fontSize: 25,
+                      fontSize: 23,
+                      color: bgColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    isRunning ? "Running" : "Stopped",
+                    style: TextStyle(
+                      fontSize: 22,
                       color: bgColor,
                       fontWeight: FontWeight.w600,
                     ),
@@ -572,6 +587,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
     );
   }
 }
+
 
 //Commented Code
 // void _showTurnOffDialog(BuildContext context, request) {

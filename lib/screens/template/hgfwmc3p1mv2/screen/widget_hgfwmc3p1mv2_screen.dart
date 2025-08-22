@@ -85,6 +85,12 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   @override
+  void dispose() {
+    WebsocketPool.disposeInstance(deviceData!.id!);
+    super.dispose();
+  }
+
+  @override
   void initState() {
     deviceRunning = widget.deviceRunning;
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
@@ -150,15 +156,12 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     };
     var socket = WebsocketPool.getInstance(deviceData!.id!, data);
     socket.initialize();
-    log("Subash");
     socket.websocketSubject.listen((event) {
-      log(event.toString()+"Subash");
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
 
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
-      log(selectedIndex.toString()+"Subash");
 
               handleWebSocketResponse(response);
 
@@ -190,7 +193,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
                     socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
                     socketElement.latest!.tIMESERIES!.a2st!.value! == "0"))) {
               setDeviceRunningStatus(false);
-              errorToast("${widget.deviceData!.name!} Stopped" );
+              motorOffToast("${widget.deviceData!.name!} Stopped" );
 
             }
             if (((socketElement.latest != null &&
@@ -204,7 +207,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
                     socketElement.latest!.tIMESERIES!.a2st!.value!.isNotEmpty &&
                     socketElement.latest!.tIMESERIES!.a2st!.value! == "1"))) {
               setDeviceRunningStatus(true);
-              successToast("${widget.deviceData!.name!} Running" );
+              motorOnToast("${widget.deviceData!.name!} Running" );
 
           }
         }
@@ -332,6 +335,14 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
       if (state.returnResp.data['type'] == "a1ops") {
+        // setState(() {
+        //   widget
+        //       .deviceData!
+        //       .appliances![0]
+        //       .a1![0]
+        //       .mode!
+        //       .opearation="0";
+        // });
 
         updateApplianceMode("a1ops", state.returnResp.data['id']);
         Fluttertoast.showToast(msg: "Mode Changed Successfully");
@@ -550,11 +561,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
   Map<String, dynamic> data = {};
 
-  @override
-  void dispose() {
-    WebsocketPool.disposeInstance(deviceData!.id!);
-    super.dispose();
-  }
+
 
   @override
   void initState() {
@@ -1063,7 +1070,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     socket.websocketErrorSubject.listen((event) {
       if (mounted) {
         socketConnected =
-            socket.isConnected() != null ? socket.isConnected() : false;
+            socket.isConnected() ?? false;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -1240,6 +1247,23 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   }
 
   _listenOnOff(context, state) async {
+    if (state is UpdateSharedScopeLoadedState) {
+      BlocProvider.of<DeviceBloc>(
+        context,
+      ).add(ShowDeviceAuthLoaderEvent(false));
+      if (state.returnResp.data['type'] == "a1ops") {
+        setState(() {
+          widget
+              .deviceData!
+              .appliances![0]
+              .a1![0]
+              .mode!
+              .opearation="0";
+        });
+
+      }
+    }
+
     if (state is GetDeviceOfflineCheckLoadedState) {
       listenWebSocket();
     }
@@ -1292,7 +1316,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               InkWell(
                 onTap: () {
                   if (onTimer != null) onTimer!.cancel();
-
                   if (offTimer != null) offTimer!.cancel();
 
                   if( deviceData!.appliances![0].a1![0].mode!.opearation! == Operation.auto.index.toString() ||
@@ -1439,36 +1462,29 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           (context) => buildDialog(
         context,
         icon:Icons.mode_edit_outlined ,
-        iconColor:Colors.white ,
+        iconColor:Colors.blue,
         title: turnOnMotor! ?"Motor ON":"Motor Off",
-        message: "The motor is currently ${turnOnMotor ? "ON" : "OFF"}. Changing the mode while it is ${turnOnMotor ? "running" : "stopped"} may affect its operation. Do you want to continue?",
+        message: "The motor is currently ${!turnOnMotor ? "ON" : "OFF"}. Changing the mode while it is ${!turnOnMotor ? "running" : "stopped"} may affect its operation. Do you want to continue?",
         confirmText: turnOnMotor ? 'Start' : "Yes",
         cancelText: 'Keep ${turnOnMotor ? "Off" : "On"}',
 
         onConfirm: (){
-          // RawDynamic request = RawDynamic(data: {"a1ops": "0"});
-          //
-          // RawDynamic returnRequest = RawDynamic(
-          //   data: {'type': "a1ops", 'id': "0", 'label': "Normal"},
-          // );
-          //
-          // BlocProvider.of<DeviceBloc>(blocContext!).add(
-          //   UpdateSharedScopeEvent(
-          //     request,
-          //     widget.deviceData!.id!,
-          //     returnRequest,
-          //   ),
-          // );
+          RawDynamic request = RawDynamic(data: {"a1ops": "0"});
+
+          RawDynamic returnRequest = RawDynamic(
+            data: {'type': "a1ops", 'id': "0", 'label': "Normal"},
+          );
+
+          BlocProvider.of<DeviceBloc>(blocContext!).add(
+            UpdateSharedScopeEvent(
+              request,
+              widget.deviceData!.id!,
+              returnRequest,
+            ),
+          );
+          Navigator.of(context).pop();
 
           motorONOFF(turnOnMotor: turnOnMotor,buildContext: context);
-          setState(() {
-            widget
-                .deviceData!
-                .appliances![0]
-                .a1![0]
-                .mode!
-                .opearation="0";
-          });
         },
         onCancel: () {
           Navigator.of(context).pop();
@@ -4619,7 +4635,13 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               // }
 
                               if (number > 25.0) {
-                                return 'Overload current must not exceed 25.0A';
+                                return 'Overload current must not exceed 25.0 A';
+                              }
+
+                              // Compare with Dry Run
+                              final dryRunValue = double.tryParse(motor1DryRunController.text);
+                              if (dryRunValue != null && number <= dryRunValue) {
+                                return 'Overload must be greater than Dry Run (${dryRunValue.toStringAsFixed(1)}A)';
                               }
 
                               return null;

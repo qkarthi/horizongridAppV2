@@ -1609,16 +1609,16 @@ class _WidgetDeviceListDashboardScreenState
     if (internetConnected == null) {
       connectivity.connectionChangeSubject.listen((event) {
         //Updating internet connected
-          _deviceBloc.add(InternetConnectionEvent(event));
+        BlocProvider.of<DeviceBloc>(context).add(InternetConnectionEvent(event));
 
           if (event) {
             //Used context stored variable in case of app goes on background
-            _deviceBloc.add(GetDeviceListEvent());
+            BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
           }
       });
     } else {
-      _deviceBloc.add(InternetConnectionEvent(true));
-      _deviceBloc.add(GetDeviceListEvent());
+      BlocProvider.of<DeviceBloc>(context).add(InternetConnectionEvent(true));
+    BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
     }
     }catch(ex){}
 
