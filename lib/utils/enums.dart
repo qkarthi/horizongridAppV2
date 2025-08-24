@@ -31,7 +31,7 @@ enum Operation {
 
 
 enum Elst {
-  allOk,          // 0
+  good,          // 0
   powerFailure,   // 1
   phaseCut,       // 2
   underVoltage,   // 3

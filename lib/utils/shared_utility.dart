@@ -34,6 +34,30 @@ String getOperationModeDisplay(String? modeStr) {
   return "-"; // default if null, invalid, or out of bounds
 }
 
+String eventDisplay(String? modeStr) {
+  final modeIndex = int.tryParse(modeStr ?? '');
+
+  if (modeIndex != null &&
+      modeIndex >= 0 &&
+      modeIndex < ApplianceEventA1.values.length) {
+    return ApplianceEventA1.values[modeIndex].name.capitalize();
+  }
+
+  return "-"; // default if null, invalid, or out of bounds
+}
+
+String getElectricStatusDisplay(String? modeStr) {
+  final modeIndex = int.tryParse(modeStr ?? '');
+
+  if (modeIndex != null &&
+      modeIndex >= 0 &&
+      modeIndex < Elst.values.length) {
+    return Elst.values[modeIndex].name.capitalize();
+  }
+
+  return "-"; // default if null, invalid, or out of bounds
+}
+
 willPopScope() {
   DateTime now = DateTime.now();
   if (currentBackPressTime == null ||

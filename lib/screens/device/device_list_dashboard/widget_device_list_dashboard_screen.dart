@@ -761,7 +761,7 @@ class _WidgetDeviceListDashboardScreenState
   Widget deviceNameBuilder(name) {
     return Center(
       child: Text(
-        name ?? "-",
+        name.toString().capitalize() ?? "-",
         style: TextStyle(
           color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,
@@ -1271,7 +1271,7 @@ class _WidgetDeviceListDashboardScreenState
           Padding(
             padding: const EdgeInsets.only(top: 4.0, bottom: 4),
             child: Text(
-              name!,
+              name!.capitalize()!,
               style: TextStyle(
                 color:
                     checkMotorRunningFunction(id!, index)

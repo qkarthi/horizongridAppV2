@@ -69,13 +69,13 @@ class Update {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     if (this.entityId != null) {
-      data['entityId'] = this.entityId!.toJson();
+      data['entityId'] = entityId!.toJson();
     }
     if (this.latest != null) {
-      data['latest'] = this.latest!.toJson();
+      data['latest'] = latest!.toJson();
     }
-    data['timeseries'] = this.timeseries;
-    data['aggLatest'] = this.aggLatest;
+    data['timeseries'] = timeseries;
+    data['aggLatest'] = aggLatest;
     return data;
   }
 }
@@ -101,6 +101,7 @@ class EntityId {
 
 class Latest {
   TIMESERIES? tIMESERIES;
+  TIMESERIES? attribute;
 
   Latest({this.tIMESERIES});
 
@@ -109,12 +110,14 @@ class Latest {
         json['TIME_SERIES'] != null
             ? new TIMESERIES.fromJson(json['TIME_SERIES'])
             : null;
+    attribute=json['ATTRIBUTE'] != null ? new TIMESERIES.fromJson(json['ATTRIBUTE']):null;
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     if (this.tIMESERIES != null) {
       data['TIME_SERIES'] = this.tIMESERIES!.toJson();
+      data['ATTRIBUTE'] = this.attribute!.toJson();
     }
     return data;
   }
@@ -134,6 +137,9 @@ class TIMESERIES {
   TimeSeriesData? curd;
   TimeSeriesData? cure;
   TimeSeriesData? curf;
+  TimeSeriesData? elst;
+  TimeSeriesData? a1et;
+  TimeSeriesData? a1ops;
 
   TIMESERIES({
     this.a1sta,
@@ -149,6 +155,9 @@ class TIMESERIES {
     this.curd,
     this.cure,
     this.curf,
+    this.elst,
+    this.a1et,
+    this.a1ops,
   });
 
   TIMESERIES.fromJson(Map<String, dynamic> json) {
@@ -180,8 +189,10 @@ class TIMESERIES {
         json['g'] != null ? new TimeSeriesData.fromJson(json['g']) : null;
     cure =
         json['h'] != null ? new TimeSeriesData.fromJson(json['h']) : null;
-    curf =
-        json['i'] != null ? new TimeSeriesData.fromJson(json['i']) : null;
+    curf = json['i'] != null ? new TimeSeriesData.fromJson(json['i']) : null;
+    elst = json['o'] != null ? new TimeSeriesData.fromJson(json['o']) : null;
+    a1et = json['k'] != null ? new TimeSeriesData.fromJson(json['k']) : null;
+    a1ops = json['a1ops'] != null ? new TimeSeriesData.fromJson(json['a1ops']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -199,6 +210,9 @@ class TIMESERIES {
     data['g'] = curd != null ? this.curd!.toJson() : null;
     data['h'] = cure != null ? this.cure!.toJson() : null;
     data['i'] = curf != null ? this.curf!.toJson() : null;
+    data['k'] = a1et != null ? this.a1et!.toJson() : null;
+    data['o'] = elst != null ? this.elst!.toJson() : null;
+    data['a1ops'] = a1ops != null ? this.a1ops!.toJson() : null;
     return data;
   }
 }
