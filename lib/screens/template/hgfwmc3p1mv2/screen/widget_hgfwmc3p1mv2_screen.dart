@@ -744,6 +744,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       b: vb,
       hvTh: deviceData!.voltage!.hvTh!,
       lvTh: deviceData!.voltage!.lvTh!,
+      elStat: electricStatus != null ? electricStatus:widget.deviceData.voltage!.elStat,
     );
 
     current = Current(b: cb, y: cy, r: cr);
@@ -966,22 +967,22 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               ),
             ],
           ),
-          const SizedBox(height: 5),
-          if (electricStatus != null) Divider(color: Colors.grey.shade200),
-          const SizedBox(height: 5),
+          const SizedBox(height: 10),
+          if (electricStatus != null) Divider(color: Colors.grey.shade300),
+          const SizedBox(height: 10),
           if (electricStatus != null)
             Container(
               padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
+               border: Border.all(color: Colors.transparent),
+               color:  Color(0xFFFDD835), // Electric Yellow
                 boxShadow: [
                   BoxShadow(
-                    color: isDark! ? Colors.transparent : Colors.grey,
+                    color: isDark! ? Colors.transparent : Color(0xFFFDD835),
                     blurRadius: 2,
                   ),
-                ],
-                color: Colors.white,
-              ),
+                ],),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -990,15 +991,15 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
                     "Electric status : ",
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade800,
+                      fontWeight: FontWeight.normal,
                     ),
                   ),
                   Text(
                     getElectricStatusDisplay(electricStatus),
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.green.shade800,
+                      color: Colors.black,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1287,7 +1288,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.attribute!.a1ops != null &&
               socketElement.latest!.attribute!.a1ops!.value != null &&
               socketElement.latest!.attribute!.a1ops!.value!.isNotEmpty) {
-            modeOperation = socketElement.latest!.tIMESERIES!.a1ops!.value!;
+            modeOperation = socketElement.latest!.attribute!.a1ops!.value!;
           }
 
           if (socketElement.latest != null &&
@@ -1324,6 +1325,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
       deviceData!.appliances![0].a1![0].current = current;
       if (modeOperation != null) {
         deviceData!.appliances![0].a1![0].mode!.opearation = modeOperation;
+      }
+
+      if (a1et != null) {
+        deviceData!.appliances![0].a1![0].aplEvent = a1et;
       }
     });
   }
@@ -1451,13 +1456,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.transparent),
+                    color:  Colors.green,
                     boxShadow: [
                       BoxShadow(
-                        color: isDark ? Colors.transparent : Colors.grey,
+                        color: isDark ? Colors.transparent : Colors.green,
                         blurRadius: 2,
                       ),
                     ],
-                    color: Colors.white,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1467,8 +1473,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         "Mode : ",
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontWeight: FontWeight.normal,
+
                         ),
                       ),
                       Text(
@@ -1477,25 +1484,26 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         ),
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.green.shade800,
+                          color: Colors.white,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if(a1et != null)
+
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
+                    border: Border.all(color: Colors.transparent),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: isDark ? Colors.transparent : Colors.grey,
+                        color: isDark ? Colors.transparent : Colors.blue,
                         blurRadius: 2,
                       ),
                     ],
-                    color: Colors.white,
+                    color: Colors.blue,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1505,17 +1513,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                         "Event : ",
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontWeight: FontWeight.normal,
                         ),
                       ),
                       Text(
                         eventDisplay(
-                          a1et,
+                          deviceData!.appliances![0].a1![0].aplEvent,
                         ),
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.green.shade800,
+                          color: Colors.white,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
