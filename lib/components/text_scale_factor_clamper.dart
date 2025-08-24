@@ -7,7 +7,7 @@ class TextScaleFactorClamper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mediaQueryData = MediaQuery.of(context);
-    final num constrainedTextScaleFactor = mediaQueryData.textScaleFactor.clamp(1.0, 1.10);
+    final num constrainedTextScaleFactor = mediaQueryData.textScaleFactor.clamp(1.0, 1.05);
 
     return MediaQuery(
       data: mediaQueryData.copyWith(
