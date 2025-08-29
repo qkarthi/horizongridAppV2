@@ -481,10 +481,10 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         log(selectedONHours.toString());
 
         if (selectedDays.isEmpty) {
-          toastMessage(
-            "select the days to continue",
-            CustomColors.darkPrimaryColor,
-            CustomColors.containerBG,
+          showAppToast(
+          msg:   "select the days to continue",
+          textColor:   CustomColors.darkPrimaryColor,
+           bgColor:  CustomColors.containerBG,
           );
           return;
         }
@@ -507,10 +507,10 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
         );
 
         if (!isValid) {
-          toastMessage(
-            "Invalid schedule! Check time or overlapping days.",
-            CustomColors.darkPrimaryColor,
-            CustomColors.containerBG,
+          showAppToast(
+          msg:   "Invalid schedule! Check time or overlapping days.",
+          textColor:   CustomColors.darkPrimaryColor,
+          bgColor:   CustomColors.containerBG,
           );
           return;
         }

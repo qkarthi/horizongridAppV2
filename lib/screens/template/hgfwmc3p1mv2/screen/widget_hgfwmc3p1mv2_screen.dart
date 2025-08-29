@@ -2466,7 +2466,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
             SizedBox(height: 10),
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+              style: TextStyle(fontWeight: FontWeight.bold, color:Colors.black,fontSize: 20),
             ),
           ],
         ),
@@ -2474,7 +2474,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
       content: Container(
         padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
         decoration: BoxDecoration(color: Colors.white),
-        child: Text(message, textAlign: TextAlign.center),
+        child: Text(message, textAlign: TextAlign.center,style: TextStyle(color: Colors.grey.shade700,fontWeight: FontWeight.w500,fontSize: 16),),
       ),
       actionsAlignment: MainAxisAlignment.spaceEvenly,
       actions: [
@@ -2499,7 +2499,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   ),
                 ),
                 onPressed: onConfirm,
-                child: Text(confirmText),
+                child: Text(confirmText,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w500,fontSize: 15),),
               ),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
@@ -2508,7 +2508,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   ),
                 ),
                 onPressed: onCancel,
-                child: Text(cancelText),
+                child: Text(cancelText,style: TextStyle(color: Colors.red,fontWeight: FontWeight.w500,fontSize: 15),),
               ),
             ],
           ),
@@ -3794,11 +3794,14 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 height: 140,
                                 child: SleekCircularSlider(
                                   min: 0,
-                                  max: 150,
+                                  max: 100,
                                   initialValue:
+                                  deviceDetails!.rssi != null ?
                                       double.tryParse(
-                                        "${deviceDetails!.rssi}",
-                                      ) ??
+                                        "${deviceDetails!.rssi}"
+                                      )! > 100 ? 100:  double.tryParse(
+                                          "${deviceDetails!.rssi}"
+                                      )!:
                                       66,
                                   appearance: CircularSliderAppearance(
                                     customColors: CustomSliderColors(

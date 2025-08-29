@@ -73,8 +73,8 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
       BlocProvider.of<AuthBloc>(context).add(ShowAuthLoaderEvent(true));
     } else if (state is GetAuthTokenErrorState) {
       BlocProvider.of<AuthBloc>(context).add(ShowAuthLoaderEvent(false));
-      toastMessage(state.error, CustomColors.darkPrimaryColor,
-       CustomColors.containerBG);
+      showAppToast(msg:  state.error, textColor:  CustomColors.darkPrimaryColor,
+      bgColor:  CustomColors.containerBG);
 
     } else if (state is GetAuthTokenLoadedState) {
       BlocProvider.of<AuthBloc>(context).add(ShowAuthLoaderEvent(false));
@@ -84,8 +84,8 @@ class _WidgetLoginScreenState extends State<WidgetLoginScreen> {
             .pushReplacementNamed(
             RoutePath.deviceScreen);
       } else {
-        toastMessage("Auth token is empty",CustomColors.darkPrimaryColor,
-            CustomColors.containerBG);
+        showAppToast(msg: "Auth token is empty",textColor:  CustomColors.darkPrimaryColor,
+           bgColor: CustomColors.containerBG);
       }
     }
 

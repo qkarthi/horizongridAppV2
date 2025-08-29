@@ -66,12 +66,12 @@ class _WidgetChangePasswordState extends State<WidgetChangePassword> {
       listener: (context, state) {
         if (state is ChangePasswordLoadingState) {
         } else if (state is ChangePasswordErrorState) {
-          toastMessage(state.error, CustomColors.darkPrimaryColor,
-              CustomColors.containerBG);
+          showAppToast(msg:  state.error,textColor:  CustomColors.darkPrimaryColor,
+            bgColor:   CustomColors.containerBG);
         } else if (state is ChangePasswordLoadedState) {
           if (state.resp.token != null && state.resp.token!.isNotEmpty) {
-            toastMessage("Password changed successfully", CustomColors.darkPrimaryColor,
-                CustomColors.containerBG);
+            showAppToast(msg: "Password changed successfully",textColor:  CustomColors.darkPrimaryColor,
+             bgColor:    CustomColors.containerBG);
 
             BlocProvider.of<AuthBloc>(
               context,
@@ -424,35 +424,35 @@ class _WidgetChangePasswordState extends State<WidgetChangePassword> {
                   currentFocus.unfocus();
                 }
                 if (oldPasswordTextEditingController.text.isEmpty) {
-                  toastMessage(
-                      "Old Password is required",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                     msg:  "Old Password is required",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                 } else if (newPasswordTextEditingController
                     .text.isEmpty) {
-                  toastMessage(
-                      "New Password is required",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                      msg: "New Password is required",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                 } else if (conformPasswordTextEditingController
                     .text.isEmpty) {
-                  toastMessage(
-                      "Conform Password is required",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                     msg:  "Conform Password is required",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                 } else if (newPasswordTextEditingController
                     .text.length < 8 ) {
-                  toastMessage(
-                      "New Password must be atleast 8 characters long.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                    msg:   "New Password must be atleast 8 characters long.",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                   return;
                 } else if (conformPasswordTextEditingController
                     .text.length < 8 ) {
-                  toastMessage(
-                      "Confirm Password must be atleast 8 characters long.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                     msg:  "Confirm Password must be atleast 8 characters long.",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                   return;
                 }  else if (newPasswordTextEditingController.text ==
                     conformPasswordTextEditingController.text) {
@@ -462,10 +462,10 @@ class _WidgetChangePasswordState extends State<WidgetChangePassword> {
                   );
                   BlocProvider.of<AuthBloc>(context).add(ChangePasswordEvent(changePasswordRequest!));
                 } else {
-                  toastMessage(
-                      "Password not matched",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG);
+                  showAppToast(
+                    msg:   "Password not matched",
+                    textColor:   CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG);
                 }
               }
             });

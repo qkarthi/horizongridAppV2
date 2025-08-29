@@ -279,19 +279,19 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                   int selectedOffMin = _offMinutesController.selectedItem % 60;
 
                   if (selectedOnHr == 0 && selectedOnMin == 0) {
-                    toastMessage(
-                      "Please select On Duration time greater than 0.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                     msg:  "Please select On Duration time greater than 0.",
+                    textColor:   CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
 
                   if (selectedOffHr == 0 && selectedOffMin == 0) {
-                    toastMessage(
-                      "Please select Off Duration time greater than 0.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                      msg: "Please select Off Duration time greater than 0.",
+                      textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
@@ -316,10 +316,10 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
                     int.parse(offHrStr),
                     int.parse(offMinStr),
                   ))) {
-                    toastMessage(
-                      "Duration cannot exceed 24 hours. Please select a valid on and off duration",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                     msg:  "Duration cannot exceed 24 hours. Please select a valid on and off duration",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG,
                     );
                     return;
                   }
@@ -705,19 +705,19 @@ class _AutoModeState extends State<AutoMode> {
                   int totalSeconds = (selectedMin * 60) + selectedSec;
 
                   if (selectedMin == 0 && selectedSec == 0) {
-                    toastMessage(
-                      "Please select a delay time greater than 0.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                    msg:   "Please select a delay time greater than 0.",
+                    textColor:   CustomColors.darkPrimaryColor,
+                    bgColor:   CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }
 
                   if (totalSeconds <= 5) {
-                    toastMessage(
-                      "Delay time should be greater than 5 seconds.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                     msg:  "Delay time should be greater than 5 seconds.",
+                     textColor:  CustomColors.darkPrimaryColor,
+                     bgColor:  CustomColors.containerBG,
                     );
                     return; // Prevent apply
                   }
@@ -1021,10 +1021,10 @@ class _CountDownTimerState extends State<CountDownTimer> {
                   int selectedMin = _countDownMinController.selectedItem % 60;
 
                   if (selectedHrs == 0 && selectedMin == 0) {
-                    toastMessage(
-                      "Please select a count down time greater than 0.",
-                      CustomColors.darkPrimaryColor,
-                      CustomColors.containerBG,
+                    showAppToast(
+                    msg:   "Please select a count down time greater than 0.",
+                     textColor:  CustomColors.darkPrimaryColor,
+                    bgColor:   CustomColors.containerBG,
                     );
                     return; // Don't proceed
                   }

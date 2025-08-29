@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:horizon_grid_app/components/app_minimize.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:toastification/toastification.dart';
 
 DateTime? currentBackPressTime;
 
@@ -63,24 +64,58 @@ willPopScope() {
   if (currentBackPressTime == null ||
       now.difference(currentBackPressTime!) > const Duration(seconds: 2)) {
     currentBackPressTime = now;
-    toastMessage(
-      "press again to exit",
-      CustomColors.darkPrimaryColor,
-      CustomColors.containerBG,
+    showAppToast(
+     msg:  "press again to exit",
+    textColor:   CustomColors.darkPrimaryColor,
+    bgColor:   CustomColors.containerBG,
     );
     return;
   }
   AppMinimizer.minimizeApp();
 }
 
-toastMessage(message, textColor, bgColor) {
-  Fluttertoast.showToast(
-    msg: message,
-    backgroundColor: bgColor!,
-    fontSize: 15,
-    textColor: textColor,
+// toastMessage(message, textColor, bgColor) {
+//   Fluttertoast.showToast(
+//     msg: message,
+//     backgroundColor: bgColor!,
+//     fontSize: 15,
+//     textColor: textColor,
+//   );
+// }
+
+
+void showAppToast({
+  required String msg,
+  Color textColor = Colors.white,
+  Color bgColor = Colors.black87,
+  Duration duration = const Duration(seconds: 3),
+  ToastificationType type = ToastificationType.info, // success, error, warning, info
+}) {
+  toastification.show(
+    showIcon: true,
+    style: ToastificationStyle.flat,
+    autoCloseDuration: duration,
+    backgroundColor: Colors.white,
+    alignment: Alignment.bottomCenter,
+    icon:
+        SvgPicture.asset(
+      "assets/images/logo2.svg",
+      width: 16,
+      height: 16,
+      color: Colors.black, // tint svg if needed
+    ),
+    description: Text(
+      msg,
+      style: TextStyle(
+        fontSize: 15,
+        color: textColor,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }
+
+
 
 Widget internetConnectError(context) {
   return Container(

@@ -315,92 +315,86 @@ class _CustomDrawerState extends State<CustomDrawer> {
   void _showLogoutDialog(BuildContext context, isDark) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: isDark ? CustomColors.primaryColor : Colors.white,
       builder: (BuildContext context) {
         return Container(
-          height: 250,
-          child: Stack(
+          height: 280,
+          child: Column(
             children: [
-              Positioned(
-                right: 15,
-                bottom: 180,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: SvgPicture.asset(
-                    width: 40,
-                    height: 40,
-                    CustomImages.closeIcon,
-                    semanticsLabel: 'Dart Logo',
-                  ),
+              SizedBox(height: 10,),
+              InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                child: SvgPicture.asset(
+                  width: 40,
+                  height: 40,
+                  CustomImages.closeIcon,
+                  semanticsLabel: 'Dart Logo',
                 ),
               ),
-              Positioned(
-                left: 0,
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  height: 160,
-                  decoration: BoxDecoration(
-                    color: isDark ? CustomColors.primaryColor : Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                    ),
+              SizedBox(height: 10,),
+              Container(
+                height: 160,
+                decoration: BoxDecoration(
+                  color: isDark ? CustomColors.primaryColor : Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      const SizedBox(height: 30),
-                      Text(
-                        "Are you sure you want to log out?",
-                        style: TextStyle(
-                          color:
-                              isDark ? Colors.white : CustomColors.primaryColor,
-                        ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const SizedBox(height: 30),
+                    Text(
+                      "Are you sure you want to log out?",
+                      style: TextStyle(
+                        color:
+                            isDark ? Colors.white : CustomColors.primaryColor,
                       ),
-                      const SizedBox(height: 30),
-                      InkWell(
-                        onTap: () {
-                          Navigator.pop(context);
+                    ),
+                    const SizedBox(height: 30),
+                    InkWell(
+                      onTap: () {
+                        Navigator.pop(context);
 
-                          BlocProvider.of<AuthBloc>(
-                            authContext!,
-                          ).add(LogoutEvent());
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 20, right: 20),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark
-                                      ? CustomColors.darkPrimaryColor
-                                      : CustomColors.primaryColor,
-                              borderRadius: const BorderRadius.all(
-                                Radius.circular(10),
-                              ),
+                        BlocProvider.of<AuthBloc>(
+                          authContext!,
+                        ).add(LogoutEvent());
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 20, right: 20),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color:
+                                isDark
+                                    ? CustomColors.darkPrimaryColor
+                                    : CustomColors.primaryColor,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(10),
                             ),
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 10, bottom: 10),
-                              child: Center(
-                                child: Text(
-                                  'Log Out',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: AppConstants.poppinsFamily,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 10, bottom: 10),
+                            child: Center(
+                              child: Text(
+                                'Log Out',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: AppConstants.poppinsFamily,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 15),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 60),
+
             ],
           ),
         );

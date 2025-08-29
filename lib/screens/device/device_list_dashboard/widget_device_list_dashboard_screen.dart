@@ -161,10 +161,10 @@ class _WidgetDeviceListDashboardScreenState
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
-      toastMessage(
-        "Api Error${state.error}",
-        CustomColors.darkPrimaryColor,
-        CustomColors.containerBG,
+      showAppToast(
+       msg: "${state.error}",
+       textColor:  CustomColors.darkPrimaryColor,
+       bgColor:  CustomColors.containerBG,
       );
     } else if (state is GetDeviceListLoadedState) {
       deviceList = state.resp;
@@ -483,10 +483,10 @@ class _WidgetDeviceListDashboardScreenState
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
-      toastMessage(
-        state.error,
-        CustomColors.darkPrimaryColor,
-        CustomColors.containerBG,
+      showAppToast(
+       msg:  state.error,
+       textColor:  CustomColors.darkPrimaryColor,
+       bgColor:  CustomColors.containerBG,
       );
       GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
     } else if (state is GetAuthTokenLoadedState) {
@@ -497,10 +497,10 @@ class _WidgetDeviceListDashboardScreenState
         session.saveString(PreferenceHelper.TOKEN, "${state.resp.token}");
         checkNetworkAndFetchAPIFunction();
       } else {
-        toastMessage(
-          "Auth token is empty",
-          CustomColors.darkPrimaryColor,
-          CustomColors.containerBG,
+        showAppToast(
+          msg: "Auth token is empty",
+         textColor:  CustomColors.darkPrimaryColor,
+         bgColor:  CustomColors.containerBG,
         );
         GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
       }

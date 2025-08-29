@@ -82,10 +82,10 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
-      toastMessage(
-        "Api Error ${state.error}",
-        CustomColors.darkPrimaryColor,
-        CustomColors.containerBG,
+      showAppToast(
+       msg:  "${state.error}",
+       textColor:  CustomColors.darkPrimaryColor,
+       bgColor:  CustomColors.containerBG,
       );
     } else if (state is GetLogsLoadedState) {
       BlocProvider.of<DeviceBloc>(
