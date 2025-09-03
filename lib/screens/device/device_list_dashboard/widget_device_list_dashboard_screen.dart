@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -56,6 +55,7 @@ class _WidgetDeviceListDashboardScreenState
   bool clearDeviceOfflineList = true;
   bool? internetConnected;
   bool isDark = false;
+  static bool skipOfflineChecked=true;
   List deviceOffline = [];
 
   // Connectivity Check
@@ -63,6 +63,8 @@ class _WidgetDeviceListDashboardScreenState
       ConnectionStatusSingleton.getInstance();
   Map<String, dynamic> data = {};
   List<ManageDevices> devicesStatus = [];
+
+
 
   // Theme
   var session = PreferenceHelper();
@@ -89,7 +91,6 @@ class _WidgetDeviceListDashboardScreenState
   //Storing blocContext after app goes background
   late DeviceBloc _deviceBloc;
 
-
   //App State Functions
   handleAppCycleState() {
     AppLifecycleListener(
@@ -110,7 +111,7 @@ class _WidgetDeviceListDashboardScreenState
   void initState() {
     //Storing device bloc context
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
-    internetConnected=null;
+    internetConnected = null;
     connectivity.initialize(); //
     getThemeData();
     handleAppCycleState();
@@ -162,9 +163,9 @@ class _WidgetDeviceListDashboardScreenState
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
       showAppToast(
-       msg: "${state.error}",
-       textColor:  CustomColors.darkPrimaryColor,
-       bgColor:  CustomColors.containerBG,
+        msg: "${state.error}",
+        textColor: CustomColors.darkPrimaryColor,
+        bgColor: CustomColors.containerBG,
       );
     } else if (state is GetDeviceListLoadedState) {
       deviceList = state.resp;
@@ -484,9 +485,9 @@ class _WidgetDeviceListDashboardScreenState
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
       showAppToast(
-       msg:  state.error,
-       textColor:  CustomColors.darkPrimaryColor,
-       bgColor:  CustomColors.containerBG,
+        msg: state.error,
+        textColor: CustomColors.darkPrimaryColor,
+        bgColor: CustomColors.containerBG,
       );
       GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
     } else if (state is GetAuthTokenLoadedState) {
@@ -499,8 +500,8 @@ class _WidgetDeviceListDashboardScreenState
       } else {
         showAppToast(
           msg: "Auth token is empty",
-         textColor:  CustomColors.darkPrimaryColor,
-         bgColor:  CustomColors.containerBG,
+          textColor: CustomColors.darkPrimaryColor,
+          bgColor: CustomColors.containerBG,
         );
         GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
       }
@@ -1605,23 +1606,25 @@ class _WidgetDeviceListDashboardScreenState
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
     try {
+        if (internetConnected == null) {
+          connectivity.connectionChangeSubject.listen((event) {
+            //Updating internet connected
+            BlocProvider.of<DeviceBloc>(
+              context,
+            ).add(InternetConnectionEvent(event));
 
-    if (internetConnected == null) {
-      connectivity.connectionChangeSubject.listen((event) {
-        //Updating internet connected
-        BlocProvider.of<DeviceBloc>(context).add(InternetConnectionEvent(event));
-
-          if (event) {
-            //Used context stored variable in case of app goes on background
-            BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-          }
-      });
-    } else {
-      BlocProvider.of<DeviceBloc>(context).add(InternetConnectionEvent(true));
-    BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-    }
-    }catch(ex){}
-
+            if (event) {
+              //Used context stored variable in case of app goes on background
+              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+            }
+          });
+        } else {
+          BlocProvider.of<DeviceBloc>(
+            context,
+          ).add(InternetConnectionEvent(internetConnected!));
+          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+        }
+    } catch (ex) {}
   }
 
   //Websockets
@@ -1686,6 +1689,18 @@ class _WidgetDeviceListDashboardScreenState
       int i = 0;
       for (WebSocketResponse res in response) {
         if (res.update != null && res.update!.isNotEmpty) {
+          if(!skipOfflineChecked){ setState(() {
+            skipOfflineChecked=false;
+          });
+           if(deviceOffline.contains(res.update!.first!.entityId!.id)){
+             setState(() {
+               skipOfflineChecked=true;
+             });
+             BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+           }
+
+          }
+
           for (var socketElement in res.update!) {
             if (socketElement.latest != null &&
                 socketElement.latest!.tIMESERIES != null) {

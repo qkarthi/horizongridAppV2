@@ -744,7 +744,10 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       b: vb,
       hvTh: deviceData!.voltage!.hvTh!,
       lvTh: deviceData!.voltage!.lvTh!,
-      elStat: electricStatus != null ? electricStatus:widget.deviceData.voltage!.elStat,
+      elStat:
+          electricStatus != null
+              ? electricStatus
+              : widget.deviceData.voltage!.elStat,
     );
 
     current = Current(b: cb, y: cy, r: cr);
@@ -975,14 +978,15 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-               border: Border.all(color: Colors.transparent),
-               color:  Color(0xFFFDD835), // Electric Yellow
+                border: Border.all(color: Colors.transparent),
+                color: Color(0xFFFDD835), // Electric Yellow
                 boxShadow: [
                   BoxShadow(
                     color: isDark! ? Colors.transparent : Color(0xFFFDD835),
                     blurRadius: 2,
                   ),
-                ],),
+                ],
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1289,6 +1293,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.attribute!.a1ops!.value != null &&
               socketElement.latest!.attribute!.a1ops!.value!.isNotEmpty) {
             modeOperation = socketElement.latest!.attribute!.a1ops!.value!;
+
           }
 
           if (socketElement.latest != null &&
@@ -1297,6 +1302,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.tIMESERIES!.a1et!.value != null &&
               socketElement.latest!.tIMESERIES!.a1et!.value!.isNotEmpty) {
             a1et = socketElement.latest!.tIMESERIES!.a1et!.value!;
+            deviceData!.appliances![0].a1![0].aplEventTs =
+                socketElement.latest!.attribute!.a1ops!.ts;
           }
         }
       }
@@ -1457,7 +1464,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.transparent),
-                    color:  Colors.green,
+                    color: Colors.green,
                     boxShadow: [
                       BoxShadow(
                         color: isDark ? Colors.transparent : Colors.green,
@@ -1475,7 +1482,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                           fontSize: 14,
                           color: Colors.white,
                           fontWeight: FontWeight.normal,
-
                         ),
                       ),
                       Text(
@@ -1533,6 +1539,54 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               ],
             ),
           ),
+          SizedBox(height: 12),
+          Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.transparent),
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: isDark ? Colors.transparent : Colors.blue,
+                  blurRadius: 2,
+                ),
+              ],
+              color: Colors.blue,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  "Time : ",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+                Text(
+                  deviceData!.appliances != null &&
+                          deviceData!.appliances!.isNotEmpty &&
+                          deviceData!.appliances![0].a1 != null &&
+                          deviceData!.appliances![0].a1!.isNotEmpty &&
+                          deviceData!.appliances![0].a1![0].aplEventTs !=
+                              null &&
+                          deviceData!.appliances![0].a1![0].aplEventTs! > 0
+                      ? formatTimestampOnlyTime(
+                        deviceData!.appliances![0].a1![0].aplEventTs,
+                      )
+                      : "-",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           SizedBox(height: 25),
           issues(),
         ],
@@ -1679,8 +1733,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           _visible,
         ),
         issueBuilder(
-          deviceData!.voltage?.hvTh == '1' ||
-              deviceData!.voltage?.lvTh == '1' ,"assets/images/thunder.svg",
+          deviceData!.voltage?.hvTh == '1' || deviceData!.voltage?.lvTh == '1',
+          "assets/images/thunder.svg",
           'Overload',
           _visible,
         ),
@@ -2466,7 +2520,11 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
             SizedBox(height: 10),
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold, color:Colors.black,fontSize: 20),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                fontSize: 20,
+              ),
             ),
           ],
         ),
@@ -2474,7 +2532,15 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
       content: Container(
         padding: EdgeInsets.only(top: 10, bottom: 10, left: 12, right: 12),
         decoration: BoxDecoration(color: Colors.white),
-        child: Text(message, textAlign: TextAlign.center,style: TextStyle(color: Colors.grey.shade700,fontWeight: FontWeight.w500,fontSize: 16),),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.grey.shade700,
+            fontWeight: FontWeight.w500,
+            fontSize: 16,
+          ),
+        ),
       ),
       actionsAlignment: MainAxisAlignment.spaceEvenly,
       actions: [
@@ -2499,7 +2565,14 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   ),
                 ),
                 onPressed: onConfirm,
-                child: Text(confirmText,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w500,fontSize: 15),),
+                child: Text(
+                  confirmText,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                  ),
+                ),
               ),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
@@ -2508,7 +2581,14 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   ),
                 ),
                 onPressed: onCancel,
-                child: Text(cancelText,style: TextStyle(color: Colors.red,fontWeight: FontWeight.w500,fontSize: 15),),
+                child: Text(
+                  cancelText,
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                  ),
+                ),
               ),
             ],
           ),
@@ -3796,13 +3876,16 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                   min: 0,
                                   max: 100,
                                   initialValue:
-                                  deviceDetails!.rssi != null ?
-                                      double.tryParse(
-                                        "${deviceDetails!.rssi}"
-                                      )! > 100 ? 100:  double.tryParse(
-                                          "${deviceDetails!.rssi}"
-                                      )!:
-                                      66,
+                                      deviceDetails!.rssi != null
+                                          ? double.tryParse(
+                                                    "${deviceDetails!.rssi}",
+                                                  )! >
+                                                  100
+                                              ? 100
+                                              : double.tryParse(
+                                                "${deviceDetails!.rssi}",
+                                              )!
+                                          : 66,
                                   appearance: CircularSliderAppearance(
                                     customColors: CustomSliderColors(
                                       dotColor: Colors.transparent,

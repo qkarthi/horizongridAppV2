@@ -317,7 +317,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
       context: context,
       backgroundColor: isDark ? CustomColors.primaryColor : Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           height: 280,
           child: Column(
             children: [

@@ -355,7 +355,7 @@ Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
 }
 
 //Voltage Builder
-Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title}) {
+Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title,String ? current}) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 15),
     decoration: BoxDecoration(
@@ -371,11 +371,11 @@ Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title}) {
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
             color: bgColor,
-            fontSize: 25,
+            fontSize: 20,
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(top: 2),
+          padding: EdgeInsets.only(top: 1),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -386,18 +386,50 @@ Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title}) {
                   fontWeight: FontWeight.w500,
                   fontFamily: AppConstants.poppinsFamily,
                   color: Colors.black,
-                  fontSize: 25,
+                  fontSize: 24,
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 3.0),
+                padding: const EdgeInsets.only(top: 2.0),
                 child: Text(
                   ' V',
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontFamily: AppConstants.poppinsFamily,
                     color: Colors.black,
-                    fontSize: 17,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        if(current != null)
+        Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '${double.parse(current!).ceilToDouble().toInt()}',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontFamily: AppConstants.poppinsFamily,
+                  color: Colors.black,
+                  fontSize: 24,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2.0),
+                child: Text(
+                  ' A',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontFamily: AppConstants.poppinsFamily,
+                    color: Colors.black,
+                    fontSize: 15,
                   ),
                 ),
               ),

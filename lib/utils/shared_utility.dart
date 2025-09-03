@@ -86,7 +86,7 @@ willPopScope() {
 
 void showAppToast({
   required String msg,
-  Color textColor = Colors.white,
+  Color textColor = Colors.black,
   Color bgColor = Colors.black87,
   Duration duration = const Duration(seconds: 3),
   ToastificationType type = ToastificationType.info, // success, error, warning, info
@@ -159,6 +159,29 @@ String formatTimestamp(int? timestamp) {
   }
   return '-';
 }
+
+
+String formatTimestampOnlyTime(int? timestamp) {
+  if (timestamp != null) {
+    DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    DateTime now = DateTime.now();
+
+    Duration diff = now.difference(date);
+
+    String dayMonth = DateFormat('dd MMM').format(date);
+
+    String timeAgo;
+    if (diff.inHours > 0) {
+      timeAgo = "${diff.inHours}h ${diff.inMinutes.remainder(60)}m ago";
+    } else {
+      timeAgo = "${diff.inMinutes}m ago";
+    }
+
+    return "$dayMonth • $timeAgo";
+  }
+  return '-';
+}
+
 
 Widget buildCircleProgressLoader(showLoading, controller, isDark) {
   return Visibility(
