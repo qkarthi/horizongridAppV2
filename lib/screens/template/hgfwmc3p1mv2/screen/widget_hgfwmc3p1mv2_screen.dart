@@ -580,6 +580,9 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   String? cb;
   String? cy;
   bool? isDark;
+  String? modeOperation;
+  String? a1et;
+  int? eventTime;
   WebsocketManager? socket;
 
   Map<String, dynamic> data = {};
@@ -734,6 +737,22 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
               socketElement.latest!.tIMESERIES!.elst!.value!.isNotEmpty) {
             electricStatus = socketElement.latest!.tIMESERIES!.elst!.value!;
           }
+          if (socketElement.latest != null &&
+              socketElement.latest!.attribute != null &&
+              socketElement.latest!.attribute!.a1ops != null &&
+              socketElement.latest!.attribute!.a1ops!.value != null &&
+              socketElement.latest!.attribute!.a1ops!.value!.isNotEmpty) {
+            modeOperation = socketElement.latest!.attribute!.a1ops!.value!;
+          }
+
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES != null &&
+              socketElement.latest!.tIMESERIES!.a1et != null &&
+              socketElement.latest!.tIMESERIES!.a1et!.value != null &&
+              socketElement.latest!.tIMESERIES!.a1et!.value!.isNotEmpty) {
+            a1et = socketElement.latest!.tIMESERIES!.a1et!.value!;
+            eventTime = socketElement.latest!.tIMESERIES!.a1et!.ts;
+          }
         }
       }
     }
@@ -744,10 +763,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       b: vb,
       hvTh: deviceData!.voltage!.hvTh!,
       lvTh: deviceData!.voltage!.lvTh!,
-      elStat:
-          electricStatus != null
-              ? electricStatus
-              : widget.deviceData.voltage!.elStat,
+      elStat: electricStatus ?? widget.deviceData.voltage!.elStat,
     );
 
     current = Current(b: cb, y: cy, r: cr);
@@ -771,6 +787,13 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       lastActive: deviceData!.lastActive,
     );
     deviceData!.appliances![0].a1![0].current = current;
+    if (modeOperation != null) {
+      deviceData!.appliances![0].a1![0].mode!.opearation = modeOperation;
+    }
+    if (a1et != null) {
+      deviceData!.appliances![0].a1![0].aplEvent = a1et;
+      deviceData!.appliances![0].a1![0].aplEventTs = eventTime;
+    }
     if (mounted) {
       setState(() {
         deviceData;
@@ -818,9 +841,9 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           padding: const EdgeInsets.all(4.0),
           child: Column(
             children: [
-              const SizedBox(height: 20),
-              devicesVoltage(),
               const SizedBox(height: 10),
+              devicesVoltage(),
+              const SizedBox(height: 5),
               buildTabMotor1(),
             ],
           ),
@@ -1085,11 +1108,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   String? cy;
   String? modeOperation;
   String? a1et;
+  String? electricStatus;
 
   @override
   void initState() {
     deviceData = widget.deviceData;
     deviceRunning = widget.deviceRunning;
+    electricStatus = widget.deviceData!.voltage!.elStat!;
+
     current = Current(
       b: deviceData!.appliances![0].a1![0].current!.b,
       y: deviceData!.appliances![0].a1![0].current!.y,
@@ -1265,6 +1291,13 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           }
           if (socketElement.latest != null &&
               socketElement.latest!.tIMESERIES != null &&
+              socketElement.latest!.tIMESERIES!.elst != null &&
+              socketElement.latest!.tIMESERIES!.elst!.value != null &&
+              socketElement.latest!.tIMESERIES!.elst!.value!.isNotEmpty) {
+            electricStatus = socketElement.latest!.tIMESERIES!.elst!.value!;
+          }
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES != null &&
               socketElement.latest!.tIMESERIES!.curb != null &&
               socketElement.latest!.tIMESERIES!.curb!.value != null &&
               socketElement.latest!.tIMESERIES!.curb!.value!.isNotEmpty) {
@@ -1293,7 +1326,6 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.attribute!.a1ops!.value != null &&
               socketElement.latest!.attribute!.a1ops!.value!.isNotEmpty) {
             modeOperation = socketElement.latest!.attribute!.a1ops!.value!;
-
           }
 
           if (socketElement.latest != null &&
@@ -1303,7 +1335,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               socketElement.latest!.tIMESERIES!.a1et!.value!.isNotEmpty) {
             a1et = socketElement.latest!.tIMESERIES!.a1et!.value!;
             deviceData!.appliances![0].a1![0].aplEventTs =
-                socketElement.latest!.attribute!.a1ops!.ts;
+                socketElement.latest!.tIMESERIES!.a1et!.ts;
           }
         }
       }
@@ -1350,34 +1382,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             ? true
             : brightness == Brightness.dark;
     return BlocConsumer<DeviceBloc, DeviceState>(
-      listener: (context, state) {
-        _listenOnOff(context, state);
-      },
+      listener: (context, state) {},
       builder: (context, DeviceState state) {
         blocContext = context;
-        return Column(
-          spacing: 20,
-          children: [currentBuilder(), motorDetails(context)],
-        );
+        return motorDetails(context);
       },
     );
-  }
-
-  _listenOnOff(context, state) async {
-    if (state is UpdateSharedScopeLoadedState) {
-      BlocProvider.of<DeviceBloc>(
-        context,
-      ).add(ShowDeviceAuthLoaderEvent(false));
-      if (state.returnResp.data['type'] == "a1ops") {
-        setState(() {
-          widget.deviceData!.appliances![0].a1![0].mode!.opearation = "0";
-        });
-      }
-    }
-
-    if (state is GetDeviceOfflineCheckLoadedState) {
-      listenWebSocket();
-    }
   }
 
   Widget motorDetails(buildContext) {
@@ -1404,13 +1414,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 onTap: () async {
                   if (onTimer != null) onTimer!.cancel();
                   if (offTimer != null) offTimer!.cancel();
-                  if (deviceData!.appliances![0].a1![0].mode!.opearation! ==
-                          Operation.auto.index.toString() ||
-                      deviceData!.appliances![0].a1![0].mode!.opearation! ==
-                          Operation.cyclic.index.toString()) {
-                    resetMode(turnOnMotor: true, buildContext: buildContext);
+                  if (electricStatus == Elst.phaseCut.index.toString()) {
+                    phaseCut(buildContext: context);
                   } else {
-                    motorONOFF(turnOnMotor: true, buildContext: buildContext);
+                    if (deviceData!.appliances![0].a1![0].mode!.opearation! ==
+                            Operation.auto.index.toString() ||
+                        deviceData!.appliances![0].a1![0].mode!.opearation! ==
+                            Operation.cyclic.index.toString()) {
+                      resetMode(turnOnMotor: true, buildContext: buildContext);
+                    } else {
+                      motorONOFF(turnOnMotor: true, buildContext: buildContext);
+                    }
                   }
                 },
                 child: Column(
@@ -1539,19 +1553,16 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               ],
             ),
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 14),
           Container(
-            padding: EdgeInsets.all(8),
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.transparent),
               borderRadius: BorderRadius.circular(10),
               boxShadow: [
-                BoxShadow(
-                  color: isDark ? Colors.transparent : Colors.blue,
-                  blurRadius: 2,
-                ),
+                BoxShadow(color: Colors.grey.shade200, blurRadius: 2),
               ],
-              color: Colors.blue,
+              color: Colors.grey.shade200,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1561,7 +1572,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   "Time : ",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white,
+                    color: Colors.black,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
@@ -1579,7 +1590,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       : "-",
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.white,
+                    color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -1707,15 +1718,91 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     );
   }
 
-  Widget currentBuilder() {
-    return Container(
-      margin: EdgeInsets.only(top: 15),
-      padding: EdgeInsets.all(10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [],
-      ),
+  phaseCut({BuildContext? buildContext}) {
+    showDialog(
+      context: buildContext!,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
+            contentPadding: EdgeInsets.only(left: 12, right: 12),
+            actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
+            backgroundColor: Colors.yellow,
+            title: Container(
+              padding: EdgeInsets.only(top: 15, bottom: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+                color: Colors.white,
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.electric_bolt_rounded,
+                    color: Colors.yellow,
+                    size: 40,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    "Phase Cut",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            content: Container(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: 10,
+                left: 12,
+                right: 12,
+              ),
+              decoration: BoxDecoration(color: Colors.white),
+              child: Text(
+                "You can't turn on the during phase cut",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+            actionsAlignment: MainAxisAlignment.spaceEvenly,
+            actions: [
+              Container(
+                padding: EdgeInsets.only(top: 10, bottom: 15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
+                  color: Colors.white,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text("Close"),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
     );
   }
 

@@ -59,6 +59,8 @@ String getElectricStatusDisplay(String? modeStr) {
   return "-"; // default if null, invalid, or out of bounds
 }
 
+
+
 willPopScope() {
   DateTime now = DateTime.now();
   if (currentBackPressTime == null ||
