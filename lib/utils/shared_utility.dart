@@ -90,14 +90,13 @@ void showAppToast({
   required String msg,
   Color textColor = Colors.black,
   Color bgColor = Colors.black87,
-  Duration duration = const Duration(seconds: 3),
   ToastificationType type = ToastificationType.info, // success, error, warning, info
 }) {
   toastification.show(
     showIcon: true,
     style: ToastificationStyle.flat,
-    autoCloseDuration: duration,
-    backgroundColor: Colors.white,
+    autoCloseDuration: Duration(seconds: 2),
+    backgroundColor: bgColor,
     alignment: Alignment.bottomCenter,
     icon:
         SvgPicture.asset(
@@ -163,26 +162,29 @@ String formatTimestamp(int? timestamp) {
 }
 
 
-String formatTimestampOnlyTime(int? timestamp) {
-  if (timestamp != null) {
-    DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    DateTime now = DateTime.now();
 
-    Duration diff = now.difference(date);
+String formatTimeDifference(int timestamp) {
+  DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+  DateTime now = DateTime.now();
 
-    String dayMonth = DateFormat('dd MMM').format(date);
+  Duration diff = now.difference(date);
 
-    String timeAgo;
-    if (diff.inHours > 0) {
-      timeAgo = "${diff.inHours}h ${diff.inMinutes.remainder(60)}m ago";
-    } else {
-      timeAgo = "${diff.inMinutes}m ago";
-    }
+  String dayMonth = DateFormat('dd MMM').format(date);
 
-    return "$dayMonth • $timeAgo";
+  String timeAgo;
+  if (diff.inDays > 0) {
+    timeAgo = "${diff.inDays}d ago";
+  } else if (diff.inHours > 0) {
+    timeAgo = "${diff.inHours}h ${diff.inMinutes.remainder(60)}m ago";
+  } else if (diff.inMinutes > 0) {
+    timeAgo = "${diff.inMinutes}m ago";
+  } else {
+    timeAgo = "just now";
   }
-  return '-';
+
+  return "$dayMonth • $timeAgo";
 }
+
 
 
 Widget buildCircleProgressLoader(showLoading, controller, isDark) {

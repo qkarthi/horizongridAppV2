@@ -55,7 +55,6 @@ class _WidgetDeviceListDashboardScreenState
   bool clearDeviceOfflineList = true;
   bool? internetConnected;
   bool isDark = false;
-  static bool skipOfflineChecked=true;
   List deviceOffline = [];
 
   // Connectivity Check
@@ -85,7 +84,7 @@ class _WidgetDeviceListDashboardScreenState
   SingleValueDropDownController dropDownController3 =
       SingleValueDropDownController();
 
-  BuildContext? deviceBlocContext;
+  static BuildContext? deviceBlocContext;
   BuildContext? authBlocContext;
 
   //Storing blocContext after app goes background
@@ -469,8 +468,10 @@ class _WidgetDeviceListDashboardScreenState
         ).add(GetAuthTokenEvent(loginRequest));
       } else {
         GoRouter.of(context).pushReplacementNamed(RoutePath.loginScreen);
-        Fluttertoast.showToast(
+        showAppToast(
           msg: "Session expired, Please login again to continue.",
+          bgColor: Colors.red,
+          textColor: Colors.white
         );
       }
     }
@@ -890,10 +891,12 @@ class _WidgetDeviceListDashboardScreenState
                                     // Save logic
                                     Navigator.of(context).pop();
                                   } else {
-                                    Fluttertoast.showToast(
-                                      msg:
-                                          "Please select an option for all dropdown",
+                                    showAppToast(
+                                        msg:  "Please select an option for all dropdown",
+                                        bgColor: Colors.red,
+                                        textColor: Colors.white
                                     );
+
                                   }
                                 },
                                 "Update",
@@ -1365,11 +1368,13 @@ class _WidgetDeviceListDashboardScreenState
     return GestureDetector(
       onTap: () {
         if (isGenericDevice) {
-          Fluttertoast.showToast(
-            msg:
-                "Currently services are "
+          showAppToast(
+            msg:  "Currently services are "
                 "unavailable, Please try refreshing the page",
+            textColor:Colors.white,
+            bgColor: Colors.red,
           );
+
         }
       },
       child: Container(
@@ -1606,24 +1611,23 @@ class _WidgetDeviceListDashboardScreenState
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
     try {
-        if (internetConnected == null) {
           connectivity.connectionChangeSubject.listen((event) {
-            //Updating internet connected
-            BlocProvider.of<DeviceBloc>(
-              context,
-            ).add(InternetConnectionEvent(event));
+            if(mounted) {
+              //Updating internet connected
+              BlocProvider.of<DeviceBloc>(
+                context,
+              ).add(InternetConnectionEvent(event));
 
-            if (event) {
-              //Used context stored variable in case of app goes on background
-              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              if (event) {
+                //Used context stored variable in case of app goes on background
+                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+              }
+            }else{
+              BlocProvider.of<DeviceBloc>(deviceBlocContext!)
+                  .add(InternetConnectionEvent(true));
             }
           });
-        } else {
-          BlocProvider.of<DeviceBloc>(
-            context,
-          ).add(InternetConnectionEvent(internetConnected!));
-          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-        }
+
     } catch (ex) {}
   }
 
@@ -1671,7 +1675,11 @@ class _WidgetDeviceListDashboardScreenState
             yield await event;
           })
           .listen((event) {
-            Fluttertoast.showToast(msg: event.toString());
+        showAppToast(
+          msg:  event.toString(),
+          textColor:Colors.white,
+          bgColor: Colors.red,
+        );
             if (mounted) {
               setState(() {
                 socketConnected = socket.socketConnected ?? false;
@@ -1689,16 +1697,8 @@ class _WidgetDeviceListDashboardScreenState
       int i = 0;
       for (WebSocketResponse res in response) {
         if (res.update != null && res.update!.isNotEmpty) {
-          if(!skipOfflineChecked){ setState(() {
-            skipOfflineChecked=false;
-          });
            if(deviceOffline.contains(res.update!.first!.entityId!.id)){
-             setState(() {
-               skipOfflineChecked=true;
-             });
              BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-           }
-
           }
 
           for (var socketElement in res.update!) {

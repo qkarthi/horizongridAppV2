@@ -5,31 +5,40 @@ import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:toastification/toastification.dart';
 
-
 //Success POPUP
-motorOnToast(String success){
- return toastification.show(
-type: ToastificationType.success,
+motorOnToast(String success) {
+  return toastification.show(
+    type: ToastificationType.success,
     showIcon: true,
     style: ToastificationStyle.fillColored,
     autoCloseDuration: const Duration(seconds: 7),
-    description: Text(success,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
+    description: Text(
+      success,
+      style: TextStyle(
+        fontSize: 15,
+        color: Colors.white,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }
 
-
-motorOffToast(String error){
+motorOffToast(String error) {
   return toastification.show(
     type: ToastificationType.error,
     showIcon: true,
     style: ToastificationStyle.fillColored,
     autoCloseDuration: const Duration(seconds: 7),
-    description: Text(error,style: TextStyle(fontSize: 15,color: Colors.white,fontWeight: FontWeight.w500),),
+    description: Text(
+      error,
+      style: TextStyle(
+        fontSize: 15,
+        color: Colors.white,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }
-
-
-
 
 //Device Text
 Widget motorStatusText({bool? deviceRunning}) {
@@ -139,7 +148,8 @@ void showTurnOffOnDialog({
           icon: turnOn! ? Icons.power_settings_new : Icons.power_settings_new,
           iconColor: turnOn! ? Colors.green : Colors.redAccent,
           title: turnOn! ? 'Start Motor' : 'Stop Motor?',
-          message: 'Are you sure do you want to turn ${turnOn! ? "ON" : "OFF"} the motor?',
+          message:
+              'Are you sure do you want to turn ${turnOn! ? "ON" : "OFF"} the motor?',
           confirmText: turnOn! ? 'Start' : "Yes",
           cancelText: 'Keep ${turnOn! ? "Off" : "On"}',
 
@@ -355,11 +365,20 @@ Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
 }
 
 //Voltage Builder
-Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title,String ? current}) {
+Widget deviceVoltageBuilder({
+  Color? bgColor,
+  String? voltage,
+  String? title,
+  String? current,
+}) {
   return Container(
-    padding: EdgeInsets.symmetric(vertical: 15),
+    padding: EdgeInsets.symmetric(vertical: 15, horizontal: 6),
     decoration: BoxDecoration(
-      color: Colors.grey.shade100,
+      gradient: RadialGradient(colors: [
+        bgColor!.withOpacity(0.9),
+        bgColor!,
+        bgColor.withOpacity(0.8)
+      ]),
       borderRadius: const BorderRadius.all(Radius.circular(10)),
     ),
     child: Column(
@@ -370,12 +389,16 @@ Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title,Stri
           style: TextStyle(
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
-            color: bgColor,
-            fontSize: 20,
+            color: Colors.white,
+            fontSize: 18,
           ),
         ),
-        Padding(
-          padding: EdgeInsets.only(top: 1),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
+          ),
+          padding: EdgeInsets.symmetric(vertical: 2, horizontal: 2),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -386,7 +409,7 @@ Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title,Stri
                   fontWeight: FontWeight.w500,
                   fontFamily: AppConstants.poppinsFamily,
                   color: Colors.black,
-                  fontSize: 24,
+                  fontSize: 22,
                 ),
               ),
               Padding(
@@ -404,38 +427,42 @@ Widget deviceVoltageBuilder({Color? bgColor, String? voltage, String? title,Stri
             ],
           ),
         ),
-
-        if(current != null)
-        Padding(
-          padding: EdgeInsets.only(top: 1),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                '${double.parse(current!).ceilToDouble().toInt()}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontFamily: AppConstants.poppinsFamily,
-                  color: Colors.black,
-                  fontSize: 24,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 2.0),
-                child: Text(
-                  ' A',
+        SizedBox(height: 5),
+        if (current != null)
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+            ),
+            padding: EdgeInsets.symmetric(vertical: 1, horizontal: 2),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  '${double.tryParse(current ?? '0.00')?.ceilToDouble() ?? 0.0}',
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontFamily: AppConstants.poppinsFamily,
                     color: Colors.black,
-                    fontSize: 15,
+                    fontSize: 22,
                   ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.only(top: 2.0),
+                  child: Text(
+                    ' A',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontFamily: AppConstants.poppinsFamily,
+                      color: Colors.black,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     ),
   );
@@ -523,7 +550,11 @@ class TurnOnOrOFFSuccess extends StatefulWidget {
   final bool motorTurn;
   final String motorName;
 
-  const TurnOnOrOFFSuccess({super.key, required this.motorTurn, required this.motorName});
+  const TurnOnOrOFFSuccess({
+    super.key,
+    required this.motorTurn,
+    required this.motorName,
+  });
 
   @override
   State<TurnOnOrOFFSuccess> createState() => _TurnOnOrOFFSuccessState();
@@ -619,7 +650,6 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
     );
   }
 }
-
 
 //Commented Code
 // void _showTurnOffDialog(BuildContext context, request) {

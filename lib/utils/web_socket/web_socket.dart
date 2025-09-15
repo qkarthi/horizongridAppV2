@@ -50,6 +50,7 @@ class WebsocketManager {
   WebsocketManager(this.firstMsg);
 
   Future<void> initialize() async {
+
     _socket = null;
     final preferenceHelper = PreferenceHelper();
     token = await preferenceHelper.getString(PreferenceHelper.TOKEN);
