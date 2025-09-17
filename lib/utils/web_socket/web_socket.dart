@@ -43,14 +43,14 @@ class WebsocketManager {
   bool socketConnected = false;
   int repeatedConnect = 0;
 
-  final websocketSubject = PublishSubject<dynamic>();
-  final websocketListSubject = PublishSubject<dynamic>();
-  final websocketErrorSubject = PublishSubject<dynamic>();
+  final websocketSubject = BehaviorSubject<dynamic>();
+  final websocketListSubject = BehaviorSubject<dynamic>();
+  final websocketErrorSubject = BehaviorSubject<dynamic>();
 
   WebsocketManager(this.firstMsg);
 
   Future<void> initialize() async {
-
+log(firstMsg.toString()+"eventData");
     _socket = null;
     final preferenceHelper = PreferenceHelper();
     token = await preferenceHelper.getString(PreferenceHelper.TOKEN);
@@ -77,7 +77,10 @@ class WebsocketManager {
       (event) {
         repeatedConnect = 0;
         socketConnected = true;
+        log(websocketSubject.isClosed!.toString());
         if (!websocketSubject.isClosed) {
+          log("subashConnect"+event);
+
           websocketSubject.add(event);
         }
         if (listPageTimeSeriesUpdate(event)) {
@@ -87,14 +90,14 @@ class WebsocketManager {
         }
       },
       onDone: () {
-        socketConnected = false;
-        if (repeatedConnect < 2) {
-          repeatedConnect++;
-          _handleError("Reconnecting websocket");
-          initialize();
-        } else {
-          _handleError(_socket?.closeReason ?? "WebSocket: Connection closed");
-        }
+        // socketConnected = false;
+        // if (repeatedConnect < 2) {
+        //   repeatedConnect++;
+        //   _handleError("Reconnecting websocket");
+        //   initialize();
+        // } else {
+        //   _handleError(_socket?.closeReason ?? "WebSocket: Connection closed");
+        // }
       },
       onError: (error) {
         socketConnected = false;
@@ -159,6 +162,7 @@ class WebsocketManager {
             "cmds": [
               {
                 "type": "ENTITY_DATA",
+                "cmdId": cmdId,
                 "cmdId": cmdId,
                 "latestCmd": {
                   "keys": [

@@ -31,6 +31,8 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
+import 'hgfwmc3p1mv2_screen.dart';
+
 class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
   final int screenType;
   final bool deviceRunning;
@@ -51,6 +53,7 @@ class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
 class _WidgetDetailsTemplateHGWC3P1MV2State
     extends State<WidgetDetailsTemplateHGWC3P1MV2> {
   final PageController _controller = PageController();
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   String themeChangeModeData = "3";
 
@@ -60,7 +63,8 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   bool? deviceOnline;
   bool deviceRunning = false;
   bool internetConnected = true;
-
+  bool socketConnected = true;
+  bool _hasNavigatedOnResume = false;
   DeviceHGWC3P1MV2? deviceData;
   ConnectionStatusSingleton connectivity =
       ConnectionStatusSingleton.getInstance();
@@ -69,9 +73,10 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   //Storing blocContext if app goes background
   late DeviceBloc _deviceBloc;
 
+
   //App State Functions
   handleAppCycleState() {
-    AppLifecycleListener(
+     AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -80,8 +85,28 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   void _handleTransition(String name) {
-    if (name == "resume") {
-      checkNetworkAndFetchAPIFunction();
+    log("Bg"+name);
+    if (name == "resume" && !_hasNavigatedOnResume) {
+      _hasNavigatedOnResume=true;
+      if(mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) =>
+                DeviceTemplateHGWC3P1MV2Details(
+                  deviceRunning: deviceRunning,
+                  deviceData: deviceData,
+                  webSocketConnected: false,
+                ),
+          ),
+        );
+      }
+    }
+    else if(name  == "pause"){
+      _hasNavigatedOnResume=false;
+      WebsocketPool.disposeInstance(deviceData!.id!);
+
     }
   }
 
@@ -91,16 +116,20 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     super.dispose();
   }
 
+
   @override
   void initState() {
+    log("deviceDetails"+widget.deviceData!.toJson().toString());
     deviceRunning = widget.deviceRunning;
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
-
-    deviceData = widget.deviceData;
-    getThemeData();
     checkNetworkAndFetchAPIFunction();
-    handleAppCycleState();
-    listenWebSocket();
+    getThemeData();
+
+WidgetsBinding.instance.addPostFrameCallback((_) {
+  handleAppCycleState();
+  listenWebSocket();
+},);
+
     super.initState();
   }
 
@@ -113,6 +142,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         persistent: false,
         timeout: 5000,
       );
+      deviceData = widget.deviceData;
 
       _deviceBloc.add(
         DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()),
@@ -121,10 +151,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         connectivity.connectionChangeSubject.listen((event) {
           //Updating internet status
           _deviceBloc.add(InternetConnectionEvent(event));
-
-          if (event) {
-            _deviceBloc.add(GetDeviceListEvent());
-          }
         });
       } else {
         _deviceBloc.add(InternetConnectionEvent(true));
@@ -161,7 +187,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     var socket = WebsocketPool.getInstance(deviceData!.id!, data);
     socket.initialize();
     socket.websocketSubject.listen((event) {
-      log(event.toString() + "websscoket");
+      log("event"+event);
       BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
 
       WebSocketResponse response = WebSocketResponse.fromJson(

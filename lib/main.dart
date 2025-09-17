@@ -53,4 +53,19 @@ class NavigationService {
   static void goToLogin() {
     navigatorKey.currentContext?.pushReplacementNamed('/login');
   }
+
+  static void goToDeviceDetails() {
+    navigatorKey.currentContext?.pushReplacement(
+      MaterialPageRoute(
+        builder:
+            (context) =>
+            DeviceTemplateHGWC3P1MV2Details(
+              deviceRunning: deviceRunning,
+              deviceData: deviceData,
+              webSocketConnected: false,
+            ),
+      ),
+    );
+
+  }
 }

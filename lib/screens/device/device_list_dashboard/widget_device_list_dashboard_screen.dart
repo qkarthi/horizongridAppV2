@@ -88,7 +88,6 @@ class _WidgetDeviceListDashboardScreenState
   BuildContext? authBlocContext;
 
   //Storing blocContext after app goes background
-  late DeviceBloc _deviceBloc;
 
   //App State Functions
   handleAppCycleState() {
@@ -104,12 +103,14 @@ class _WidgetDeviceListDashboardScreenState
     if (name == "resume") {
       checkNetworkAndFetchAPIFunction();
     }
+    else if(name  == "pause"){
+      WebsocketPool.disposeInstance("deviceListPage");
+    }
   }
 
   @override
   void initState() {
     //Storing device bloc context
-    _deviceBloc = BlocProvider.of<DeviceBloc>(context);
     internetConnected = null;
     connectivity.initialize(); //
     getThemeData();
@@ -125,6 +126,7 @@ class _WidgetDeviceListDashboardScreenState
     );
     themeChangeModeData = themeMode ?? "3";
   }
+
 
   @override
   Widget build(BuildContext context) {
