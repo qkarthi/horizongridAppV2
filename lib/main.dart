@@ -54,18 +54,20 @@ class NavigationService {
     navigatorKey.currentContext?.pushReplacementNamed('/login');
   }
 
-  static void goToDeviceDetails() {
-    navigatorKey.currentContext?.pushReplacement(
-      MaterialPageRoute(
-        builder:
-            (context) =>
-            DeviceTemplateHGWC3P1MV2Details(
-              deviceRunning: deviceRunning,
-              deviceData: deviceData,
-              webSocketConnected: false,
-            ),
-      ),
-    );
-
+  static void goToDeviceDetails(deviceRunning,deviceData,webSocketConnected) {
+    navigatorKey.currentContext?.pushReplacementNamed('/template3p1mv2',extra: {
+      'deviceRunning':deviceRunning,
+      'deviceData':deviceData,
+      'webSocketConnected':webSocketConnected,
+    });
+    // MaterialPageRoute(
+    //   builder:
+    //       (context) =>
+    //       DeviceTemplateHGWC3P1MV2Details(
+    //         deviceRunning: deviceRunning,
+    //         deviceData: deviceData,
+    //         webSocketConnected: false,
+    //       ),
+    // ),
   }
 }

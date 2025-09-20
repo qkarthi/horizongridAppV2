@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/main.dart';
 import 'package:horizon_grid_app/model/device/device_edit_request.dart';
 import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
 import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
@@ -30,6 +31,7 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
+import 'package:water_animation/water_animation.dart';
 
 import 'hgfwmc3p1mv2_screen.dart';
 
@@ -73,10 +75,9 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   //Storing blocContext if app goes background
   late DeviceBloc _deviceBloc;
 
-
   //App State Functions
   handleAppCycleState() {
-     AppLifecycleListener(
+    AppLifecycleListener(
       onResume: () => _handleTransition('resume'),
       onInactive: () => _handleTransition('inactive'),
       onPause: () => _handleTransition('pause'),
@@ -85,28 +86,19 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   }
 
   void _handleTransition(String name) {
-    log("Bg"+name);
+    log("Bg" + name);
     if (name == "resume" && !_hasNavigatedOnResume) {
-      _hasNavigatedOnResume=true;
-      if(mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) =>
-                DeviceTemplateHGWC3P1MV2Details(
-                  deviceRunning: deviceRunning,
-                  deviceData: deviceData,
-                  webSocketConnected: false,
-                ),
-          ),
+      _hasNavigatedOnResume = true;
+      if (mounted) {
+        NavigationService.goToDeviceDetails(
+          deviceRunning,
+          deviceData,
+          socketConnected,
         );
       }
-    }
-    else if(name  == "pause"){
-      _hasNavigatedOnResume=false;
+    } else if (name == "pause") {
+      _hasNavigatedOnResume = false;
       WebsocketPool.disposeInstance(deviceData!.id!);
-
     }
   }
 
@@ -116,19 +108,18 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     super.dispose();
   }
 
-
   @override
   void initState() {
-    log("deviceDetails"+widget.deviceData!.toJson().toString());
+    log("deviceDetails" + widget.deviceData!.toJson().toString());
     deviceRunning = widget.deviceRunning;
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
     checkNetworkAndFetchAPIFunction();
     getThemeData();
 
-WidgetsBinding.instance.addPostFrameCallback((_) {
-  handleAppCycleState();
-  listenWebSocket();
-},);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      handleAppCycleState();
+      listenWebSocket();
+    });
 
     super.initState();
   }
@@ -187,7 +178,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     var socket = WebsocketPool.getInstance(deviceData!.id!, data);
     socket.initialize();
     socket.websocketSubject.listen((event) {
-      log("event"+event);
+      log("event" + event);
       BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
 
       WebSocketResponse response = WebSocketResponse.fromJson(
@@ -201,8 +192,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(false));
         showAppToast(
-          msg:
-          event.toString(),
+          msg: event.toString(),
           textColor: Colors.white,
           bgColor: Colors.red,
         );
@@ -402,8 +392,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
         updateApplianceMode("a1ops", state.returnResp.data['id']);
         showAppToast(
-          msg:
-          "Mode Changed Successfully",
+          msg: "Mode Changed Successfully",
           textColor: Colors.white,
           bgColor: Colors.green,
         );
@@ -704,8 +693,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
           context,
         ).add(SocketConnectionEvent(socketConnected));
         showAppToast(
-          msg:
-          event.toString(),
+          msg: event.toString(),
           textColor: Colors.white,
           bgColor: Colors.red,
         );
@@ -1227,7 +1215,11 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        showAppToast(msg:  event.toString(),bgColor: Colors.red,textColor: Colors.white);
+        showAppToast(
+          msg: event.toString(),
+          bgColor: Colors.red,
+          textColor: Colors.white,
+        );
       }
     });
   }
@@ -1452,10 +1444,16 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       blurRadius: 2,
                     ),
                   ],
-                  gradient: LinearGradient(colors: [
-                    isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
-                    isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200,
-                  ]),
+                  gradient: LinearGradient(
+                    colors: [
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : Colors.grey.shade100,
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : Colors.grey.shade200,
+                    ],
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -1528,7 +1526,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ),
               ),
             ),
-            SizedBox(width: 20,),
+            SizedBox(width: 20),
             Expanded(
               child: Container(
                 padding: EdgeInsets.all(10),
@@ -1540,10 +1538,16 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       blurRadius: 2,
                     ),
                   ],
-                  gradient: LinearGradient(colors: [
-                    isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade100,
-                    isDark ? CustomColors.darkPrimaryColor : Colors.grey.shade200,
-                  ]),
+                  gradient: LinearGradient(
+                    colors: [
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : Colors.grey.shade100,
+                      isDark
+                          ? CustomColors.darkPrimaryColor
+                          : Colors.grey.shade200,
+                    ],
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -1592,9 +1596,16 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                                     deviceData!.appliances!.isNotEmpty &&
                                     deviceData!.appliances![0].a1 != null &&
                                     deviceData!.appliances![0].a1!.isNotEmpty &&
-                                    deviceData!.appliances![0].a1![0].aplEventTs !=
+                                    deviceData!
+                                            .appliances![0]
+                                            .a1![0]
+                                            .aplEventTs !=
                                         null &&
-                                    deviceData!.appliances![0].a1![0].aplEventTs! > 0
+                                    deviceData!
+                                            .appliances![0]
+                                            .a1![0]
+                                            .aplEventTs! >
+                                        0
                                 ? formatTimeDifference(
                                   deviceData!.appliances![0].a1![0].aplEventTs!,
                                 )
@@ -1627,93 +1638,142 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             ],
             color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          child: Stack(
             children: [
-              deviceRunningText(deviceRunning: deviceRunning),
-
-              Row(
+              if (deviceRunning)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: WaterAnimation(
+                    width: MediaQuery.of(context).size.width,
+                    waterFillFraction: 0.6,
+                    // 50% fill level
+                    fillTransitionDuration: Duration(seconds: 1),
+                    fillTransitionCurve: Curves.easeInOut,
+                    amplitude: 20,
+                    frequency: 1,
+                    speed: 3,
+                    waterColor: Colors.blue,
+                    gradientColors: [Colors.blue, Colors.lightBlueAccent],
+                    enableRipple: true,
+                    enableShader: false,
+                    enableSecondWave: true,
+                    secondWaveColor: Colors.blueAccent,
+                    secondWaveAmplitude: 10.0,
+                    secondWaveFrequency: 1.5,
+                    secondWaveSpeed: 1.0,
+                    realisticWave: true,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    onTap: () {
+                      print('Water tapped!');
+                    },
+                  ),
+                ),
+              Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  InkWell(
-                    onTap: () async {
-                      if (onTimer != null) onTimer!.cancel();
-                      if (offTimer != null) offTimer!.cancel();
-                      if (electricStatus == Elst.phaseCut.index.toString()) {
-                        phaseCut(buildContext: context);
-                      } else {
-                        if (deviceData!
-                                    .appliances![0]
-                                    .a1![0]
-                                    .mode!
-                                    .opearation! ==
-                                Operation.auto.index.toString() ||
-                            deviceData!
-                                    .appliances![0]
-                                    .a1![0]
-                                    .mode!
-                                    .opearation! ==
-                                Operation.cyclic.index.toString()) {
-                          resetMode(
-                            turnOnMotor: true,
-                            buildContext: buildContext,
-                          );
-                        } else {
-                          motorONOFF(
-                            turnOnMotor: true,
-                            buildContext: buildContext,
-                          );
-                        }
-                      }
-                    },
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: 140,
-                          child: onSwitch(deviceRunning: deviceRunning),
-                        ),
-                        deviceRunning
-                            ? motorStatusText(deviceRunning: deviceRunning)
-                            : greyColorText("ON"),
-                      ],
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      if (onTimer != null) onTimer!.cancel();
-                      if (offTimer != null) offTimer!.cancel();
+                  deviceRunningText(deviceRunning: deviceRunning),
 
-                      if (deviceData!.appliances![0].a1![0].mode!.opearation! ==
-                              Operation.auto.index.toString() ||
-                          deviceData!.appliances![0].a1![0].mode!.opearation! ==
-                              Operation.cyclic.index.toString()) {
-                        resetMode(
-                          turnOnMotor: false,
-                          buildContext: buildContext,
-                        );
-                      } else {
-                        motorONOFF(
-                          turnOnMotor: false,
-                          buildContext: buildContext,
-                        );
-                      }
-                    },
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: 140,
-                          child: offSwitch(deviceRunning: deviceRunning),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      InkWell(
+                        onTap: () async {
+                          if (onTimer != null) onTimer!.cancel();
+                          if (offTimer != null) offTimer!.cancel();
+                          if (electricStatus ==
+                              Elst.phaseCut.index.toString()) {
+                            phaseCut(buildContext: context);
+                          } else {
+                            if (deviceData!
+                                        .appliances![0]
+                                        .a1![0]
+                                        .mode!
+                                        .opearation! ==
+                                    Operation.auto.index.toString() ||
+                                deviceData!
+                                        .appliances![0]
+                                        .a1![0]
+                                        .mode!
+                                        .opearation! ==
+                                    Operation.cyclic.index.toString()) {
+                              resetMode(
+                                turnOnMotor: true,
+                                buildContext: buildContext,
+                              );
+                            } else {
+                              motorONOFF(
+                                turnOnMotor: true,
+                                buildContext: buildContext,
+                              );
+                            }
+                          }
+                        },
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 140,
+                              child: onSwitch(deviceRunning: deviceRunning),
+                            ),
+                            deviceRunning
+                                ? motorStatusText(deviceRunning: deviceRunning)
+                                : greyColorText("ON"),
+                          ],
                         ),
-                        deviceRunning == false
-                            ? motorStatusText(deviceRunning: deviceRunning)
-                            : greyColorText("OFF"),
-                      ],
-                    ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          if (onTimer != null) onTimer!.cancel();
+                          if (offTimer != null) offTimer!.cancel();
+
+                          if (deviceData!
+                                      .appliances![0]
+                                      .a1![0]
+                                      .mode!
+                                      .opearation! ==
+                                  Operation.auto.index.toString() ||
+                              deviceData!
+                                      .appliances![0]
+                                      .a1![0]
+                                      .mode!
+                                      .opearation! ==
+                                  Operation.cyclic.index.toString()) {
+                            resetMode(
+                              turnOnMotor: false,
+                              buildContext: buildContext,
+                            );
+                          } else {
+                            motorONOFF(
+                              turnOnMotor: false,
+                              buildContext: buildContext,
+                            );
+                          }
+                        },
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 140,
+                              child: offSwitch(deviceRunning: deviceRunning),
+                            ),
+                            deviceRunning == false
+                                ? motorStatusText(deviceRunning: deviceRunning)
+                                : greyColorText("OFF"),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.070),
+                  issues(),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+
+
                 ],
               ),
-              SizedBox(height: 25),
-              issues(),
             ],
           ),
         ),
@@ -1755,7 +1815,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
                       showAppToast(
                         msg:
-                        "Something went wrong with device , please try again after 15 mins",
+                            "Something went wrong with device , please try again after 15 mins",
                         textColor: Colors.white,
                         bgColor: Colors.red,
                       );
@@ -1767,11 +1827,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       ).add(ShowDeviceAuthLoaderEvent(false));
                       showAppToast(
                         msg:
-                        "Something went wrong with device , please try again after 15 mins",
+                            "Something went wrong with device , please try again after 15 mins",
                         textColor: Colors.white,
                         bgColor: Colors.red,
                       );
-
                     });
               });
 
@@ -1788,18 +1847,15 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           textColor: Colors.white,
           bgColor: Colors.red,
         );
-
       }
     } else {
       showAppToast(
         msg:
-        "Unable to operate motor. Check if sufficient water or voltage or current are available",
-
+            "Unable to operate motor. Check if sufficient water or voltage or current are available",
 
         textColor: Colors.white,
         bgColor: Colors.red,
       );
-
     }
   }
 
@@ -1940,29 +1996,39 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   //ISSUES Widgets
 
   Widget issues() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        issueBuilder(
-          deviceData!.appliances![0].a1![0].dryrunTh == "1",
-          "assets/images/water.svg",
-          'Dry run',
-          _visible,
-        ),
-        issueBuilder(
-          deviceData!.voltage?.hvTh == '1' || deviceData!.voltage?.lvTh == '1',
-          "assets/images/thunder.svg",
-          'Overload',
-          _visible,
-        ),
-        issueBuilder(
-          deviceData!.appliances![0].a1![0].overloadTh == "1",
-          "assets/images/overloaded.svg",
-          'Electricity',
-          _visible,
-        ),
-      ],
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 5,horizontal: 2),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10)
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          issueBuilder(
+            deviceData!.appliances![0].a1![0].dryrunTh == "1",
+            "assets/images/water.svg",
+            'Dry run',
+            _visible,
+          ),
+          SizedBox(width: MediaQuery.of(context).size.width * 0.05,),
+          issueBuilder(
+            deviceData!.voltage?.hvTh == '1' || deviceData!.voltage?.lvTh == '1',
+            "assets/images/thunder.svg",
+            'Overload',
+            _visible,
+          ),
+          SizedBox(width: MediaQuery.of(context).size.width * 0.05,),
+          issueBuilder(
+            deviceData!.appliances![0].a1![0].overloadTh == "1",
+            "assets/images/overloaded.svg",
+            'Electricity',
+            _visible,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2054,9 +2120,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         });
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
         showAppToast(
-          msg:
-          "Mode Changed Successfully",
-
+          msg: "Mode Changed Successfully",
 
           textColor: Colors.white,
           bgColor: Colors.green,
@@ -2087,9 +2151,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
         widget.updateApplianceMode("a1ops", "1");
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
         showAppToast(
-          msg:
-          "Auto Mode delay updated successfully",
-
+          msg: "Auto Mode delay updated successfully",
 
           textColor: Colors.white,
           bgColor: Colors.green,
@@ -2115,8 +2177,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
         showAppToast(
-          msg:
-          "Cyclic Timer updated successfully",
+          msg: "Cyclic Timer updated successfully",
           textColor: Colors.white,
           bgColor: Colors.green,
         );
@@ -2141,8 +2202,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
         widget.updateModeVal("a1cTmr", state.returnResp.data['id']);
         showAppToast(
-          msg:
-          "Count Down updated successfully",
+          msg: "Count Down updated successfully",
           textColor: Colors.white,
           bgColor: Colors.green,
         );
@@ -3936,8 +3996,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
       showAppToast(
-        msg:
-        "Device Name Updated Successfully",
+        msg: "Device Name Updated Successfully",
         textColor: Colors.white,
         bgColor: Colors.green,
       );
@@ -3986,8 +4045,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
         deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
 
         showAppToast(
-          msg:
-          "Protection Val Updated Successfully",
+          msg: "Protection Val Updated Successfully",
           textColor: Colors.white,
           bgColor: Colors.green,
         );
@@ -4567,10 +4625,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 ),
                                 onPressed: () {
                                   if (deviceNameController.text.isEmpty) {
-
                                     showAppToast(
-                                      msg:
-                                      "Device Name is required",
+                                      msg: "Device Name is required",
                                       textColor: Colors.white,
                                       bgColor: Colors.red,
                                     );

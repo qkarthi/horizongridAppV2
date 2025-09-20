@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/main.dart';
 import 'package:horizon_grid_app/model/device/raw_dynamic_request.dart';
@@ -71,6 +72,18 @@ class CustomRouter {
         builder: (BuildContext context, GoRouterState state) {
           final deviceId = state.extra as String;
           return LogsScreen(deviceId: deviceId);
+        },
+      ),
+
+      GoRoute(
+        path: '/template3p1mv2',
+        name: RoutePath.template3p1mv2,
+        builder: (BuildContext context, GoRouterState state) {
+          return DeviceTemplateHGWC3P1MV2Details(
+            deviceRunning: (state.extra as Map)['deviceRunning'],
+            webSocketConnected: (state.extra as Map)['webSocketConnected'],
+            deviceData:(state.extra as Map)['deviceData'],
+          );
         },
       ),
     ],

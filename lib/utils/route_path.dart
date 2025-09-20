@@ -13,4 +13,5 @@ class RoutePath {
   static const String scheduleScreen = '/scheduleScreen';
   static const String assetInfoScreen = '/assetInfoScreen';
   static const String trialScreen = '/trialScreen';
+  static const String template3p1mv2 = '/template3p1mv2';
 }

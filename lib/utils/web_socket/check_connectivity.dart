@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
-import 'package:connectivity_plus/connectivity_plus.dart';
+
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ConnectionStatusSingleton {
   static final ConnectionStatusSingleton _singleton =
-  ConnectionStatusSingleton._internal();
+      ConnectionStatusSingleton._internal();
 
   // Private constructor
   ConnectionStatusSingleton._internal();
@@ -18,20 +18,18 @@ class ConnectionStatusSingleton {
 
   final BehaviorSubject<bool> connectionChangeSubject = BehaviorSubject<bool>();
 
-  final Connectivity _connectivity = Connectivity();
+  final InternetConnectionChecker _connectivity =
+      InternetConnectionChecker.instance;
 
-
-  void initialize() {
+  Future<void> initialize() async {
     // Check if the internet is available when the page is loaded
-    checkConnection();
+    connectionChangeSubject.add(await _connectivity.hasConnection);
 
-    _connectivity.onConnectivityChanged
-        .switchMap((event) async* {
-      yield await checkConnection();
-    }).listen((isConnected) {
-      // Emit the updated connection status
-      connectionChangeSubject.add(hasConnection);
-    });
+    _connectivity.onStatusChange
+        .listen((isConnected) {
+          checkConnection(isConnected);
+          // Emit the updated connection status
+        });
   }
 
   void dispose() {
@@ -39,14 +37,8 @@ class ConnectionStatusSingleton {
   }
 
   // Check actual internet connectivity
-  Future<bool> checkConnection() async {
-    try {
-      final result = await InternetAddress.lookup('google.com');
-      hasConnection = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
-    } on Exception catch (_) {
-      hasConnection = false;
-    }
-
-    return hasConnection;
+   checkConnection(InternetConnectionStatus event) async {
+    hasConnection = InternetConnectionStatus.connected.index == event.index;
+    connectionChangeSubject.add(hasConnection);
   }
 }

@@ -301,7 +301,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
               ),
             ),
           ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 5),
       Text(
         issueType.toUpperCase(),
         style: TextStyle(
@@ -310,7 +310,6 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
           fontSize: 9,
         ),
       ),
-      SizedBox(height: 10),
     ],
   );
 }
@@ -440,7 +439,7 @@ Widget deviceVoltageBuilder({
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  '${double.tryParse(current ?? '0.00')?.ceilToDouble() ?? 0.0}',
+                  '${double.tryParse(current ?? '0.00') ?? 0.0}',
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontFamily: AppConstants.poppinsFamily,

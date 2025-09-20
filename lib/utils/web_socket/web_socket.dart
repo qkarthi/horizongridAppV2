@@ -50,7 +50,6 @@ class WebsocketManager {
   WebsocketManager(this.firstMsg);
 
   Future<void> initialize() async {
-log(firstMsg.toString()+"eventData");
     _socket = null;
     final preferenceHelper = PreferenceHelper();
     token = await preferenceHelper.getString(PreferenceHelper.TOKEN);
@@ -77,9 +76,7 @@ log(firstMsg.toString()+"eventData");
       (event) {
         repeatedConnect = 0;
         socketConnected = true;
-        log(websocketSubject.isClosed!.toString());
         if (!websocketSubject.isClosed) {
-          log("subashConnect"+event);
 
           websocketSubject.add(event);
         }

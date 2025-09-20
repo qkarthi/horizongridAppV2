@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -32,6 +33,7 @@ import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
 import 'package:horizon_grid_app/utils/web_socket/manage_device_status.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
 
 class WidgetDeviceListDashboardScreen extends StatefulWidget {
@@ -153,7 +155,9 @@ class _WidgetDeviceListDashboardScreenState
   _listenerDeviceBloc(context, state) async {
     //Internet State
     if (state is InternetConnectionLoadedState) {
-      internetConnected = state.isConnected;
+      setState(() {
+        internetConnected = state.isConnected;
+      });
     }
 
     //List State
@@ -1613,8 +1617,11 @@ class _WidgetDeviceListDashboardScreenState
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
     try {
-          connectivity.connectionChangeSubject.listen((event) {
+      BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
+          connectivity.connectionChangeSubject.listen((event) async {
             if(mounted) {
+              BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
+
               //Updating internet connected
               BlocProvider.of<DeviceBloc>(
                 context,
@@ -1624,13 +1631,19 @@ class _WidgetDeviceListDashboardScreenState
                 //Used context stored variable in case of app goes on background
                 BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
               }
+              else{
+                WebsocketPool.disposeInstance("deviceListPage");
+              }
             }else{
               BlocProvider.of<DeviceBloc>(deviceBlocContext!)
-                  .add(InternetConnectionEvent(true));
+                  .add(InternetConnectionEvent(await InternetConnectionChecker.instance.hasConnection));
             }
           });
 
-    } catch (ex) {}
+    } catch (ex) {
+      BlocProvider.of<DeviceBloc>(deviceBlocContext!)
+          .add(InternetConnectionEvent(await InternetConnectionChecker.instance.hasConnection));
+    }
   }
 
   //Websockets
