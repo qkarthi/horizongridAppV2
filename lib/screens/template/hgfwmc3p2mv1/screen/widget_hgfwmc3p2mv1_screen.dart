@@ -71,8 +71,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   DeviceHGWC3P2MV1? deviceData;
 
   //Internet Connectivity Check
-  ConnectionStatusSingleton internetConnectivity =
-      ConnectionStatusSingleton.getInstance();
+  final connectivity = ConnectionStatusSingleton();
 
 
   //Socket
@@ -135,7 +134,7 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
   }
 
   void checkNetwork() async {
-    internetConnectivity.connectionChangeSubject.listen((event) {
+    connectivity.connectionStream.listen((event) {
       if (mounted) {
         setState(() {
           internetConnected = event;

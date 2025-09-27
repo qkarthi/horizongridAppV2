@@ -103,7 +103,7 @@ void showAppToast({
       "assets/images/logo2.svg",
       width: 16,
       height: 16,
-      color: Colors.black, // tint svg if needed
+      color: Colors.white, // tint svg if needed
     ),
     description: Text(
       msg,

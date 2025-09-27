@@ -8,6 +8,7 @@ import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
 import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
+import 'package:horizon_grid_app/screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
@@ -211,10 +212,14 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        if (deviceOnline) {
-                          Navigator.pop(context, reload);
-                        } else {
-                          Navigator.pop(context, 1);
+                        if(Navigator.canPop(context)) {
+                          if (deviceOnline) {
+                            Navigator.pop(context, reload);
+                          } else {
+                            Navigator.pop(context, 1);
+                          }
+                        }else{
+                          Navigator.push(context, MaterialPageRoute(builder: (context)=>DeviceListDashboardScreen()));
                         }
                       },
                       child: Icon(Icons.arrow_back, color: Colors.white),

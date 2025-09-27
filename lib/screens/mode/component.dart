@@ -1,11 +1,9 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
-
 import '../../utils/shared_utility.dart';
 
 getThemeMode() async {
@@ -699,8 +697,12 @@ class _AutoModeState extends State<AutoMode> {
                   // int selectedMin = _autoModeMinController.selectedItem;
                   // int selectedSec = _autoModeSecController.selectedItem;
 
+                  log(_autoModeSecController.selectedItem.toString());
+
                   int selectedMin = _autoModeMinController.selectedItem % 60;
-                  int selectedSec = _autoModeSecController.selectedItem % 60;
+                  int selectedSec = _autoModeSecController.selectedItem % 54;
+
+                  log(selectedSec.toString());
 
                   int totalSeconds = (selectedMin * 60) + selectedSec;
 
@@ -798,7 +800,8 @@ class _AutoModeState extends State<AutoMode> {
       controller: _autoModeSecController,
       isMinOrSec: true,
       textColor: Colors.black,
-      items: List.generate(60, (i) => i.toString().padLeft(2, '0')),
+      items: List.generate(60, (i) => i.toString().padLeft(2, '0')).where((s) => int.parse(s) > 5) // remove 1–5
+          .toList(),
       // ["00", ..., "59"]
       initialIndex: widget.sec ?? 0,
       // Start at "00"

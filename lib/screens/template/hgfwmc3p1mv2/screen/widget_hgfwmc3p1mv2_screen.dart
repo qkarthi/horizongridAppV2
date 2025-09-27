@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
@@ -23,6 +21,7 @@ import 'package:horizon_grid_app/screens_util/screens_utils.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
+import 'package:horizon_grid_app/utils/media_query.dart';
 import 'package:horizon_grid_app/utils/route_path.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
@@ -32,7 +31,6 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 import 'package:water_animation/water_animation.dart';
-
 import 'hgfwmc3p1mv2_screen.dart';
 
 class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
@@ -53,7 +51,7 @@ class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
 }
 
 class _WidgetDetailsTemplateHGWC3P1MV2State
-    extends State<WidgetDetailsTemplateHGWC3P1MV2> {
+    extends State<WidgetDetailsTemplateHGWC3P1MV2> with WidgetsBindingObserver{
   final PageController _controller = PageController();
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -68,26 +66,24 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   bool socketConnected = true;
   bool _hasNavigatedOnResume = false;
   DeviceHGWC3P1MV2? deviceData;
-  ConnectionStatusSingleton connectivity =
-      ConnectionStatusSingleton.getInstance();
+  final connectivity = ConnectionStatusSingleton();
   BuildContext? deviceBlocContext;
 
   //Storing blocContext if app goes background
   late DeviceBloc _deviceBloc;
 
   //App State Functions
-  handleAppCycleState() {
-    AppLifecycleListener(
-      onResume: () => _handleTransition('resume'),
-      onInactive: () => _handleTransition('inactive'),
-      onPause: () => _handleTransition('pause'),
-      onDetach: () => _handleTransition('detach'),
-    );
-  }
+  // handleAppCycleState() {
+  //   AppLifecycleListener(
+  //     onResume: () => _handleTransition('resume'),
+  //     onInactive: () => _handleTransition('inactive'),
+  //     onPause: () => _handleTransition('pause'),
+  //     onDetach: () => _handleTransition('detach'),
+  //   );
+  // }
 
-  void _handleTransition(String name) {
-    log("Bg" + name);
-    if (name == "resume" && !_hasNavigatedOnResume) {
+  void _handleTransition(AppLifecycleState  state) {
+    if (state == AppLifecycleState.resumed && !_hasNavigatedOnResume) {
       _hasNavigatedOnResume = true;
       if (mounted) {
         NavigationService.goToDeviceDetails(
@@ -96,7 +92,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
           socketConnected,
         );
       }
-    } else if (name == "pause") {
+    } else if (state == AppLifecycleState.paused) {
       _hasNavigatedOnResume = false;
       WebsocketPool.disposeInstance(deviceData!.id!);
     }
@@ -104,6 +100,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     WebsocketPool.disposeInstance(deviceData!.id!);
     super.dispose();
   }
@@ -117,13 +114,20 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     getThemeData();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      handleAppCycleState();
       listenWebSocket();
     });
+    WidgetsBinding.instance.addObserver(this);
 
     super.initState();
   }
 
+
+
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _handleTransition(state);
+  }
   void checkNetworkAndFetchAPIFunction() async {
     try {
       //_deviceBloc is Used as context stored variable in case of app goes on background
@@ -139,7 +143,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         DeviceOfflineCheckEvent(request, widget.deviceData!.id.toString()),
       );
       if (!internetConnected) {
-        connectivity.connectionChangeSubject.listen((event) {
+        connectivity.connectionStream.listen((event) {
           //Updating internet status
           _deviceBloc.add(InternetConnectionEvent(event));
         });
@@ -178,7 +182,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     var socket = WebsocketPool.getInstance(deviceData!.id!, data);
     socket.initialize();
     socket.websocketSubject.listen((event) {
-      log("event" + event);
       BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
 
       WebSocketResponse response = WebSocketResponse.fromJson(
@@ -813,6 +816,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       voltage: voltage,
       appliances: deviceData!.appliances,
       rtc: deviceData!.rtc,
+      scheduler: deviceData!.scheduler,
       lastActive: deviceData!.lastActive,
     );
     deviceData!.appliances![0].a1![0].current = current;
@@ -1396,6 +1400,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         lastActive: deviceData!.lastActive,
         voltage: deviceData!.voltage,
         appliances: deviceData!.appliances,
+        scheduler: deviceData!.scheduler,
+
       );
 
       deviceData!.appliances![0].a1![0].current = current;
@@ -4081,7 +4087,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       child: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 20),
+             SizedBox(height: MediaScreenSize().height * 0.01),
             Container(
               decoration: BoxDecoration(
                 color:
@@ -4113,8 +4119,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               color: isDark ? Colors.white : Colors.black,
                             ),
                           ),
-                          SizedBox(height: 6),
-                          SizedBox(height: 4),
+                          SizedBox(height: MediaScreenSize().height * 0.005),
+
                           Text(
                             deviceDetails?.iPaddress ?? '192.232.23.23',
                             textAlign: TextAlign.center,
@@ -4125,7 +4131,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               color: isDark ? Colors.white : Colors.black,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          SizedBox(height: MediaScreenSize().height * 0.005),
                           Text(
                             'Last Active',
                             style: TextStyle(
@@ -4138,7 +4144,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontSize: 12,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          SizedBox(height: MediaScreenSize().height * 0.006),
+
                           Text(
                             formatTimestamp(deviceDetails!.lastDisconnected),
                             style: TextStyle(
@@ -4148,7 +4155,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontSize: 12,
                             ),
                           ),
-                          SizedBox(height: 6),
+                          SizedBox(height: MediaScreenSize().height * 0.006),
+
                           Text(
                             'Last Running Duration',
                             style: TextStyle(
@@ -4161,7 +4169,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontSize: 12,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          SizedBox(height: MediaScreenSize().height * 0.006),
+
                           Text(
                             formatDuration(duration),
                             style: TextStyle(
@@ -4180,8 +4189,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                           Stack(
                             children: [
                               SizedBox(
-                                width: 150,
-                                height: 140,
+                                width: 130,
+                                height: 120,
                                 child: SleekCircularSlider(
                                   min: 0,
                                   max: 100,
@@ -4248,7 +4257,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                                 : Colors.black,
                                       ),
                                     ),
-                                    SizedBox(width: 90),
+                                    SizedBox(width: MediaScreenSize().width * 0.05),
+
                                     Text(
                                       '100',
                                       textAlign: TextAlign.center,
@@ -4274,7 +4284,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: MediaScreenSize().height * 0.02),
+
 
             settings(
               title: 'Current Firmware',
@@ -4286,7 +4297,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 });
               },
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: MediaScreenSize().height * 0.02),
+
             settings(
               title: 'Hardware Name',
               subTitle: deviceDetails?.name ?? 'Assest Name',
@@ -4298,7 +4310,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 });
               },
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: MediaScreenSize().height * 0.02),
+
             settings(
               title: 'Warranty',
               subTitle: 'Register your product',
@@ -4310,7 +4323,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               },
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: MediaScreenSize().height * 0.02),
+
             settings(
               title: 'Device Logs',
               subTitle: 'View your logs',
@@ -4324,7 +4338,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               },
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: MediaScreenSize().height * 0.02),
+
             settings(
               title: 'Protection Val',
               subTitle: 'Edit your protection val',
@@ -4364,7 +4379,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 _showProtectionValDialog(context);
               },
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: MediaScreenSize().height * 0.01),
+
           ],
         ),
       ),
@@ -4386,10 +4402,10 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ),
       child: Padding(
         padding: const EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 21,
-          bottom: 21,
+          left: 16,
+          right: 16,
+          top: 10,
+          bottom: 10,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -4410,7 +4426,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                       color: isDark ? Colors.white : Colors.black,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  SizedBox(height: MediaScreenSize().height * 0.01),
+
                   Text(
                     subTitle,
                     textAlign: TextAlign.start,

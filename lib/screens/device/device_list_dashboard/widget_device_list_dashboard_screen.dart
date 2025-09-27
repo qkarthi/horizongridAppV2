@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_event.dart';
@@ -35,6 +34,7 @@ import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:water_animation/water_animation.dart';
 
 class WidgetDeviceListDashboardScreen extends StatefulWidget {
   const WidgetDeviceListDashboardScreen({super.key, required this.screenType});
@@ -60,12 +60,9 @@ class _WidgetDeviceListDashboardScreenState
   List deviceOffline = [];
 
   // Connectivity Check
-  ConnectionStatusSingleton connectivity =
-      ConnectionStatusSingleton.getInstance();
+  final connectivity = ConnectionStatusSingleton();
   Map<String, dynamic> data = {};
   List<ManageDevices> devicesStatus = [];
-
-
 
   // Theme
   var session = PreferenceHelper();
@@ -92,20 +89,19 @@ class _WidgetDeviceListDashboardScreenState
   //Storing blocContext after app goes background
 
   //App State Functions
-  handleAppCycleState() {
-    AppLifecycleListener(
-      onResume: () => _handleTransition('resume'),
-      onInactive: () => _handleTransition('inactive'),
-      onPause: () => _handleTransition('pause'),
-      onDetach: () => _handleTransition('detach'),
-    );
-  }
+  // handleAppCycleState() {
+  //   AppLifecycleListener(
+  //     onResume: () => _handleTransition('resume'),
+  //     onInactive: () => _handleTransition('inactive'),
+  //     onPause: () => _handleTransition('pause'),
+  //     onDetach: () => _handleTransition('detach'),
+  //   );
+  // }
 
-  void _handleTransition(String name) {
-    if (name == "resume") {
+  void _handleTransition(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
       checkNetworkAndFetchAPIFunction();
-    }
-    else if(name  == "pause"){
+    } else if (state == AppLifecycleState.paused) {
       WebsocketPool.disposeInstance("deviceListPage");
     }
   }
@@ -116,9 +112,14 @@ class _WidgetDeviceListDashboardScreenState
     internetConnected = null;
     connectivity.initialize(); //
     getThemeData();
-    handleAppCycleState();
     checkNetworkAndFetchAPIFunction();
+    WidgetsBinding.instance.addObserver(this);
     super.initState();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _handleTransition(state);
   }
 
   getThemeData() async {
@@ -129,6 +130,11 @@ class _WidgetDeviceListDashboardScreenState
     themeChangeModeData = themeMode ?? "3";
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -477,7 +483,7 @@ class _WidgetDeviceListDashboardScreenState
         showAppToast(
           msg: "Session expired, Please login again to continue.",
           bgColor: Colors.red,
-          textColor: Colors.white
+          textColor: Colors.white,
         );
       }
     }
@@ -898,11 +904,11 @@ class _WidgetDeviceListDashboardScreenState
                                     Navigator.of(context).pop();
                                   } else {
                                     showAppToast(
-                                        msg:  "Please select an option for all dropdown",
-                                        bgColor: Colors.red,
-                                        textColor: Colors.white
+                                      msg:
+                                          "Please select an option for all dropdown",
+                                      bgColor: Colors.red,
+                                      textColor: Colors.white,
                                     );
-
                                   }
                                 },
                                 "Update",
@@ -1267,106 +1273,148 @@ class _WidgetDeviceListDashboardScreenState
     int? index,
     String? mode,
   }) {
-    return Container(
-      padding: EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color:
-            checkMotorRunningFunction(id, index)
-                ? Colors.green.shade300
-                : Colors.grey.shade100,
-      ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0, bottom: 4),
-            child: Text(
-              name!.capitalize()!,
-              style: TextStyle(
-                color:
-                    checkMotorRunningFunction(id!, index)
-                        ? Colors.white
-                        : Colors.black,
-                fontSize: 13,
-                fontFamily: AppConstants.poppinsFamily,
-                fontWeight: FontWeight.w500,
+    return Stack(
+      children: [
+
+        Container(
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color
+                // checkMotorRunningFunction(id, index)
+                //     ? Colors.green.shade300
+                    : Colors.grey.shade100,
+          ),
+          child: Stack(
+            children: [
+              if (checkMotorRunningFunction(id, index))
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: WaterAnimation(
+                  width: MediaQuery.of(context).size.width,
+                  waterFillFraction: 0.6,
+                  // 50% fill level
+                  fillTransitionDuration: Duration(seconds: 1),
+                  fillTransitionCurve: Curves.easeInOut,
+                  amplitude: 20,
+                  frequency: 1,
+                  speed: 3,
+                  waterColor: Colors.blue,
+                  gradientColors: [Colors.blue, Colors.lightBlueAccent],
+                  enableRipple: true,
+                  enableShader: false,
+                  enableSecondWave: true,
+                  secondWaveColor: Colors.blueAccent,
+                  secondWaveAmplitude: 10.0,
+                  secondWaveFrequency: 1.5,
+                  secondWaveSpeed: 1.0,
+                  realisticWave: true,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  onTap: () {
+                    print('Water tapped!');
+                  },
+                ),
               ),
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                checkMotorRunningFunction(id, index)
-                    ? SvgPicture.asset("assets/images/well_motor_on.svg")
-                    : SvgPicture.asset("assets/images/well_motor_off.svg"),
-                SizedBox(height: 5),
-                Text(
-                  checkMotorRunningFunction(id, index) ? "Running" : "Stopped",
-                  style: TextStyle(
-                    color:
-                        checkMotorRunningFunction(id, index)
-                            ? Colors.green.shade700
-                            : Colors.grey,
-                    fontSize: checkMotorRunningFunction(id, index) ? 18 : 14,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
+              Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4.0, bottom: 4),
+                    child: Text(
+                      name!.capitalize(),
+                      style: TextStyle(
+                        color:
+                            checkMotorRunningFunction(id!, index)
+                                ? Colors.white
+                                : Colors.black,
+                        fontSize: 13,
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.only(
-              top: 8.0,
-              bottom: 8,
-              left: 4,
-              right: 4,
-            ),
-            margin: const EdgeInsets.only(top: 8.0, bottom: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "Mode : ",
-                  style: TextStyle(
-                    color:
+                  Container(
+                    padding: EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
                         checkMotorRunningFunction(id, index)
-                            ? Colors.green.shade800
-                            : Colors.black54,
-                    fontSize: 14,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
+                            ? SvgPicture.asset("assets/images/well_motor_on.svg")
+                            : SvgPicture.asset("assets/images/well_motor_off.svg"),
+                        SizedBox(height: 5),
+                        Text(
+                          checkMotorRunningFunction(id, index) ? "Running" : "Stopped",
+                          style: TextStyle(
+                            color:
+                                checkMotorRunningFunction(id, index)
+                                    ? Colors.green.shade700
+                                    : Colors.grey,
+                            fontSize: checkMotorRunningFunction(id, index) ? 18 : 14,
+                            fontFamily: AppConstants.poppinsFamily,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Text(
-                  getOperationModeDisplay(mode).capitalize(),
+                  Container(
+                    padding: const EdgeInsets.only(
+                      top: 8.0,
+                      bottom: 8,
+                      left: 4,
+                      right: 4,
+                    ),
+                    margin: const EdgeInsets.only(top: 8.0, bottom: 8,left: 10,right: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Mode : ",
+                          style: TextStyle(
+                            color:
+                                checkMotorRunningFunction(id, index)
+                                    ? Colors.green.shade800
+                                    : Colors.black54,
+                            fontSize: 14,
+                            fontFamily: AppConstants.poppinsFamily,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          getOperationModeDisplay(mode).capitalize(),
 
-                  style: TextStyle(
-                    color:
-                        checkMotorRunningFunction(id, index)
-                            ? Colors.green.shade800
-                            : Colors.black,
+                          style: TextStyle(
+                            color:
+                                checkMotorRunningFunction(id, index)
+                                    ? Colors.green.shade800
+                                    : Colors.black,
 
-                    fontSize: 14,
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            fontFamily: AppConstants.poppinsFamily,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -1375,12 +1423,12 @@ class _WidgetDeviceListDashboardScreenState
       onTap: () {
         if (isGenericDevice) {
           showAppToast(
-            msg:  "Currently services are "
+            msg:
+                "Currently services are "
                 "unavailable, Please try refreshing the page",
-            textColor:Colors.white,
+            textColor: Colors.white,
             bgColor: Colors.red,
           );
-
         }
       },
       child: Container(
@@ -1618,31 +1666,38 @@ class _WidgetDeviceListDashboardScreenState
   void checkNetworkAndFetchAPIFunction() async {
     try {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
-          connectivity.connectionChangeSubject.listen((event) async {
-            if(mounted) {
-              BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(false));
+      connectivity.connectionStream.listen((event) async {
+        if (mounted) {
+          BlocProvider.of<DeviceBloc>(
+            context,
+          ).add(ShowDeviceAuthLoaderEvent(false));
 
-              //Updating internet connected
-              BlocProvider.of<DeviceBloc>(
-                context,
-              ).add(InternetConnectionEvent(event));
+          //Updating internet connected
+          BlocProvider.of<DeviceBloc>(
+            context,
+          ).add(InternetConnectionEvent(event));
 
-              if (event) {
-                //Used context stored variable in case of app goes on background
-                BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
-              }
-              else{
-                WebsocketPool.disposeInstance("deviceListPage");
-              }
-            }else{
-              BlocProvider.of<DeviceBloc>(deviceBlocContext!)
-                  .add(InternetConnectionEvent(await InternetConnectionChecker.instance.hasConnection));
-            }
-          });
-
+          if (event) {
+            //Used context stored variable in case of app goes on background
+            BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          } else {
+            WebsocketPool.disposeInstance("deviceListPage");
+          }
+        } else {
+          internetConnected =
+              await InternetConnectionChecker.instance.hasConnection;
+          // BlocProvider.of<DeviceBloc>(deviceBlocContext!)
+          //     .add(InternetConnectionEvent(await InternetConnectionChecker.instance.hasConnection));
+        }
+      });
     } catch (ex) {
-      BlocProvider.of<DeviceBloc>(deviceBlocContext!)
-          .add(InternetConnectionEvent(await InternetConnectionChecker.instance.hasConnection));
+      if (!BlocProvider.of<DeviceBloc>(deviceBlocContext!).isClosed) {
+        BlocProvider.of<DeviceBloc>(deviceBlocContext!).add(
+          InternetConnectionEvent(
+            await InternetConnectionChecker.instance.hasConnection,
+          ),
+        );
+      }
     }
   }
 
@@ -1690,11 +1745,11 @@ class _WidgetDeviceListDashboardScreenState
             yield await event;
           })
           .listen((event) {
-        showAppToast(
-          msg:  event.toString(),
-          textColor:Colors.white,
-          bgColor: Colors.red,
-        );
+            showAppToast(
+              msg: event.toString(),
+              textColor: Colors.white,
+              bgColor: Colors.red,
+            );
             if (mounted) {
               setState(() {
                 socketConnected = socket.socketConnected ?? false;
@@ -1712,8 +1767,8 @@ class _WidgetDeviceListDashboardScreenState
       int i = 0;
       for (WebSocketResponse res in response) {
         if (res.update != null && res.update!.isNotEmpty) {
-           if(deviceOffline.contains(res.update!.first!.entityId!.id)){
-             BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          if (deviceOffline.contains(res.update!.first!.entityId!.id)) {
+            BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
           }
 
           for (var socketElement in res.update!) {

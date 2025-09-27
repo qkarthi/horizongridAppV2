@@ -4,41 +4,44 @@ import 'dart:developer';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
 
+import 'package:rxdart/rxdart.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
+
 class ConnectionStatusSingleton {
-  static final ConnectionStatusSingleton _singleton =
-      ConnectionStatusSingleton._internal();
-
-  // Private constructor
+  // Singleton setup
+  static final ConnectionStatusSingleton _instance =
   ConnectionStatusSingleton._internal();
+  ConnectionStatusSingleton._internal();
+  factory ConnectionStatusSingleton() => _instance;
 
-  // Singleton access
-  static ConnectionStatusSingleton getInstance() => _singleton;
-
-  bool hasConnection = false;
-
-  final BehaviorSubject<bool> connectionChangeSubject = BehaviorSubject<bool>();
-
-  final InternetConnectionChecker _connectivity =
+  final _connectionController = BehaviorSubject<bool>();
+  final InternetConnectionChecker _checker =
       InternetConnectionChecker.instance;
 
-  Future<void> initialize() async {
-    // Check if the internet is available when the page is loaded
-    connectionChangeSubject.add(await _connectivity.hasConnection);
+  // Public stream (read-only, distinct to avoid duplicates)
+  Stream<bool> get connectionStream =>
+      _connectionController.stream.distinct();
 
-    _connectivity.onStatusChange
-        .listen((isConnected) {
-          checkConnection(isConnected);
-          // Emit the updated connection status
-        });
+  // Current connection state
+  bool get hasConnection => _connectionController.valueOrNull ?? false;
+
+  Future<void> initialize() async {
+    // Emit initial status
+    final initial = await _checker.hasConnection;
+    _connectionController.add(initial);
+
+    // Listen for future changes
+    _checker.onStatusChange.listen((status) {
+      final connected = status == InternetConnectionStatus.connected;
+
+      // Add only if value actually changed
+      if (_connectionController.valueOrNull != connected) {
+        _connectionController.add(connected);
+      }
+    });
   }
 
   void dispose() {
-    //connectionChangeSubject.close();
-  }
-
-  // Check actual internet connectivity
-   checkConnection(InternetConnectionStatus event) async {
-    hasConnection = InternetConnectionStatus.connected.index == event.index;
-    connectionChangeSubject.add(hasConnection);
+    _connectionController.close();
   }
 }

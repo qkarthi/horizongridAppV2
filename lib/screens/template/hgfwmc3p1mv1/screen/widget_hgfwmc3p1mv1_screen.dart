@@ -59,8 +59,7 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
   bool internetConnected = true;
 
   DeviceFWMC3P1MV1? deviceData;
-  ConnectionStatusSingleton connectivity =
-      ConnectionStatusSingleton.getInstance();
+  final connectivity = ConnectionStatusSingleton();
   BuildContext? deviceBlocContext;
 
   // App State Functions
@@ -91,7 +90,7 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
   }
 
   void checkNetwork() async {
-    connectivity.connectionChangeSubject.listen((event) {
+    connectivity.connectionStream.listen((event) {
       if (mounted) {
         setState(() {
           internetConnected = event;
