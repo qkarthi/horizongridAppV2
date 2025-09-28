@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:gif/gif.dart' show Autostart, Gif, GifController;
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
+import 'package:horizon_grid_app/utils/media_query.dart';
 import 'package:toastification/toastification.dart';
 
 //Success POPUP
@@ -91,46 +92,70 @@ Widget greyColorText(String status) {
 Widget onSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-        height: 140,
-        width: 140,
-        "assets/images/green_button.svg",
+        height: MediaScreenSize().height * 0.15,
+        width: MediaScreenSize().width * 0.1,
+        "assets/images/power.svg",
+        color: Colors.green,
         fit: BoxFit.contain,
       )
       : SvgPicture.asset(
-        height: 105,
-        width: 105,
-        "assets/images/white_button.svg",
+        height: MediaScreenSize().height * 0.15,
+
+        width: MediaScreenSize().width * 0.1,
+
+        "assets/images/power.svg",
+        color: Colors.grey,
         fit: BoxFit.contain,
       );
 }
 
 Widget offSwitch({bool? deviceRunning}) {
-  return Container(
-    decoration: const BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(100)),
-    ),
-    child:
-        deviceRunning == false
-            ? SvgPicture.asset(
-              height: 140,
-              width: 140,
-              "assets/images/red_button.svg",
-              fit: BoxFit.fill,
-            )
-            : SvgPicture.asset(
-              height: 105,
-              width: 105,
-              "assets/images/white_button.svg",
-              fit: BoxFit.contain,
-            ),
+  return deviceRunning == true
+      ? SvgPicture.asset(
+        height: MediaScreenSize().height * 0.15,
+        width: MediaScreenSize().width * 0.1,
+        "assets/images/power.svg",
+        color: Colors.grey,
+        fit: BoxFit.contain,
+      )
+      : SvgPicture.asset(
+        height: MediaScreenSize().height * 0.15,
 
-    // const Icon(
-    //   Icons.power_settings_new_rounded,
-    //   size: 85,
-    //   color: Colors.white,
-    // ),
-  );
+        width: MediaScreenSize().width * 0.1,
+
+        "assets/images/power.svg",
+        color: Colors.red,
+        fit: BoxFit.contain,
+      );
 }
+
+// Widget offSwitch({bool? deviceRunning}) {
+//   return Container(
+//     decoration: const BoxDecoration(
+//       borderRadius: BorderRadius.all(Radius.circular(100)),
+//     ),
+//     child:
+//         deviceRunning == false
+//             ? SvgPicture.asset(
+//               height: 140,
+//               width: 140,
+//               "assets/images/red_button.svg",
+//               fit: BoxFit.fill,
+//             )
+//             : SvgPicture.asset(
+//               height: 105,
+//               width: 105,
+//               "assets/images/white_button.svg",
+//               fit: BoxFit.contain,
+//             ),
+//
+//     // const Icon(
+//     //   Icons.power_settings_new_rounded,
+//     //   size: 85,
+//     //   color: Colors.white,
+//     // ),
+//   );
+// }
 
 //On and Off Popups
 
@@ -267,8 +292,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             opacity: _visible ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 500),
             child: Container(
-              width: 55,
-              height: 55,
+              width: MediaScreenSize().width * 0.06,
+              height: MediaScreenSize().height * 0.4,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.red, width: 2),
@@ -285,8 +310,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             ),
           )
           : Container(
-            width: 55,
-            height: 55,
+        width: MediaScreenSize().width * 0.06,
+        height: MediaScreenSize().height * 0.04,
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -294,6 +319,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             child: Center(
               child: SvgPicture.asset(
                 icon,
+                fit: BoxFit.fill,
                 colorFilter: ColorFilter.mode(
                   isWarning ? Colors.red : Colors.grey,
                   BlendMode.srcIn,
@@ -373,11 +399,9 @@ Widget deviceVoltageBuilder({
   return Container(
     padding: EdgeInsets.symmetric(vertical: 15, horizontal: 6),
     decoration: BoxDecoration(
-      gradient: RadialGradient(colors: [
-        bgColor!.withOpacity(0.9),
-        bgColor!,
-        bgColor.withOpacity(0.8)
-      ]),
+      gradient: RadialGradient(
+        colors: [bgColor!.withOpacity(0.9), bgColor!, bgColor.withOpacity(0.8)],
+      ),
       borderRadius: const BorderRadius.all(Radius.circular(10)),
     ),
     child: Column(
@@ -602,8 +626,8 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
           ),
           child: Center(
             child: Container(
-              height: size.height * 0.2,
-              width: size.width * 0.5,
+              height: size.height * 0.3,
+              width: size.width * 0.75,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),

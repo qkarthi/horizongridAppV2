@@ -448,12 +448,12 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   Widget buildDeviceDetailsTab() {
     return Container(
       color: isDark ? CustomColors.primaryColor : Colors.white,
-      margin: EdgeInsets.only(top: 15),
+      margin: EdgeInsets.only(top: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8),
             child: Center(
               child: Text(
                 maxLines: 1,
@@ -470,12 +470,11 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
               ),
             ),
           ),
-          SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(left: 10, right: 10),
-            child: Container(
+            SizedBox(
+            height: MediaScreenSize().height * 0.01,),
+            Container(
               padding: const EdgeInsets.only(left: 10, right: 10),
-              height: 50,
+              height: MediaScreenSize().height * 0.05,
               decoration: BoxDecoration(
                 color:
                     isDark
@@ -524,7 +523,8 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
                 ],
               ),
             ),
-          ),
+          SizedBox(
+            height: MediaScreenSize().height * 0.015),
           Expanded(
             child: PageView(
               controller: _controller,
@@ -869,209 +869,196 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   Widget deviceControl() {
     return Padding(
       padding: const EdgeInsets.only(left: 10, right: 10, top: 0),
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            devicesVoltage(),
-            const SizedBox(height: 5),
-            buildTabMotor1(),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+
+        children: [
+          devicesVoltage(),
+          buildTabMotor1(),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+
+        ],
       ),
     );
   }
 
   Widget devicesVoltage() {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: isDark! ? Colors.transparent : Colors.grey,
-            blurRadius: 2,
-          ),
-        ],
-        color: isDark! ? CustomColors.darkPrimaryColor : Colors.white,
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Expanded(
-                flex: 1,
-                child: deviceVoltageBuilder(
-                  title: "R Phase",
-                  bgColor: Colors.red,
-                  voltage:
-                      deviceData != null &&
-                              deviceData!.voltage != null &&
-                              deviceData!.voltage!.r != null &&
-                              deviceData!.voltage!.r!.isNotEmpty
-                          ? deviceData!.voltage!.r.toString()
-                          : "0",
-                  current:
-                      deviceData != null &&
-                              deviceData != null &&
-                              deviceData!.appliances![0].a1![0].current !=
-                                  null &&
-                              deviceData!.appliances![0].a1![0].current!.r !=
-                                  null &&
-                              deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .current!
-                                  .r!
-                                  .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0].current!.r
-                              .toString()
-                          : "0",
-                ),
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Expanded(
+              flex: 1,
+              child: deviceVoltageBuilder(
+                title: "R Phase",
+                bgColor: Colors.red,
+                voltage:
+                    deviceData != null &&
+                            deviceData!.voltage != null &&
+                            deviceData!.voltage!.r != null &&
+                            deviceData!.voltage!.r!.isNotEmpty
+                        ? deviceData!.voltage!.r.toString()
+                        : "0",
+                current:
+                    deviceData != null &&
+                            deviceData != null &&
+                            deviceData!.appliances![0].a1![0].current !=
+                                null &&
+                            deviceData!.appliances![0].a1![0].current!.r !=
+                                null &&
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .current!
+                                .r!
+                                .isNotEmpty
+                        ? deviceData!.appliances![0].a1![0].current!.r
+                            .toString()
+                        : "0",
               ),
-              const SizedBox(width: 15),
-              Expanded(
-                flex: 1,
-                child: deviceVoltageBuilder(
-                  title: "Y Phase",
-                  bgColor: Color(0xFFFFAA32),
-                  voltage:
-                      deviceData != null &&
-                              deviceData!.voltage != null &&
-                              deviceData!.voltage!.y != null &&
-                              deviceData!.voltage!.y!.isNotEmpty
-                          ? deviceData!.voltage!.y.toString()
-                          : "0",
-                  current:
-                      deviceData != null &&
-                              deviceData!.appliances![0].a1![0].current !=
-                                  null &&
-                              deviceData!.appliances![0].a1![0].current!.y !=
-                                  null &&
-                              deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .current!
-                                  .y!
-                                  .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0].current!.y
-                              .toString()
-                          : "0 A",
-                ),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              flex: 1,
+              child: deviceVoltageBuilder(
+                title: "Y Phase",
+                bgColor: Color(0xFFFFAA32),
+                voltage:
+                    deviceData != null &&
+                            deviceData!.voltage != null &&
+                            deviceData!.voltage!.y != null &&
+                            deviceData!.voltage!.y!.isNotEmpty
+                        ? deviceData!.voltage!.y.toString()
+                        : "0",
+                current:
+                    deviceData != null &&
+                            deviceData!.appliances![0].a1![0].current !=
+                                null &&
+                            deviceData!.appliances![0].a1![0].current!.y !=
+                                null &&
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .current!
+                                .y!
+                                .isNotEmpty
+                        ? deviceData!.appliances![0].a1![0].current!.y
+                            .toString()
+                        : "0 A",
               ),
-              const SizedBox(width: 15),
-              Expanded(
-                flex: 1,
-                child: deviceVoltageBuilder(
-                  title: "B Phase",
-                  bgColor: Colors.blue,
-                  voltage:
-                      deviceData != null &&
-                              deviceData!.voltage != null &&
-                              deviceData!.voltage!.b != null &&
-                              deviceData!.voltage!.b!.isNotEmpty
-                          ? deviceData!.voltage!.b.toString()
-                          : "0",
-                  current:
-                      deviceData != null &&
-                              deviceData!.appliances![0].a1![0].current !=
-                                  null &&
-                              deviceData!.appliances![0].a1![0].current!.b !=
-                                  null &&
-                              deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .current!
-                                  .b!
-                                  .isNotEmpty
-                          ? deviceData!.appliances![0].a1![0].current!.b
-                              .toString()
-                          : "0",
-                ),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              flex: 1,
+              child: deviceVoltageBuilder(
+                title: "B Phase",
+                bgColor: Colors.blue,
+                voltage:
+                    deviceData != null &&
+                            deviceData!.voltage != null &&
+                            deviceData!.voltage!.b != null &&
+                            deviceData!.voltage!.b!.isNotEmpty
+                        ? deviceData!.voltage!.b.toString()
+                        : "0",
+                current:
+                    deviceData != null &&
+                            deviceData!.appliances![0].a1![0].current !=
+                                null &&
+                            deviceData!.appliances![0].a1![0].current!.b !=
+                                null &&
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .current!
+                                .b!
+                                .isNotEmpty
+                        ? deviceData!.appliances![0].a1![0].current!.b
+                            .toString()
+                        : "0",
               ),
-            ],
-          ),
-          // const SizedBox(height: 15),
-          // Row(
-          //   crossAxisAlignment: CrossAxisAlignment.start,
-          //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-          //   children: [
-          //     Expanded(
-          //       flex: 1,
-          //       child: deviceCurrentBuilder(
-          //         title: "R",
-          //         bgColor: Colors.red,
-          //         current:
-          //             deviceData != null &&
-          //                     deviceData != null &&
-          //                     deviceData!.appliances![0].a1![0].current !=
-          //                         null &&
-          //                     deviceData!.appliances![0].a1![0].current!.r !=
-          //                         null &&
-          //                     deviceData!
-          //                         .appliances![0]
-          //                         .a1![0]
-          //                         .current!
-          //                         .r!
-          //                         .isNotEmpty
-          //                 ? deviceData!.appliances![0].a1![0].current!.r
-          //                     .toString()
-          //                 : "0",
-          //       ),
-          //     ),
-          //     const SizedBox(width: 15),
-          //     Expanded(
-          //       flex: 1,
-          //       child: deviceCurrentBuilder(
-          //         title: "Y",
-          //         bgColor: Color(0xFFFFAA32),
-          //         current:
-          //             deviceData != null &&
-          //                     deviceData!.appliances![0].a1![0].current !=
-          //                         null &&
-          //                     deviceData!.appliances![0].a1![0].current!.y !=
-          //                         null &&
-          //                     deviceData!
-          //                         .appliances![0]
-          //                         .a1![0]
-          //                         .current!
-          //                         .y!
-          //                         .isNotEmpty
-          //                 ? deviceData!.appliances![0].a1![0].current!.y
-          //                     .toString()
-          //                 : "0 A",
-          //       ),
-          //     ),
-          //     const SizedBox(width: 15),
-          //     Expanded(
-          //       flex: 1,
-          //       child: deviceCurrentBuilder(
-          //         title: "B",
-          //         bgColor: Colors.blue,
-          //         current:
-          //             deviceData != null &&
-          //                     deviceData!.appliances![0].a1![0].current !=
-          //                         null &&
-          //                     deviceData!.appliances![0].a1![0].current!.b !=
-          //                         null &&
-          //                     deviceData!
-          //                         .appliances![0]
-          //                         .a1![0]
-          //                         .current!
-          //                         .b!
-          //                         .isNotEmpty
-          //                 ? deviceData!.appliances![0].a1![0].current!.b
-          //                     .toString()
-          //                 : "0",
-          //       ),
-          //     ),
-          //   ],
-          // ),
-        ],
-      ),
+            ),
+          ],
+        ),
+        // const SizedBox(height: 15),
+        // Row(
+        //   crossAxisAlignment: CrossAxisAlignment.start,
+        //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+        //   children: [
+        //     Expanded(
+        //       flex: 1,
+        //       child: deviceCurrentBuilder(
+        //         title: "R",
+        //         bgColor: Colors.red,
+        //         current:
+        //             deviceData != null &&
+        //                     deviceData != null &&
+        //                     deviceData!.appliances![0].a1![0].current !=
+        //                         null &&
+        //                     deviceData!.appliances![0].a1![0].current!.r !=
+        //                         null &&
+        //                     deviceData!
+        //                         .appliances![0]
+        //                         .a1![0]
+        //                         .current!
+        //                         .r!
+        //                         .isNotEmpty
+        //                 ? deviceData!.appliances![0].a1![0].current!.r
+        //                     .toString()
+        //                 : "0",
+        //       ),
+        //     ),
+        //     const SizedBox(width: 15),
+        //     Expanded(
+        //       flex: 1,
+        //       child: deviceCurrentBuilder(
+        //         title: "Y",
+        //         bgColor: Color(0xFFFFAA32),
+        //         current:
+        //             deviceData != null &&
+        //                     deviceData!.appliances![0].a1![0].current !=
+        //                         null &&
+        //                     deviceData!.appliances![0].a1![0].current!.y !=
+        //                         null &&
+        //                     deviceData!
+        //                         .appliances![0]
+        //                         .a1![0]
+        //                         .current!
+        //                         .y!
+        //                         .isNotEmpty
+        //                 ? deviceData!.appliances![0].a1![0].current!.y
+        //                     .toString()
+        //                 : "0 A",
+        //       ),
+        //     ),
+        //     const SizedBox(width: 15),
+        //     Expanded(
+        //       flex: 1,
+        //       child: deviceCurrentBuilder(
+        //         title: "B",
+        //         bgColor: Colors.blue,
+        //         current:
+        //             deviceData != null &&
+        //                     deviceData!.appliances![0].a1![0].current !=
+        //                         null &&
+        //                     deviceData!.appliances![0].a1![0].current!.b !=
+        //                         null &&
+        //                     deviceData!
+        //                         .appliances![0]
+        //                         .a1![0]
+        //                         .current!
+        //                         .b!
+        //                         .isNotEmpty
+        //                 ? deviceData!.appliances![0].a1![0].current!.b
+        //                     .toString()
+        //                 : "0",
+        //       ),
+        //     ),
+        //   ],
+        // ),
+      ],
     );
   }
 
@@ -1435,205 +1422,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   Widget motorDetails(buildContext) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        SizedBox(height: 25),
-        Row(
-          children: [
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark ? Colors.transparent : Colors.grey.shade50,
-                      blurRadius: 2,
-                    ),
-                  ],
-                  gradient: LinearGradient(
-                    colors: [
-                      isDark
-                          ? CustomColors.darkPrimaryColor
-                          : Colors.grey.shade100,
-                      isDark
-                          ? CustomColors.darkPrimaryColor
-                          : Colors.grey.shade200,
-                    ],
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.green,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Mode : ",
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            getOperationModeDisplay(
-                              deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .mode!
-                                  .opearation!,
-                            ),
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 8),
-
-                    if (electricStatus != null)
-                      Container(
-                        padding: EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: Color(0xFFFDD835),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              "Electric status : ",
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              getElectricStatusDisplay(electricStatus),
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(width: 20),
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark ? Colors.transparent : Colors.grey.shade50,
-                      blurRadius: 2,
-                    ),
-                  ],
-                  gradient: LinearGradient(
-                    colors: [
-                      isDark
-                          ? CustomColors.darkPrimaryColor
-                          : Colors.grey.shade100,
-                      isDark
-                          ? CustomColors.darkPrimaryColor
-                          : Colors.grey.shade200,
-                    ],
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.purple,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Event : ",
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            eventDisplay(
-                              deviceData!.appliances![0].a1![0].aplEvent,
-                            ),
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.white,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            deviceData!.appliances != null &&
-                                    deviceData!.appliances!.isNotEmpty &&
-                                    deviceData!.appliances![0].a1 != null &&
-                                    deviceData!.appliances![0].a1!.isNotEmpty &&
-                                    deviceData!
-                                            .appliances![0]
-                                            .a1![0]
-                                            .aplEventTs !=
-                                        null &&
-                                    deviceData!
-                                            .appliances![0]
-                                            .a1![0]
-                                            .aplEventTs! >
-                                        0
-                                ? formatTimeDifference(
-                                  deviceData!.appliances![0].a1![0].aplEventTs!,
-                                )
-                                : "-",
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-
+        SizedBox(height: MediaScreenSize().height * 0.02,),
+        motorStatus(),
+        SizedBox(height: MediaScreenSize().height * 0.02,),
         Container(
-          margin: EdgeInsets.only(top: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
@@ -1644,143 +1438,295 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             ],
             color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
           ),
-          child: Stack(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              if (deviceRunning)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: WaterAnimation(
-                    width: MediaQuery.of(context).size.width,
-                    waterFillFraction: 0.6,
-                    // 50% fill level
-                    fillTransitionDuration: Duration(seconds: 1),
-                    fillTransitionCurve: Curves.easeInOut,
-                    amplitude: 20,
-                    frequency: 1,
-                    speed: 3,
-                    waterColor: Colors.blue,
-                    gradientColors: [Colors.blue, Colors.lightBlueAccent],
-                    enableRipple: true,
-                    enableShader: false,
-                    enableSecondWave: true,
-                    secondWaveColor: Colors.blueAccent,
-                    secondWaveAmplitude: 10.0,
-                    secondWaveFrequency: 1.5,
-                    secondWaveSpeed: 1.0,
-                    realisticWave: true,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    onTap: () {
-                      print('Water tapped!');
-                    },
-                  ),
-                ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  deviceRunningText(deviceRunning: deviceRunning),
+              deviceRunningText(deviceRunning: deviceRunning),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  InkWell(
+                    onTap: () async {
+                      if (onTimer != null) onTimer!.cancel();
+                      if (offTimer != null) offTimer!.cancel();
+                      if (electricStatus ==
+                          Elst.phaseCut.index.toString()) {
+                        phaseCut(buildContext: context);
+                      } else {
+                        if (deviceData!
+                                    .appliances![0]
+                                    .a1![0]
+                                    .mode!
+                                    .opearation! ==
+                                Operation.auto.index.toString() ||
+                            deviceData!
+                                    .appliances![0]
+                                    .a1![0]
+                                    .mode!
+                                    .opearation! ==
+                                Operation.cyclic.index.toString()) {
+                          resetMode(
+                            turnOnMotor: true,
+                            buildContext: buildContext,
+                          );
+                        } else {
+                          motorONOFF(
+                            turnOnMotor: true,
+                            buildContext: buildContext,
+                          );
+                        }
+                      }
+                    },
+                    child: Column(
+                      children: [
+                        onSwitch(deviceRunning: deviceRunning),
+                        deviceRunning
+                            ? motorStatusText(deviceRunning: deviceRunning)
+                            : greyColorText("ON"),
+                      ],
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      if (onTimer != null) onTimer!.cancel();
+                      if (offTimer != null) offTimer!.cancel();
+
+                      if (deviceData!
+                                  .appliances![0]
+                                  .a1![0]
+                                  .mode!
+                                  .opearation! ==
+                              Operation.auto.index.toString() ||
+                          deviceData!
+                                  .appliances![0]
+                                  .a1![0]
+                                  .mode!
+                                  .opearation! ==
+                              Operation.cyclic.index.toString()) {
+                        resetMode(
+                          turnOnMotor: false,
+                          buildContext: buildContext,
+                        );
+                      } else {
+                        motorONOFF(
+                          turnOnMotor: false,
+                          buildContext: buildContext,
+                        );
+                      }
+                    },
+                    child: Column(
+                      children: [
+                        offSwitch(deviceRunning: deviceRunning),
+                        deviceRunning == false
+                            ? motorStatusText(deviceRunning: deviceRunning)
+                            : greyColorText("OFF"),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: MediaQuery.of(context).size.height * 0.009),
+              Divider(color: Colors.grey.shade300,),
+              issues(),
+              SizedBox(height: MediaQuery.of(context).size.height * 0.007
+              ),
+
+
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget motorStatus(){
+    return
+
+      Row(
+      children: [
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                colors: [
+                  isDark
+                      ? CustomColors.darkPrimaryColor
+                      : Colors.grey.shade100,
+                  isDark
+                      ? CustomColors.darkPrimaryColor
+                      : Colors.grey.shade200,
+                ],
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.green,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      InkWell(
-                        onTap: () async {
-                          if (onTimer != null) onTimer!.cancel();
-                          if (offTimer != null) offTimer!.cancel();
-                          if (electricStatus ==
-                              Elst.phaseCut.index.toString()) {
-                            phaseCut(buildContext: context);
-                          } else {
-                            if (deviceData!
-                                        .appliances![0]
-                                        .a1![0]
-                                        .mode!
-                                        .opearation! ==
-                                    Operation.auto.index.toString() ||
-                                deviceData!
-                                        .appliances![0]
-                                        .a1![0]
-                                        .mode!
-                                        .opearation! ==
-                                    Operation.cyclic.index.toString()) {
-                              resetMode(
-                                turnOnMotor: true,
-                                buildContext: buildContext,
-                              );
-                            } else {
-                              motorONOFF(
-                                turnOnMotor: true,
-                                buildContext: buildContext,
-                              );
-                            }
-                          }
-                        },
-                        child: Column(
-                          children: [
-                            SizedBox(
-                              height: 140,
-                              child: onSwitch(deviceRunning: deviceRunning),
-                            ),
-                            deviceRunning
-                                ? motorStatusText(deviceRunning: deviceRunning)
-                                : greyColorText("ON"),
-                          ],
+                      Text(
+                        "Mode : ",
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      InkWell(
-                        onTap: () {
-                          if (onTimer != null) onTimer!.cancel();
-                          if (offTimer != null) offTimer!.cancel();
-
-                          if (deviceData!
-                                      .appliances![0]
-                                      .a1![0]
-                                      .mode!
-                                      .opearation! ==
-                                  Operation.auto.index.toString() ||
-                              deviceData!
-                                      .appliances![0]
-                                      .a1![0]
-                                      .mode!
-                                      .opearation! ==
-                                  Operation.cyclic.index.toString()) {
-                            resetMode(
-                              turnOnMotor: false,
-                              buildContext: buildContext,
-                            );
-                          } else {
-                            motorONOFF(
-                              turnOnMotor: false,
-                              buildContext: buildContext,
-                            );
-                          }
-                        },
-                        child: Column(
-                          children: [
-                            SizedBox(
-                              height: 140,
-                              child: offSwitch(deviceRunning: deviceRunning),
-                            ),
-                            deviceRunning == false
-                                ? motorStatusText(deviceRunning: deviceRunning)
-                                : greyColorText("OFF"),
-                          ],
+                      Expanded(
+                        child: Text(
+                          getOperationModeDisplay(
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .mode!
+                                .opearation!,
+                          ),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.070),
-                  issues(),
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+                ),
+                SizedBox(height: 8),
 
-
+                if (electricStatus != null)
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: Color(0xFFFDD835),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Electric status : ",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            getElectricStatusDisplay(electricStatus),
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(width: 20),
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                colors: [
+                  isDark
+                      ? CustomColors.darkPrimaryColor
+                      : Colors.grey.shade100,
+                  isDark
+                      ? CustomColors.darkPrimaryColor
+                      : Colors.grey.shade200,
                 ],
               ),
-            ],
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.purple,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Event : ",
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          eventDisplay(
+                            deviceData!.appliances![0].a1![0].aplEvent,
+                          ),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8),
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.white,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        deviceData!.appliances != null &&
+                            deviceData!.appliances!.isNotEmpty &&
+                            deviceData!.appliances![0].a1 != null &&
+                            deviceData!.appliances![0].a1!.isNotEmpty &&
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .aplEventTs !=
+                                null &&
+                            deviceData!
+                                .appliances![0]
+                                .a1![0]
+                                .aplEventTs! >
+                                0
+                            ? formatTimeDifference(
+                          deviceData!.appliances![0].a1![0].aplEventTs!,
+                        )
+                            : "-",
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -2003,14 +1949,14 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   Widget issues() {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 5,horizontal: 2),
+      margin: EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.only(top: 5),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10)
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           issueBuilder(

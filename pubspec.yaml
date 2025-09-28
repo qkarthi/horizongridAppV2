@@ -71,6 +71,9 @@ dependencies:
   #water animation
   water_animation: ^0.0.3
 
+  #loop
+  carousel_slider: ^5.1.1
+
 
 
 dev_dependencies:

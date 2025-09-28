@@ -76,67 +76,65 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
 
   @override
   Widget build(BuildContext context) {
-    return TextScaleFactorClamper(
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<DeviceBloc>(create: (context) => DeviceBloc()),
-          BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
-        ],
-        child: BlocConsumer<DeviceBloc, DeviceState>(
-          buildWhen: (context, state) {
-            return (state is GetDeviceListInitialState);
-          },
-          listener: (context, state) {
-            if (state is ShowDeviceLoaderLoadedState) {
-              setState(() {
-                showLoading = state.showLoader;
-              });
-            }
-            if (state is GetDeviceONOFFLoadedState) {
-              setState(() {
-                reload = true;
-              });
-            }
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<DeviceBloc>(create: (context) => DeviceBloc()),
+        BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
+      ],
+      child: BlocConsumer<DeviceBloc, DeviceState>(
+        buildWhen: (context, state) {
+          return (state is GetDeviceListInitialState);
+        },
+        listener: (context, state) {
+          if (state is ShowDeviceLoaderLoadedState) {
+            setState(() {
+              showLoading = state.showLoader;
+            });
+          }
+          if (state is GetDeviceONOFFLoadedState) {
+            setState(() {
+              reload = true;
+            });
+          }
 
-            if (state is DeviceEditLoadedState) {
-              setState(() {
-                reload = true;
-              });
-            }
+          if (state is DeviceEditLoadedState) {
+            setState(() {
+              reload = true;
+            });
+          }
 
-            if (state is UpdateSharedScopeLoadedState) {
-              setState(() {
-                reload = true;
-              });
-            }
+          if (state is UpdateSharedScopeLoadedState) {
+            setState(() {
+              reload = true;
+            });
+          }
 
 
-            if (state is DeviceThemeModeLoadedState) {
-              setState(() {
-                themeChangeModeData = state.isDark;
-              });
-            }
+          if (state is DeviceThemeModeLoadedState) {
+            setState(() {
+              themeChangeModeData = state.isDark;
+            });
+          }
 
-            if (state is SocketConnectionLoadedState) {
-              setState(() {
-                socketConnected = state.isConnected;
-              });
-            }
-            if (state is GetDeviceOfflineCheckErrorState) {
-              setState(() {
-                deviceOnline = false;
-              });
-            }
-            if (state is GetDeviceOfflineCheckLoadedState) {
-              setState(() {
-                deviceOnline = state.checkResponse.value == 1;
-              });
-            }
-          },
-          builder: (context, DeviceState state) {
-            return buildScreenTypeLayout();
-          },
-        ),
+          if (state is SocketConnectionLoadedState) {
+            setState(() {
+              socketConnected = state.isConnected;
+            });
+          }
+          if (state is GetDeviceOfflineCheckErrorState) {
+            setState(() {
+              deviceOnline = false;
+            });
+          }
+          if (state is GetDeviceOfflineCheckLoadedState) {
+            setState(() {
+              deviceOnline = state.checkResponse.value == 1;
+            });
+          }
+        },
+        builder: (context, DeviceState state) {
+          return buildScreenTypeLayout();
+        },
       ),
     );
   }

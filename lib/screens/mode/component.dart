@@ -549,10 +549,21 @@ class AutoMode extends StatefulWidget {
 class _AutoModeState extends State<AutoMode> {
   late FixedExtentScrollController _autoModeMinController;
   late FixedExtentScrollController _autoModeSecController;
+  int selectedAutoSec=0;
 
   String themeChangeModeData = "3";
   BuildContext? deviceBlocContext;
   bool isDark = false;
+
+  List<Widget> autoSec=List.generate(60, (i) => i.toString().padLeft(2, '0')).where((s) => int.parse(s) > 5).map((e) => Text(e,
+    style: TextStyle(
+      fontSize: 30,
+      fontWeight: FontWeight.w500,
+      fontFamily: AppConstants.poppinsFamily,
+      color: Colors.black,
+    ),
+  ),)
+      .toList();
 
   @override
   void initState() {
@@ -561,8 +572,9 @@ class _AutoModeState extends State<AutoMode> {
       initialItem: 60 * 1000 + widget.min! ?? 00,
     );
     _autoModeSecController = FixedExtentScrollController(
-      initialItem: 60 * 1000 + widget.sec! ?? 00,
+      initialItem:  widget.sec!-6 ?? 06,
     );
+    selectedAutoSec=widget.sec!-6 ?? 06;
     getThemeData();
   }
 
@@ -697,12 +709,14 @@ class _AutoModeState extends State<AutoMode> {
                   // int selectedMin = _autoModeMinController.selectedItem;
                   // int selectedSec = _autoModeSecController.selectedItem;
 
-                  log(_autoModeSecController.selectedItem.toString());
 
                   int selectedMin = _autoModeMinController.selectedItem % 60;
-                  int selectedSec = _autoModeSecController.selectedItem % 54;
-
+                  int selectedSec = selectedAutoSec+6;
+                  _autoModeSecController = FixedExtentScrollController(
+                    initialItem:  selectedSec-6,
+                  );
                   log(selectedSec.toString());
+                   //selectedSec -=6;
 
                   int totalSeconds = (selectedMin * 60) + selectedSec;
 
@@ -796,6 +810,18 @@ class _AutoModeState extends State<AutoMode> {
   }
 
   Widget autoSeconds() {
+
+   return ListWheelScrollView.useDelegate(
+      itemExtent: 50, // Height of each item
+      physics: FixedExtentScrollPhysics(),
+      controller: _autoModeSecController,
+      onSelectedItemChanged: (index) {
+        selectedAutoSec=index;
+      },
+      childDelegate: ListWheelChildLoopingListDelegate(
+        children:autoSec,
+      ),
+    );
     return LoopTimePicker(
       controller: _autoModeSecController,
       isMinOrSec: true,
