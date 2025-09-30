@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
@@ -1427,297 +1428,78 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         SizedBox(height: MediaScreenSize().height * 0.02,),
         motorStatus(),
         SizedBox(height: MediaScreenSize().height * 0.02,),
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: isDark ? Colors.transparent : Colors.grey,
-                blurRadius: 2,
-              ),
-            ],
-            color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              deviceRunningText(deviceRunning: deviceRunning),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  InkWell(
-                    onTap: () async {
-                      if (onTimer != null) onTimer!.cancel();
-                      if (offTimer != null) offTimer!.cancel();
-                      if (electricStatus ==
-                          Elst.phaseCut.index.toString()) {
-                        phaseCut(buildContext: context);
-                      } else {
-                        if (deviceData!
-                                    .appliances![0]
-                                    .a1![0]
-                                    .mode!
-                                    .opearation! ==
-                                Operation.auto.index.toString() ||
-                            deviceData!
-                                    .appliances![0]
-                                    .a1![0]
-                                    .mode!
-                                    .opearation! ==
-                                Operation.cyclic.index.toString()) {
-                          resetMode(
-                            turnOnMotor: true,
-                            buildContext: buildContext,
-                          );
-                        } else {
-                          motorONOFF(
-                            turnOnMotor: true,
-                            buildContext: buildContext,
-                          );
-                        }
-                      }
-                    },
-                    child: Column(
-                      children: [
-                        onSwitch(deviceRunning: deviceRunning),
-                        deviceRunning
-                            ? motorStatusText(deviceRunning: deviceRunning)
-                            : greyColorText("ON"),
-                      ],
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      if (onTimer != null) onTimer!.cancel();
-                      if (offTimer != null) offTimer!.cancel();
-
-                      if (deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .mode!
-                                  .opearation! ==
-                              Operation.auto.index.toString() ||
-                          deviceData!
-                                  .appliances![0]
-                                  .a1![0]
-                                  .mode!
-                                  .opearation! ==
-                              Operation.cyclic.index.toString()) {
-                        resetMode(
-                          turnOnMotor: false,
-                          buildContext: buildContext,
-                        );
-                      } else {
-                        motorONOFF(
-                          turnOnMotor: false,
-                          buildContext: buildContext,
-                        );
-                      }
-                    },
-                    child: Column(
-                      children: [
-                        offSwitch(deviceRunning: deviceRunning),
-                        deviceRunning == false
-                            ? motorStatusText(deviceRunning: deviceRunning)
-                            : greyColorText("OFF"),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: MediaQuery.of(context).size.height * 0.009),
-              Divider(color: Colors.grey.shade300,),
-              issues(),
-              SizedBox(height: MediaQuery.of(context).size.height * 0.007
-              ),
-
-
-            ],
-          ),
-        ),
+        motorONOFF(buildContext),
       ],
     );
   }
 
   Widget motorStatus(){
     return
-
       Row(
       children: [
         Expanded(
-          child: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
-                colors: [
-                  isDark
-                      ? CustomColors.darkPrimaryColor
-                      : Colors.grey.shade100,
-                  isDark
-                      ? CustomColors.darkPrimaryColor
-                      : Colors.grey.shade200,
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.green,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Mode : ",
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          getOperationModeDisplay(
-                            deviceData!
-                                .appliances![0]
-                                .a1![0]
-                                .mode!
-                                .opearation!,
-                          ),
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          child: Column(
+            children: [
+              Container(
+                width:MediaScreenSize().width,
+                padding: EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.green,
                 ),
-                SizedBox(height: 8),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Mode",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      getOperationModeDisplay(
+                        deviceData!
+                            .appliances![0]
+                            .a1![0]
+                            .mode!
+                            .opearation!,
+                      ),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 4),
 
-                if (electricStatus != null)
-                  Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Color(0xFFFDD835),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Electric status : ",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            getElectricStatusDisplay(electricStatus),
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(width: 20),
-        Expanded(
-          child: Container(
-            padding: EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
-                colors: [
-                  isDark
-                      ? CustomColors.darkPrimaryColor
-                      : Colors.grey.shade100,
-                  isDark
-                      ? CustomColors.darkPrimaryColor
-                      : Colors.grey.shade200,
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
+              if (electricStatus != null)
                 Container(
-                  padding: EdgeInsets.all(8),
+                  width:MediaScreenSize().width,
+                  padding: EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: Colors.purple,
+                    color: Color(0xFFFDD835),
                   ),
-                  child: Row(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Event : ",
+                        "Electric status",
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.white,
+                          color: Colors.black,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Expanded(
-                        child: Text(
-                          eventDisplay(
-                            deviceData!.appliances![0].a1![0].aplEvent,
-                          ),
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 8),
-                Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.white,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
                       Text(
-                        deviceData!.appliances != null &&
-                            deviceData!.appliances!.isNotEmpty &&
-                            deviceData!.appliances![0].a1 != null &&
-                            deviceData!.appliances![0].a1!.isNotEmpty &&
-                            deviceData!
-                                .appliances![0]
-                                .a1![0]
-                                .aplEventTs !=
-                                null &&
-                            deviceData!
-                                .appliances![0]
-                                .a1![0]
-                                .aplEventTs! >
-                                0
-                            ? formatTimeDifference(
-                          deviceData!.appliances![0].a1![0].aplEventTs!,
-                        )
-                            : "-",
+                        getElectricStatusDisplay(electricStatus),
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           color: Colors.black,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1725,15 +1507,215 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                     ],
                   ),
                 ),
-              ],
-            ),
+            ],
+          ),
+        ),
+        SizedBox(width: 8,),
+        Expanded(
+          child: Column(
+            children: [
+              Container(
+                width:MediaScreenSize().width,
+
+                padding: EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.purple,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Event",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      eventDisplay(
+                        deviceData!.appliances![0].a1![0].aplEvent,
+                      ),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 4),
+              Container(
+                width:MediaScreenSize().width,
+                padding: EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade200,width: 1),
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Event Time",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    Text(
+                      deviceData!.appliances != null &&
+                          deviceData!.appliances!.isNotEmpty &&
+                          deviceData!.appliances![0].a1 != null &&
+                          deviceData!.appliances![0].a1!.isNotEmpty &&
+                          deviceData!
+                              .appliances![0]
+                              .a1![0]
+                              .aplEventTs !=
+                              null &&
+                          deviceData!
+                              .appliances![0]
+                              .a1![0]
+                              .aplEventTs! >
+                              0
+                          ? formatTimeDifference(
+                        deviceData!.appliances![0].a1![0].aplEventTs!,
+                      )
+                          : "-",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ],
+          );
+  }
+
+  Widget motorONOFF(buildContext){
+    return
+      Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? Colors.transparent : Colors.grey,
+            blurRadius: 2,
+          ),
+        ],
+        color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          deviceRunningText(deviceRunning: deviceRunning),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              InkWell(
+                onTap: () async {
+                  if (onTimer != null) onTimer!.cancel();
+                  if (offTimer != null) offTimer!.cancel();
+                  if (electricStatus ==
+                      Elst.phaseCut.index.toString()) {
+                    phaseCutPopUp(buildContext: context);
+                  } else {
+                    if (deviceData!
+                        .appliances![0]
+                        .a1![0]
+                        .mode!
+                        .opearation! ==
+                        Operation.auto.index.toString() ||
+                        deviceData!
+                            .appliances![0]
+                            .a1![0]
+                            .mode!
+                            .opearation! ==
+                            Operation.cyclic.index.toString()) {
+                      resetModePopUP(
+                        turnOnMotor: true,
+                        buildContext: buildContext,
+                      );
+                    } else {
+                      motorONOFFFunction(
+                        turnOnMotor: true,
+                        buildContext: buildContext,
+                      );
+                    }
+                  }
+                },
+                child: Column(
+                  children: [
+                    onSwitch(deviceRunning: deviceRunning),
+                    deviceRunning
+                        ? motorStatusText(deviceRunning: deviceRunning)
+                        : greyColorText("ON"),
+                  ],
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  if (onTimer != null) onTimer!.cancel();
+                  if (offTimer != null) offTimer!.cancel();
+
+                  if (deviceData!
+                      .appliances![0]
+                      .a1![0]
+                      .mode!
+                      .opearation! ==
+                      Operation.auto.index.toString() ||
+                      deviceData!
+                          .appliances![0]
+                          .a1![0]
+                          .mode!
+                          .opearation! ==
+                          Operation.cyclic.index.toString()) {
+                    resetModePopUP(
+                      turnOnMotor: false,
+                      buildContext: buildContext,
+                    );
+                  } else {
+                    motorONOFFFunction(
+                      turnOnMotor: false,
+                      buildContext: buildContext,
+                    );
+                  }
+                },
+                child: Column(
+                  children: [
+                    offSwitch(deviceRunning: deviceRunning),
+                    deviceRunning == false
+                        ? motorStatusText(deviceRunning: deviceRunning)
+                        : greyColorText("OFF"),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.007),
+          Divider(color: Colors.grey.shade300,),
+          issues(),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.007
+          ),
+
+
+        ],
+      ),
     );
   }
 
-  motorONOFF({bool? turnOnMotor, BuildContext? buildContext}) {
+  motorONOFFFunction({bool? turnOnMotor, BuildContext? buildContext}) {
     if (deviceData!.appliances![0].a1![0].dryrunTh != "1" &&
         deviceData!.voltage?.hvTh != '1' &&
         deviceData!.voltage?.lvTh != '1' &&
@@ -1811,7 +1793,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     }
   }
 
-  resetMode({bool? turnOnMotor, BuildContext? buildContext}) {
+  resetModePopUP({bool? turnOnMotor, BuildContext? buildContext}) {
     showDialog(
       context: buildContext!,
       barrierDismissible: false,
@@ -1842,7 +1824,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
               );
               Navigator.of(context).pop();
 
-              motorONOFF(turnOnMotor: turnOnMotor, buildContext: context);
+              motorONOFFFunction(turnOnMotor: turnOnMotor, buildContext: context);
             },
             onCancel: () {
               Navigator.of(context).pop();
@@ -1857,7 +1839,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     );
   }
 
-  phaseCut({BuildContext? buildContext}) {
+  phaseCutPopUp({BuildContext? buildContext}) {
     showDialog(
       context: buildContext!,
       barrierDismissible: false,
@@ -1950,7 +1932,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   Widget issues() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16),
-      padding: EdgeInsets.only(top: 5),
+      padding: EdgeInsets.only(top: 0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10)

@@ -92,19 +92,17 @@ Widget greyColorText(String status) {
 Widget onSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-        height: MediaScreenSize().height * 0.15,
-        width: MediaScreenSize().width * 0.1,
-        "assets/images/power.svg",
-        color: Colors.green,
+        height: MediaScreenSize().height * 0.16,
+        width: MediaScreenSize().width * 0.125,
+        "assets/images/green_button.svg",
         fit: BoxFit.contain,
       )
       : SvgPicture.asset(
-        height: MediaScreenSize().height * 0.15,
+        height: MediaScreenSize().height * 0.16,
 
-        width: MediaScreenSize().width * 0.1,
+        width: MediaScreenSize().width * 0.125,
 
-        "assets/images/power.svg",
-        color: Colors.grey,
+        "assets/images/white_button.svg",
         fit: BoxFit.contain,
       );
 }
@@ -112,19 +110,17 @@ Widget onSwitch({bool? deviceRunning}) {
 Widget offSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-        height: MediaScreenSize().height * 0.15,
-        width: MediaScreenSize().width * 0.1,
-        "assets/images/power.svg",
-        color: Colors.grey,
+        height: MediaScreenSize().height * 0.16,
+        width: MediaScreenSize().width * 0.125,
+        "assets/images/white_button.svg",
         fit: BoxFit.contain,
       )
       : SvgPicture.asset(
-        height: MediaScreenSize().height * 0.15,
+        height: MediaScreenSize().height * 0.16,
 
-        width: MediaScreenSize().width * 0.1,
+        width: MediaScreenSize().width * 0.125,
 
-        "assets/images/power.svg",
-        color: Colors.red,
+        "assets/images/red_button.svg",
         fit: BoxFit.contain,
       );
 }
@@ -292,7 +288,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             opacity: _visible ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 500),
             child: Container(
-              width: MediaScreenSize().width * 0.06,
+              width: MediaScreenSize().width * 0.07,
               height: MediaScreenSize().height * 0.4,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -310,7 +306,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             ),
           )
           : Container(
-        width: MediaScreenSize().width * 0.06,
+        width: MediaScreenSize().width * 0.07,
         height: MediaScreenSize().height * 0.04,
             decoration: BoxDecoration(
               color: Colors.transparent,
@@ -327,7 +323,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
               ),
             ),
           ),
-      const SizedBox(height: 5),
+      const SizedBox(height: 3),
       Text(
         issueType.toUpperCase(),
         style: TextStyle(
@@ -432,7 +428,7 @@ Widget deviceVoltageBuilder({
                   fontWeight: FontWeight.w500,
                   fontFamily: AppConstants.poppinsFamily,
                   color: Colors.black,
-                  fontSize: 22,
+                  fontSize: 20,
                 ),
               ),
               Padding(
@@ -450,7 +446,7 @@ Widget deviceVoltageBuilder({
             ],
           ),
         ),
-        SizedBox(height: 5),
+        SizedBox(height: 4),
         if (current != null)
           Container(
             decoration: BoxDecoration(
@@ -468,7 +464,7 @@ Widget deviceVoltageBuilder({
                     fontWeight: FontWeight.w500,
                     fontFamily: AppConstants.poppinsFamily,
                     color: Colors.black,
-                    fontSize: 22,
+                    fontSize: 20,
                   ),
                 ),
                 Padding(
