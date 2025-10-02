@@ -1257,7 +1257,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
             }
-            player.play(AssetSource("audio/double_beep.mp3"));
+            player.play(AssetSource("audio/motor_off.mp3"));
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -1306,7 +1306,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 ).add(ShowDeviceAuthLoaderEvent(false));
               });
             }
-            player.play(AssetSource("audio/bell_sound.mpeg"));
+            player.play(AssetSource("audio/motor_on.mp3"));
             Navigator.push(
               context,
               MaterialPageRoute(

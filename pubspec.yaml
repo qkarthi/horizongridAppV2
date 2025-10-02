@@ -120,6 +120,8 @@ flutter:
     - assets/audio/bell_sound.mpeg
     - assets/audio/long_beep.mp3
     - assets/audio/double_beep.mp3
+    - assets/audio/motor_on.mp3
+    - assets/audio/motor_off.mp3
   fonts:
     - family: Poppins
       fonts:
