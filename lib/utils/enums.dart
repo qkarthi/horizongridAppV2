@@ -38,41 +38,132 @@ enum Elst {
   overVoltage     // 4
 }
 
+// enum ApplianceEventA1 {
+//   startup,               // 0
+//   normalModeSet,           // 1
+//   autoModeSet,             // 2
+//   countdownModeSet,        // 3
+//   cyclicModeSet,           // 4
+//   schedulerModeSet,        // 5
+//   manualOn,                // 6
+//   manualOff,               // 7
+//   remoteOn,                // 8
+//   remoteOff,               // 9
+//   appOn,                   // 10
+//   appOff,                  // 11
+//   modeAutoOn,              // 12
+//   modeAutoOff,             // 13
+//   modeCountdownOff,        // 14
+//   modeCyclicOn,            // 15
+//   modeCyclicOff,           // 16
+//   modeSchedulerOn,         // 17
+//   modeSchedulerOff,        // 18
+//   overVoltageOff,          // 19
+//   underVoltageOff,         // 20
+//   phaseFaultOff,           // 21
+//   dryRunOff,               // 22
+//   overloadOff,             // 23
+//   powerCutOff              // 24
+// }
+//
+// extension ApplianceEventA1Extension on ApplianceEventA1 {
+//   String get label {
+//     switch (this) {
+//       case ApplianceEventA1.startup:
+//         return 'Start Up';
+//       case ApplianceEventA1.normalModeSet:
+//         return 'Normal Mode Set';
+//       case ApplianceEventA1.autoModeSet:
+//         return 'Auto Mode Set';
+//       case ApplianceEventA1.countdownModeSet:
+//         return 'Countdown Mode Set';
+//       case ApplianceEventA1.cyclicModeSet:
+//         return 'Cyclic Mode Set';
+//       case ApplianceEventA1.schedulerModeSet:
+//         return 'Scheduler Mode Set';
+//       case ApplianceEventA1.manualOn:
+//         return 'Manual ON';
+//       case ApplianceEventA1.manualOff:
+//         return 'Manual OFF';
+//       case ApplianceEventA1.remoteOn:
+//         return 'Remote ON';
+//       case ApplianceEventA1.remoteOff:
+//         return 'Remote OFF';
+//       case ApplianceEventA1.appOn:
+//         return 'App ON';
+//       case ApplianceEventA1.appOff:
+//         return 'App OFF';
+//       case ApplianceEventA1.modeAutoOn:
+//         return 'Mode Auto ON';
+//       case ApplianceEventA1.modeAutoOff:
+//         return 'Mode Auto OFF';
+//       case ApplianceEventA1.modeCountdownOff:
+//         return 'Mode Countdown OFF';
+//       case ApplianceEventA1.modeCyclicOn:
+//         return 'Mode Cyclic ON';
+//       case ApplianceEventA1.modeCyclicOff:
+//         return 'Mode Cyclic OFF';
+//       case ApplianceEventA1.modeSchedulerOn:
+//         return 'Mode Scheduler ON';
+//       case ApplianceEventA1.modeSchedulerOff:
+//         return 'Mode Scheduler OFF';
+//       case ApplianceEventA1.overVoltageOff:
+//         return 'Over Voltage OFF';
+//       case ApplianceEventA1.underVoltageOff:
+//         return 'Under Voltage OFF';
+//       case ApplianceEventA1.phaseFaultOff:
+//         return 'Phase Fault OFF';
+//       case ApplianceEventA1.dryRunOff:
+//         return 'Dry Run OFF';
+//       case ApplianceEventA1.overloadOff:
+//         return 'Overload OFF';
+//       case ApplianceEventA1.powerCutOff:
+//         return 'Power Cut OFF';
+//     }
+//   }
+// }
+
+
 enum ApplianceEventA1 {
-  nullEvent,               // 0
-  normalModeSet,           // 1
-  autoModeSet,             // 2
-  countdownModeSet,        // 3
-  cyclicModeSet,           // 4
-  schedulerModeSet,        // 5
-  manualOn,                // 6
-  manualOff,               // 7
-  remoteOn,                // 8
-  remoteOff,               // 9
-  appOn,                   // 10
-  appOff,                  // 11
-  modeAutoOn,              // 12
-  modeAutoOff,             // 13
-  modeCountdownOff,        // 14
-  modeCyclicOn,            // 15
-  modeCyclicOff,           // 16
-  modeSchedulerOn,         // 17
-  modeSchedulerOff,        // 18
-  overVoltageOff,          // 19
-  underVoltageOff,         // 20
-  phaseFaultOff,           // 21
-  dryRunOff,               // 22
-  overloadOff,             // 23
-  powerCutOff              // 24
+  startup,                  // 0
+  manualModeSet,            // 1
+  autoModeSet,              // 2
+  countdownModeSet,         // 3
+  cyclicModeSet,            // 4
+  schedulerModeSet,         // 5
+  manualOn,                 // 6
+  manualOff,                // 7
+  remoteOn,                 // 8
+  remoteOff,                // 9
+  appOn,                    // 10
+  appOff,                   // 11
+  modeAutoTicks,            // 12
+  modeAutoOn,               // 13
+  modeAutoStop,             // 14
+  modeCyclicOnTicks,        // 15
+  modeCyclicOn,             // 16
+  modeCyclicOffTicks,       // 17
+  modeCyclicOff,            // 18
+  modeCountdownOn,          // 19
+  modeCountdownOff,         // 20
+  modeSchedulerOn,          // 21
+  modeSchedulerOff,         // 22
+  overVoltageOff,           // 23
+  underVoltageOff,          // 24
+  phaseFaultOff,            // 25
+  powerCutOff,              // 26
+  powerValidation,          // 27
+  dryRunOff,                // 28
+  overLoadOff,              // 29
 }
 
 extension ApplianceEventA1Extension on ApplianceEventA1 {
   String get label {
     switch (this) {
-      case ApplianceEventA1.nullEvent:
-        return 'Null Event';
-      case ApplianceEventA1.normalModeSet:
-        return 'Normal Mode Set';
+      case ApplianceEventA1.startup:
+        return 'Start Up';
+      case ApplianceEventA1.manualModeSet:
+        return 'Manual Mode Set';
       case ApplianceEventA1.autoModeSet:
         return 'Auto Mode Set';
       case ApplianceEventA1.countdownModeSet:
@@ -82,46 +173,58 @@ extension ApplianceEventA1Extension on ApplianceEventA1 {
       case ApplianceEventA1.schedulerModeSet:
         return 'Scheduler Mode Set';
       case ApplianceEventA1.manualOn:
-        return 'Manual ON';
+        return 'Manual - ON';
       case ApplianceEventA1.manualOff:
-        return 'Manual OFF';
+        return 'Manual - OFF';
       case ApplianceEventA1.remoteOn:
-        return 'Remote ON';
+        return 'Remote - ON';
       case ApplianceEventA1.remoteOff:
-        return 'Remote OFF';
+        return 'Remote - OFF';
       case ApplianceEventA1.appOn:
-        return 'App ON';
+        return 'App - ON';
       case ApplianceEventA1.appOff:
-        return 'App OFF';
+        return 'App - OFF';
+      case ApplianceEventA1.modeAutoTicks:
+        return 'Mode - Auto - Ticks';
       case ApplianceEventA1.modeAutoOn:
-        return 'Mode Auto ON';
-      case ApplianceEventA1.modeAutoOff:
-        return 'Mode Auto OFF';
-      case ApplianceEventA1.modeCountdownOff:
-        return 'Mode Countdown OFF';
+        return 'Mode - Auto - ON';
+      case ApplianceEventA1.modeAutoStop:
+        return 'Mode - Auto - STOP';
+      case ApplianceEventA1.modeCyclicOnTicks:
+        return 'Mode - Cyclic - ON - Ticks';
       case ApplianceEventA1.modeCyclicOn:
-        return 'Mode Cyclic ON';
+        return 'Mode - Cyclic - ON';
+      case ApplianceEventA1.modeCyclicOffTicks:
+        return 'Mode - Cyclic - OFF - Ticks';
       case ApplianceEventA1.modeCyclicOff:
-        return 'Mode Cyclic OFF';
+        return 'Mode - Cyclic - OFF';
+      case ApplianceEventA1.modeCountdownOn:
+        return 'Mode - Countdown - ON';
+      case ApplianceEventA1.modeCountdownOff:
+        return 'Mode - Countdown - OFF';
       case ApplianceEventA1.modeSchedulerOn:
-        return 'Mode Scheduler ON';
+        return 'Mode - Scheduler - ON';
       case ApplianceEventA1.modeSchedulerOff:
-        return 'Mode Scheduler OFF';
+        return 'Mode - Scheduler - OFF';
       case ApplianceEventA1.overVoltageOff:
-        return 'Over Voltage OFF';
+        return 'Over Voltage - OFF';
       case ApplianceEventA1.underVoltageOff:
-        return 'Under Voltage OFF';
+        return 'Under Voltage - OFF';
       case ApplianceEventA1.phaseFaultOff:
-        return 'Phase Fault OFF';
-      case ApplianceEventA1.dryRunOff:
-        return 'Dry Run OFF';
-      case ApplianceEventA1.overloadOff:
-        return 'Overload OFF';
+        return 'Phase Fault - OFF';
       case ApplianceEventA1.powerCutOff:
-        return 'Power Cut OFF';
+        return 'Power Cut - OFF';
+      case ApplianceEventA1.powerValidation:
+        return 'Power Validation';
+      case ApplianceEventA1.dryRunOff:
+        return 'Dry Run - OFF';
+      case ApplianceEventA1.overLoadOff:
+        return 'Over Load - OFF';
     }
   }
 }
+
+
 
 enum ApplianceEventA2 {
   normalModeSet(31),
