@@ -288,8 +288,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             opacity: _visible ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 500),
             child: Container(
-              width: MediaScreenSize().width * 0.07,
-              height: MediaScreenSize().height * 0.4,
+              width: MediaScreenSize().width * 0.06,
+              height: MediaScreenSize().height * 0.35,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.red, width: 2),

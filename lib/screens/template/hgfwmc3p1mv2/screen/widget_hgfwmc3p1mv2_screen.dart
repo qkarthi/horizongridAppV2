@@ -1932,7 +1932,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   Widget issues() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16),
-      padding: EdgeInsets.only(top: 0),
+      padding: EdgeInsets.symmetric(vertical: 3,horizontal: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10)
@@ -4083,31 +4083,31 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                               fontSize: 12,
                             ),
                           ),
-                          SizedBox(height: MediaScreenSize().height * 0.006),
-
-                          Text(
-                            'Last Running Duration',
-                            style: TextStyle(
-                              fontFamily: AppConstants.poppinsFamily,
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  isDark
-                                      ? Colors.white
-                                      : CustomColors.primaryColor,
-                              fontSize: 12,
-                            ),
-                          ),
-                          SizedBox(height: MediaScreenSize().height * 0.006),
-
-                          Text(
-                            formatDuration(duration),
-                            style: TextStyle(
-                              fontFamily: AppConstants.poppinsFamily,
-                              fontWeight: FontWeight.w400,
-                              color: isDark ? Colors.white : Colors.black,
-                              fontSize: 12,
-                            ),
-                          ),
+                          // SizedBox(height: MediaScreenSize().height * 0.006),
+                          //
+                          // Text(
+                          //   'Last Running Duration',
+                          //   style: TextStyle(
+                          //     fontFamily: AppConstants.poppinsFamily,
+                          //     fontWeight: FontWeight.w600,
+                          //     color:
+                          //         isDark
+                          //             ? Colors.white
+                          //             : CustomColors.primaryColor,
+                          //     fontSize: 12,
+                          //   ),
+                          // ),
+                          // SizedBox(height: MediaScreenSize().height * 0.006),
+                          //
+                          // Text(
+                          //   formatDuration(duration),
+                          //   style: TextStyle(
+                          //     fontFamily: AppConstants.poppinsFamily,
+                          //     fontWeight: FontWeight.w400,
+                          //     color: isDark ? Colors.white : Colors.black,
+                          //     fontSize: 12,
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),

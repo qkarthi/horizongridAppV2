@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
-import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
 import 'package:horizon_grid_app/screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen_layouts.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/custom_images.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/utils/shared_utility.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
-import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen_layouts.dart';
+
+import '../../../../utils/route_path.dart';
 
 class DeviceTemplateHGWC3P1MV2Details extends StatefulWidget {
   final bool deviceRunning;
@@ -109,7 +111,6 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
             });
           }
 
-
           if (state is DeviceThemeModeLoadedState) {
             setState(() {
               themeChangeModeData = state.isDark;
@@ -167,13 +168,19 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
 
     return WillPopScope(
       onWillPop: () async {
-        if (deviceOnline) {
-          Navigator.pop(context, reload);
+        if (Navigator.canPop(context)) {
+          if (deviceOnline) {
+            Navigator.pop(context, reload);
+          } else {
+            Navigator.pop(context, 1);
+          }
         } else {
-          Navigator.pop(context, 1);
+          GoRouter.of(context).pushReplacementNamed(RoutePath.deviceScreen);
         }
+
         return false;
       },
+
       child: SafeArea(
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
@@ -210,14 +217,23 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        if(Navigator.canPop(context)) {
+                        if (Navigator.canPop(context)) {
                           if (deviceOnline) {
                             Navigator.pop(context, reload);
                           } else {
                             Navigator.pop(context, 1);
                           }
-                        }else{
-                          Navigator.push(context, MaterialPageRoute(builder: (context)=>DeviceListDashboardScreen()));
+                        } else {
+                          GoRouter.of(context).pushReplacementNamed(RoutePath.deviceScreen);
+                          // WidgetsBinding.instance.addPostFrameCallback((_) {
+                          //   Navigator.pushReplacement(
+                          //     context,
+                          //     MaterialPageRoute(
+                          //       builder:
+                          //           (context) => DeviceListDashboardScreen(),
+                          //     ),
+                          //   );
+                          // });
                         }
                       },
                       child: Icon(Icons.arrow_back, color: Colors.white),
