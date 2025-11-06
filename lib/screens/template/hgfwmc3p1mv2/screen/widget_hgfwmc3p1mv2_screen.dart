@@ -2239,7 +2239,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
-                  childAspectRatio: 1 / 1.4,
+                  childAspectRatio: 1 / 1.4 ,
                   children:
                       options.map((option) {
                         final label = option['label'];
@@ -4116,7 +4116,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                     infoProperties: InfoProperties(
                                       mainLabelStyle: TextStyle(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 30,
+                                        fontSize: 16,
                                         color:
                                             isDark
                                                 ? Colors.white
@@ -4277,105 +4277,105 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
 
   Widget settings({title, subTitle, onTab, btnTxt}) {
     return Container(
+      padding: const EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 10,
+        bottom: 10,
+      ),
+     width:  MediaScreenSize().width,
       decoration: BoxDecoration(
         color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
-        borderRadius: BorderRadius.all(Radius.circular(15)),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? Colors.transparent : CustomColors.containerBG,
-            blurRadius: 1,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 10,
-          bottom: 10,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: AppConstants.poppinsFamily,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: MediaScreenSize().height * 0.01),
 
-                  Text(
-                    subTitle,
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontFamily: AppConstants.poppinsFamily,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        border: Border.all( color: isDark ? Colors.transparent : CustomColors.containerBG,width: 1.5),
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: isDark ? Colors.transparent : CustomColors.containerBG,
+        //     blurRadius: 1,
+        //     spreadRadius: 2,
+        //   ),
+        // ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 3.0),
+
+                child: Text(
+                  title.toString().trim()+" : ",
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: isDark ? Colors.white : Colors.grey.shade700,
                   ),
-                ],
+                ),
               ),
-            ),
-            Expanded(
-              child: InkWell(
-                onTap: () {
-                  onTab!();
-                },
-                child: Container(
-                  width: 130,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.transparent : Colors.white,
-                    borderRadius: BorderRadius.all(Radius.circular(50)),
-                    border: Border.all(
-                      color:
-                          isDark
-                              ? CustomColors.darkPrimaryBG
-                              : CustomColors.primaryColor,
-                      width: 1,
-                    ),
+              Expanded(
+                child: Text(
+                  subTitle.toString().trim(),
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    color: isDark ? Colors.white : Colors.black,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 20,
-                      right: 20,
-                      top: 5,
-                      bottom: 5,
-                    ),
-                    child: Center(
-                      child: Text(
-                        btnTxt,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: AppConstants.poppinsFamily,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              isDark
-                                  ? CustomColors.darkPrimaryBG
-                                  : CustomColors.primaryColor,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
+                ),
+              ),
+              
+            ],
+          ),
+          SizedBox(height: MediaScreenSize().height * 0.01),
+          InkWell(
+            onTap: () {
+              onTab!();
+            },
+            child: Container(
+              height: MediaScreenSize().height * 0.035,
+              decoration: BoxDecoration(
+                color: isDark ? Colors.transparent : Colors.white,
+                borderRadius: BorderRadius.all(Radius.circular(50)),
+                border: Border.all(
+                  color:
+                  isDark
+                      ? CustomColors.darkPrimaryBG
+                      : CustomColors.primaryColor,
+                  width: 1,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 5,
+                  bottom: 5,
+                ),
+                child: Text(
+                  btnTxt,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: AppConstants.poppinsFamily,
+                    fontWeight: FontWeight.w600,
+                    color:
+                    isDark
+                        ? CustomColors.darkPrimaryBG
+                        : CustomColors.primaryColor,
+                    fontSize: 13,
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+
+        ],
       ),
     );
   }
