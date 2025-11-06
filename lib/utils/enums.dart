@@ -128,8 +128,8 @@ enum ApplianceEventA1 {
   startup,                  // 0
   manualModeSet,            // 1
   autoModeSet,              // 2
-  countdownModeSet,         // 3
-  cyclicModeSet,            // 4
+  cyclicModeSet,            // 3
+  countdownModeSet,         // 4
   schedulerModeSet,         // 5
   manualOn,                 // 6
   manualOff,                // 7

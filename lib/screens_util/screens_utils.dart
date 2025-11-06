@@ -288,8 +288,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             opacity: _visible ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 500),
             child: Container(
-              width: MediaScreenSize().width * 0.06,
-              height: MediaScreenSize().height * 0.35,
+              width: MediaScreenSize().width * 0.052,
+              height: MediaScreenSize().height * 0.025,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.red, width: 2),
@@ -298,7 +298,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
                 child: SvgPicture.asset(
                   icon,
                   colorFilter: ColorFilter.mode(
-                    isWarning ? Colors.red : Colors.grey,
+                    Colors.red ,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -306,8 +306,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
             ),
           )
           : Container(
-        width: MediaScreenSize().width * 0.07,
-        height: MediaScreenSize().height * 0.04,
+  width: MediaScreenSize().width * 0.052,
+  height: MediaScreenSize().height * 0.025,
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -317,7 +317,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
                 icon,
                 fit: BoxFit.fill,
                 colorFilter: ColorFilter.mode(
-                  isWarning ? Colors.red : Colors.grey,
+                   Colors.grey.shade800,
                   BlendMode.srcIn,
                 ),
               ),
@@ -328,7 +328,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
         issueType.toUpperCase(),
         style: TextStyle(
           fontWeight: FontWeight.w600,
-          color: isWarning ? Colors.red : Colors.grey,
+          color: isWarning ? Colors.red : Colors.grey.shade800,
           fontSize: 9,
         ),
       ),
@@ -409,7 +409,7 @@ Widget deviceVoltageBuilder({
             fontWeight: FontWeight.w500,
             fontFamily: AppConstants.poppinsFamily,
             color: Colors.white,
-            fontSize: 18,
+            fontSize: 16,
           ),
         ),
         Container(

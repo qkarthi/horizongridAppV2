@@ -110,7 +110,7 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
             : brightness == Brightness.dark;
     Map<String, List<Dlog>> groupedLogs = groupLogsByDate(dlog!);
     return groupedLogs.isEmpty
-        ? Center(child: Text('No Logs Found'))
+        ? Center(child: Text('No Logs Found',style: TextStyle(fontWeight: FontWeight.w500,fontSize: 16,color: Colors.black),))
         : ListView.builder(
           itemCount: groupedLogs.length,
           itemBuilder: (context, index) {
