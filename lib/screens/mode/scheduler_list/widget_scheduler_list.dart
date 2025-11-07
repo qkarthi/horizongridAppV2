@@ -19,6 +19,7 @@ import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/enums.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
 import 'package:horizon_grid_app/screens/mode/scheduler_shared_utility.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
 
 class WidgetSchedulerList extends StatefulWidget {
   const WidgetSchedulerList({
@@ -101,7 +102,7 @@ class _WidgetSchedulerListState extends State<WidgetSchedulerList> {
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
-      Fluttertoast.showToast(msg: "Schedule Updated Successfully");
+      showAppToast(msg: "Schedule Updated Successfully",textColor: Colors.white,bgColor: Colors.green);
 
       log(state.returnResp.data['type']);
 

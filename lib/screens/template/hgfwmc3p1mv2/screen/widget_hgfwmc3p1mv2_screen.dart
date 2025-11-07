@@ -1951,20 +1951,23 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   BuildContext? deviceBlocContext;
   Scheduler? scheduler;
   Map<String, String>? schedulerMap;
-  Map<String, String>? validSchedulerMap;
+  Map<String, String>? validSchedulerMap={};
 
   @override
   void initState() {
     getThemeData();
-    scheduler = widget.deviceData!.scheduler;
-
-    schedulerMap = scheduler!.toJson().map(
-      (key, value) => MapEntry(key, value ?? ''),
-    );
-
-    validSchedulerMap = Map.fromEntries(
-      schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
-    );
+    _pageReload();
+    // scheduler = widget.deviceData!.scheduler;
+    //
+    // schedulerMap = scheduler!.toJson().map(
+    //   (key, value) => MapEntry(key, value ?? ''),
+    // );
+    //
+    // log(schedulerMap.toString()+"Subash");
+    //
+    // validSchedulerMap = Map.fromEntries(
+    //   schedulerMap!.entries.where((entry) => isValidSchedule(entry.value)),
+    // );
 
     super.initState();
   }
@@ -2501,7 +2504,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                 ],
               ),
 
-            if (validSchedulerMap!.isNotEmpty &&
+            if (
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
                     "1"))
               Column(
@@ -2524,7 +2527,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                 ],
               ),
 
-            if (validSchedulerMap!.isNotEmpty &&
+            if (
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
                     "2"))
               Column(
@@ -2547,7 +2550,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
                 ],
               ),
 
-            if (validSchedulerMap!.isNotEmpty &&
+            if (
                 (widget.deviceData!.appliances![0].a1![0].mode!.opearation ==
                     "3"))
               Column(
@@ -2578,7 +2581,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
   _pageReload() {
     RawDynamic request = RawDynamic(data: {'id': widget.deviceData!.id});
     BlocProvider.of<DeviceBloc>(
-      deviceBlocContext!,
+      context!,
     ).add(GetScheduleEvent(request));
   }
 
@@ -4145,7 +4148,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                                 : Colors.black,
                                       ),
                                     ),
-                                    SizedBox(width: MediaScreenSize().width * 0.05),
+                                    SizedBox(width: MediaScreenSize().width * 0.15),
 
                                     Text(
                                       '100',
@@ -4306,9 +4309,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 3.0),
-
                 child: Text(
-                  title.toString().trim()+" : ",
+                  "${title.toString().trim()} : ",
                   textAlign: TextAlign.start,
                   style: TextStyle(
                     fontFamily: AppConstants.poppinsFamily,
@@ -4374,7 +4376,6 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               ),
             ),
           ),
-
         ],
       ),
     );

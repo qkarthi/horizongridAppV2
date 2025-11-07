@@ -245,7 +245,12 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
       ).add(ShowDeviceAuthLoaderEvent(false));
 
       if (state.returnResp.data['process'] == "Sub") {
-        Fluttertoast.showToast(msg: "Schedule Updated Successfully");
+       //showAppToast(msg: "Schedule Updated Successfully");
+        showAppToast(
+          msg: "Schedule Updated Successfully",
+          textColor: Colors.white,
+          bgColor: Colors.green,
+        );
 
         DeviceONOFF requestSync = DeviceONOFF(
           method: "getSync",
@@ -261,7 +266,12 @@ class _WidgetSchedulerState extends State<WidgetScheduler> {
           Navigator.pop(context, true);
         });
       } else if (state.returnResp.data['process'] == "Del") {
-        Fluttertoast.showToast(msg: "Schedule Deleted Successfully");
+        //Fluttertoast.showToast(msg: "Schedule Deleted Successfully");
+        showAppToast(
+          msg: "Schedule Deleted Successfully",
+          textColor: Colors.white,
+          bgColor: Colors.green,
+        );
 
         DeviceONOFF requestSync = DeviceONOFF(
           method: "getSync",
