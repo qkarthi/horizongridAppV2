@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'package:rxdart/rxdart.dart';
+
 import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:rxdart/rxdart.dart';
 
 class WebsocketPool {
   static final Map<String, WebsocketManager> _instances = {};
@@ -11,18 +12,26 @@ class WebsocketPool {
   static WebsocketManager getInstance(
     String id,
     Map<String, dynamic>? firstMsg,
+  {int? ids}
   ) {
-    if (_instances.containsKey(id)) {
-      return _instances[id]!;
-    } else {
-      return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
+    try {
+      if (_instances.containsKey(id)) {
+        log("already Is"'$ids');
+        return _instances[id]!;
+      } else {
+        log("New Is $id");
+        return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
+      }
+    } catch (ex, stack) {
+      log(ex.toString(), stackTrace: stack);
+      rethrow;
     }
   }
 
-  static void disposeInstance(String id) {
+  static void disposeInstance(String id,{bool? full=false}) {
     if (_instances.containsKey(id)) {
-      _instances[id]!.dispose();
-      _instances.remove(id);
+      _instances[id]!.dispose(full: full!);
+      //_instances.remove(id);
     }
   }
 
@@ -62,6 +71,7 @@ class WebsocketManager {
       }
 
       if (firstMsg.isNotEmpty && token?.isNotEmpty == true) {
+        log(firstMsg.toString() + "Subash");
         _connectToWebSocket();
       } else {
         _handleError("Token or first message is missing");
@@ -72,12 +82,13 @@ class WebsocketManager {
   }
 
   void _connectToWebSocket() {
+    try{
     _socket!.listen(
-      (event) {
+          (event) {
         repeatedConnect = 0;
         socketConnected = true;
         if (!websocketSubject.isClosed) {
-
+          log(event.toString() + "Event Not Closed");
           websocketSubject.add(event);
         }
         if (listPageTimeSeriesUpdate(event)) {
@@ -175,15 +186,23 @@ class WebsocketManager {
         }
       }
     }
+  }catch(ex,stack){
+      log(ex.toString(),stackTrace: stack);
+    }
   }
 
-  void dispose() {
+  void dispose({bool full = false}) {
     _socket?.close(1000, "Closed by user");
-    websocketSubject.close();
-    websocketListSubject.close();
-    websocketErrorSubject.close();
+
+    if (full) {
+      websocketSubject.close();
+      websocketListSubject.close();
+      websocketErrorSubject.close();
+    }
     socketConnected = false;
   }
+
+
 
   bool isConnected() {
     return _socket != null && _socket!.readyState == WebSocket.open;

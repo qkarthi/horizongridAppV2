@@ -94,20 +94,19 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       }
     } else if (state == AppLifecycleState.paused) {
       _hasNavigatedOnResume = false;
-      WebsocketPool.disposeInstance(deviceData!.id!);
+      //WebsocketPool.disposeInstance(deviceData!.id!);
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    WebsocketPool.disposeInstance(deviceData!.id!);
+    WebsocketPool.disposeInstance(deviceData!.id!,full: false);
     super.dispose();
   }
 
   @override
   void initState() {
-    log("deviceDetails" + widget.deviceData!.toJson().toString());
     deviceRunning = widget.deviceRunning;
     _deviceBloc = BlocProvider.of<DeviceBloc>(context);
     checkNetworkAndFetchAPIFunction();
@@ -179,10 +178,12 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         "ATTRIBUTE": ["a1ops", "ws"],
       },
     };
-    var socket = WebsocketPool.getInstance(deviceData!.id!, data);
+    var socket = WebsocketPool.getInstance(deviceData!.id!, data,ids: 2);
     socket.initialize();
     socket.websocketSubject.listen((event) {
-      BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
+      if(mounted) {
+        BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(true));
+      }
 
       WebSocketResponse response = WebSocketResponse.fromJson(
         jsonDecode(event),
@@ -280,7 +281,6 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   setDeviceDetails(details) {
     setState(() {
       deviceData = details;
-      log(deviceData!.toJson().toString()+"Updated Websocket");
     });
   }
 
@@ -621,11 +621,12 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
   @override
   void initState() {
     deviceData = widget.deviceData;
-    log(deviceData!.toJson().toString()+"Subash00");
     deviceRunning = widget.deviceRunning;
     electricStatus = widget.deviceData.voltage!.elStat!;
     getThemeData();
-    listenWebSocket();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      listenWebSocket();
+    });
     super.initState();
   }
 
@@ -675,7 +676,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
     //     ],
     //   },
     // };
-    socket = WebsocketPool.getInstance(deviceData!.id!, {});
+    socket = WebsocketPool.getInstance(deviceData!.id!, {}, ids: 0);
     //socket!.initialize();
 
     socket!.websocketSubject.listen((event) {
@@ -827,7 +828,6 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       scheduler: deviceData!.scheduler,
       lastActive: deviceData!.lastActive,
     );
-    log(deviceData!.toJson().toString()+"HandleReponse");
     deviceData!.appliances![0].a1![0].current = current;
     if (modeOperation != null) {
       deviceData!.appliances![0].a1![0].mode!.opearation = modeOperation;
@@ -884,6 +884,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
 
         children: [
           devicesVoltage(),
+        //log("Web Control");
           buildTabMotor1(),
           SizedBox(height: MediaQuery.of(context).size.height * 0.01),
 
@@ -1127,7 +1128,8 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   String token = "";
   String themeChangeModeData = "3";
   DeviceHGWC3P1MV2? deviceData;
-
+  WebsocketManager? socket;
+  StreamSubscription? _socketSub;
   //Bloc Context
   BuildContext? blocContext;
 
@@ -1142,10 +1144,20 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     deviceRunning = widget.deviceRunning;
     electricStatus = widget.deviceData!.voltage!.elStat!;
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      listenWebSocket();
+    });
     blinkingTimerInitialize();
     getThemeData();
-    listenWebSocket();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _socketSub!.cancel();
+    socket=null;
+    //WebsocketPool.disposeInstance(deviceData!.id!);
+    super.dispose();
   }
 
   blinkingTimerInitialize() async {
@@ -1175,15 +1187,17 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
   }
 
   void listenWebSocket() async {
-    var socket = WebsocketPool.getInstance(deviceData!.id!, {});
-
-    socket.websocketSubject.listen((event) {
+    socket = WebsocketPool.getInstance(deviceData!.id!, {},ids: 1);
+    log("controlPage"+socket!.websocketSubject!.hasListener.toString());
+    _socketSub?.cancel();
+    _socketSub= socket!.websocketSubject.listen((event) {
+      log("controlPage"+event.toString());
       if (mounted) {
         socketConnected = true;
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        if (socket.isConnected()) {
+        if (socket!.isConnected()) {
           WebSocketResponse response = WebSocketResponse.fromJson(
             jsonDecode(event),
           );
@@ -1195,10 +1209,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         }
       }
     });
-
-    socket.websocketErrorSubject.listen((event) {
+    socket!.websocketErrorSubject.listen((event) {
       if (mounted) {
-        socketConnected = socket.isConnected() ?? false;
+        socketConnected = socket!.isConnected();
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
@@ -1377,6 +1390,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
 
   @override
   Widget build(BuildContext context) {
+
     var brightness = MediaQuery.of(context).platformBrightness;
     isDark =
         themeChangeModeData == "1"

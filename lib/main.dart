@@ -57,7 +57,6 @@ class NavigationService {
   }
 
   static void goToDeviceDetails(deviceRunning,deviceData,webSocketConnected) {
-    log(deviceData.toString());
     navigatorKey.currentContext?.pushReplacementNamed('/template3p1mv2',extra: {
       'deviceRunning':deviceRunning,
       'deviceData':deviceData,
