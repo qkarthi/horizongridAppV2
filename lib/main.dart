@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 
 import 'package:horizon_grid_app/utils/custom_routes.dart';import 'package:toastification/toastification.dart' show ToastificationWrapper;
@@ -57,11 +58,17 @@ class NavigationService {
   }
 
   static void goToDeviceDetails(deviceRunning,deviceData,webSocketConnected) {
-    navigatorKey.currentContext?.pushReplacementNamed('/template3p1mv2',extra: {
-      'deviceRunning':deviceRunning,
-      'deviceData':deviceData,
-      'webSocketConnected':webSocketConnected,
-    });
+    navigatorKey.currentState?.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => DeviceTemplateHGWC3P1MV2Details(
+          key: UniqueKey(), // Forces rebuild
+          deviceRunning: deviceRunning,
+          deviceData: deviceData,
+          webSocketConnected: webSocketConnected,
+        ),
+      ),
+    );
+
     // MaterialPageRoute(
     //   builder:
     //       (context) =>

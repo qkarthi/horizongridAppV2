@@ -86,11 +86,15 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     if (state == AppLifecycleState.resumed && !_hasNavigatedOnResume) {
       _hasNavigatedOnResume = true;
       if (mounted) {
+        log("mounted");
+
         NavigationService.goToDeviceDetails(
           deviceRunning,
           deviceData,
           socketConnected,
         );
+      }else{
+        log("notmounted");
       }
     } else if (state == AppLifecycleState.paused) {
       _hasNavigatedOnResume = false;
