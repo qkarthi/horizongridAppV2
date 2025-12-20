@@ -75,9 +75,7 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
             return (state is GetDeviceListInitialState);
           },
           listener: (context, state) {
-            setState(() {
-              showLoading = false;
-            });
+
             if (state is ShowDeviceLoaderLoadedState) {
               setState(() {
                 showLoading = state.showLoader;

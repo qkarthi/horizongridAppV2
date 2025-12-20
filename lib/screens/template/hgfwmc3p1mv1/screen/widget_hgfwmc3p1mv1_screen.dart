@@ -91,12 +91,13 @@ class _WidgetDetailsTemplateHGFWMC3P1MV1State
 
   void checkNetwork() async {
     connectivity.connectionStream.listen((event) {
+      if (event != null && event) {
+
       if (mounted) {
         setState(() {
           internetConnected = event;
         });
-        if (event) {
-          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent(true));
         }
       }
     });

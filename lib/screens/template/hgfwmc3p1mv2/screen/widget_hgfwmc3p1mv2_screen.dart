@@ -148,11 +148,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       if (!internetConnected) {
         connectivity.connectionStream.listen((event) {
           //Updating internet status
-          _deviceBloc.add(InternetConnectionEvent(event));
+          if(event != null && event) {
+            _deviceBloc.add(InternetConnectionEvent(event));
+          }
         });
       } else {
         _deviceBloc.add(InternetConnectionEvent(true));
-        _deviceBloc.add(GetDeviceListEvent());
+        _deviceBloc.add(GetDeviceListEvent(true));
       }
     } catch (ex) {}
   }

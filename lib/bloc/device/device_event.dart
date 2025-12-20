@@ -6,10 +6,11 @@ import '../../model/device/raw_dynamic_request.dart';
 abstract class DeviceEvent extends Equatable {}
 
 class GetDeviceListEvent extends DeviceEvent {
-  GetDeviceListEvent();
+  final dynamic  eventHit;
+  GetDeviceListEvent(this.eventHit);
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [eventHit];
 }
 
 class DeviceONOFFEvent extends DeviceEvent {

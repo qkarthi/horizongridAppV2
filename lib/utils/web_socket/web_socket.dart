@@ -31,7 +31,7 @@ class WebsocketPool {
   static void disposeInstance(String id,{bool? full=false}) {
     if (_instances.containsKey(id)) {
       _instances[id]!.dispose(full: full!);
-      //_instances.remove(id);
+      _instances.remove(id);
     }
   }
 

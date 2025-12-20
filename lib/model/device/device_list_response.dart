@@ -16,9 +16,9 @@ class DeviceListResponseModel {
     if (userDetails != null) {
       data['userDetails'] = userDetails!.toJson();
     }
-    if (deviceDetails != null) {
+    if (deviceDetails != null && deviceDetails!.isNotEmpty) {
       data['deviceDetails'] =
-          deviceDetails!.map((v) => v.toJson()).toList();
+          deviceDetails!.map((v) => v is Map ? v :v.toJson()).toList();
     }
     return data;
   }

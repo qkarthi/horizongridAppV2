@@ -135,14 +135,14 @@ class _WidgetDetailsTemplateHGFWMC3P2MV1State
 
   void checkNetwork() async {
     connectivity.connectionStream.listen((event) {
-      if (mounted) {
-        setState(() {
-          internetConnected = event;
-        });
-        if (event) {
 
+        if (event != null && event) {
+          if (mounted) {
+            setState(() {
+              internetConnected = event;
+            });
           //For Updating app dashboard
-          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
+          BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent(true));
         }
       }
     });
