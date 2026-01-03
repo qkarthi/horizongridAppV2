@@ -1,10 +1,27 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gif/gif.dart' show Autostart, Gif, GifController;
+import 'package:horizon_grid_app/bloc/device/device_event.dart';
+import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/model/device/device_onoff_request.dart';
+import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/model/hgfwmc3p1mv2.dart';
 import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/media_query.dart';
+import 'package:horizon_grid_app/utils/shared_preference.dart';
+import 'package:horizon_grid_app/utils/shared_utility.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
+import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:slide_action/slide_action.dart';
 import 'package:toastification/toastification.dart';
+
+import '../bloc/device/device_bloc.dart';
 
 //Success POPUP
 motorOnToast(String success) {
@@ -279,7 +296,7 @@ AlertDialog buildDialog(
   );
 }
 
-// Motor Issue Builder
+// Motor Issue Builder UI
 Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
   return Column(
     children: [
@@ -297,17 +314,14 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
               child: Center(
                 child: SvgPicture.asset(
                   icon,
-                  colorFilter: ColorFilter.mode(
-                    Colors.red ,
-                    BlendMode.srcIn,
-                  ),
+                  colorFilter: ColorFilter.mode(Colors.red, BlendMode.srcIn),
                 ),
               ),
             ),
           )
           : Container(
-  width: MediaScreenSize().width * 0.052,
-  height: MediaScreenSize().height * 0.025,
+            width: MediaScreenSize().width * 0.052,
+            height: MediaScreenSize().height * 0.025,
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -317,7 +331,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
                 icon,
                 fit: BoxFit.fill,
                 colorFilter: ColorFilter.mode(
-                   Colors.grey.shade800,
+                  Colors.grey.shade800,
                   BlendMode.srcIn,
                 ),
               ),
@@ -336,7 +350,7 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
   );
 }
 
-// Current Builder
+// Current Value Builder UI
 Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
@@ -385,7 +399,7 @@ Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
   );
 }
 
-//Voltage Builder
+//Voltage Value Builder UI
 Widget deviceVoltageBuilder({
   Color? bgColor,
   String? voltage,
@@ -666,6 +680,385 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
           ),
         ),
       ),
+    );
+  }
+}
+
+// Light ON/OFF slider UI
+
+bool isLightOn = false;
+
+Widget turnONOFFSliderBuilder() {
+  return SlideAction(
+    rightToLeft: true,
+
+    trackBuilder: (context, state) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors:
+                isLightOn
+                    ? [Colors.yellow.shade400, Colors.orange.shade400]
+                    : [Colors.grey.shade700, Colors.grey.shade900],
+          ),
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
+        ),
+        child: Center(
+          child: Text(
+            isLightOn ? "Slide left to turn OFF" : "Slide left to turn ON",
+            style: TextStyle(
+              fontFamily: AppConstants.poppinsFamily,
+              color: isLightOn ? Colors.black : Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    },
+
+    thumbBuilder: (context, state) {
+      return Align(
+        alignment: isLightOn ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+          ),
+          child: Center(
+            child: Icon(
+              isLightOn
+                  ? Icons.lightbulb_circle_rounded
+                  : Icons.lightbulb_outline,
+              color: isLightOn ? Colors.amber : Colors.grey,
+              size: 28,
+            ),
+          ),
+        ),
+      );
+    },
+
+    action: () async {
+      isLightOn = !isLightOn;
+
+      if (isLightOn) {
+        debugPrint("💡 Light ON");
+        // websocket / api → ON
+      } else {
+        debugPrint("🌑 Light OFF");
+        // websocket / api → OFF
+      }
+    },
+  );
+}
+
+class DraggableLightSlider extends StatefulWidget {
+  final DeviceHGWC3P1MV2? deviceData;
+  final Function updateLightStatus;
+
+  const DraggableLightSlider({super.key, required this.deviceData, required this.updateLightStatus});
+
+  @override
+  State<DraggableLightSlider> createState() => _DraggableLightSliderState();
+}
+
+class _DraggableLightSliderState extends State<DraggableLightSlider>
+    with SingleTickerProviderStateMixin {
+  bool isLightOn = false;
+  bool websocketUpdated = false;
+  bool showLoader = false;
+  double dragX = 0.0;
+  String themeChangeModeData = "3";
+
+  bool isDark = false;
+
+  Timer? _timer;
+
+  static const double thumbSize = 52;
+  static const double padding = 6;
+
+  double _sliderWidth(BuildContext context) =>
+      MediaQuery.of(context).size.width * 0.925;
+
+  double _maxDrag(BuildContext context) =>
+      _sliderWidth(context) - thumbSize - (padding * 2);
+
+  listenerDevice(context, state) {
+    if (state is GetDeviceONOFFLoadingState) {
+      setState(() {
+        showLoader = true;
+      });
+    }
+    if (state is GetDeviceONOFFErrorState) {
+      setState(() {
+        showLoader = false;
+        isLightOn= !isLightOn;
+      });
+    }
+  }
+
+  void listenWebSocket() async {
+    var socket = WebsocketPool.getInstance(widget.deviceData!.id!, null);
+
+    socket.websocketSubject.listen((event) {
+      if (mounted) {
+        if (socket.isConnected()) {
+          WebSocketResponse response = WebSocketResponse.fromJson(
+            jsonDecode(event),
+          );
+          if (response.update != null && response.update!.isNotEmpty) {
+            if (response.update![0].entityId!.id == widget.deviceData!.id) {
+              handleWebSocketResponse(response);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  handleWebSocketResponse(WebSocketResponse res) async {
+    if (res.update != null && res.update!.isNotEmpty) {
+      for (var socketElement in res.update!) {
+        if (socketElement.entityId!.id == widget.deviceData!.id) {
+          if (socketElement.latest != null &&
+              socketElement.latest!.tIMESERIES != null &&
+              socketElement.latest!.tIMESERIES!.l != null &&
+              socketElement.latest!.tIMESERIES!.l!.value != null &&
+              socketElement.latest!.tIMESERIES!.l!.value!.isNotEmpty &&
+              widget.deviceData?.appliances?.first.a2 != null) {
+            setState(() {
+
+
+
+
+
+
+              //isLightOn = socketElement.latest!.tIMESERIES!.l!.value! == "1";
+
+              if (_timer != null) _timer?.cancel();
+            });
+          } else {
+            showLoader = false;
+            //dragX = dragX==0?_maxDrag(context):0;
+          }
+        }
+      }
+    } else {
+      showLoader = false;
+      //dragX = dragX==0?_maxDrag(context):0;
+    }
+  }
+  getThemeData() async {
+    final preferenceHelper = PreferenceHelper();
+    final themeMode = await preferenceHelper.getString(
+      PreferenceHelper.CHANGE_THEME_MODE,
+    );
+    themeChangeModeData = themeMode ?? "3";
+  }
+  late AnimationController _controller;
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    getThemeData();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat();
+
+    updateStatus();
+    listenWebSocket();
+    super.initState();
+  }
+  updateStatus() async {
+    String? lastLightStatus= await PreferenceHelper().getLightStatus(widget.deviceData!.id!);
+    if(lastLightStatus != null){
+      if(lastLightStatus == widget.deviceData!.appliances!.first.a2!.first.status) {
+        isLightOn =
+        widget.deviceData!.appliances!.first.a2 != null &&
+            widget.deviceData!.appliances!.first.a2!.isNotEmpty
+            ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
+            : false;
+      }else{
+        isLightOn=lastLightStatus=="1";
+      }
+    }
+    else{
+      isLightOn =
+      widget.deviceData!.appliances!.first.a2 != null &&
+          widget.deviceData!.appliances!.first.a2!.isNotEmpty
+          ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
+          : false;
+    }
+  }
+
+  void _onDragEnd(BuildContext context) {
+    //
+    DeviceONOFF request = DeviceONOFF(
+      method: "a2On",
+      params: isLightOn,
+      persistent: false,
+      timeout: 5000,
+    );
+    BlocProvider.of<DeviceBloc>(context).add(
+      DeviceONOFFEvent(request, widget.deviceData!.id!),
+    ); // websocket / api call here
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    dragX = isLightOn ? _maxDrag(context) : 0.0;
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose_controller
+    _controller.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sliderWidth = _sliderWidth(context) * 0.65;
+    final thumbLeft =
+    isLightOn ? sliderWidth - thumbSize - padding : padding;
+
+    var brightness = MediaQuery.of(context).platformBrightness;
+    isDark = themeChangeModeData == "1"
+        ? false
+        : themeChangeModeData == "2"
+        ? true
+        : brightness == Brightness.dark;
+
+    return BlocConsumer<DeviceBloc, DeviceState>(
+      listener: (context, state) => listenerDevice(context, state),
+      builder: (context, state) {
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(32),
+            onTap: showLoader
+                ? null
+                : () {
+              setState(() {
+                isLightOn = !isLightOn;
+                PreferenceHelper().saveLightStatus(
+                    widget.deviceData!.id!,
+                    isLightOn ? "1" : "0");
+
+                widget.updateLightStatus(isLightOn ? "1" : "0");
+
+                showLoader = true;
+                _onDragEnd(context); // API trigger
+                dragX = isLightOn ? _maxDrag(context) : 0;
+
+                Timer(const Duration(seconds: 2), () {
+                  if (mounted) {
+                    setState(() {
+                      showLoader = false;
+                    });
+                  }
+                });
+              });
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              width: sliderWidth,
+              height: 64,
+              padding: const EdgeInsets.all(padding),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                gradient: LinearGradient(
+                  colors: isLightOn
+                      ? [
+                    CustomColors.darkPrimaryBG,
+                    Colors.green.shade700
+                  ]
+                      : [
+                    Colors.grey.shade400,
+                    Colors.grey.shade500
+                  ],
+                ),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  /// 🔹 CENTER TEXT (PERFECTLY CENTERED)
+                  Positioned.fill(
+                    child: Center(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        transitionBuilder: (child, anim) =>
+                            FadeTransition(opacity: anim, child: child),
+                        child: Text(
+                          isLightOn ? "Light ON" : "Light OFF",
+                          key: ValueKey(isLightOn),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: AppConstants.poppinsFamily,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  /// 🔹 THUMB
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    left: thumbLeft,
+                    child: Container(
+                      width: MediaScreenSize().width * 0.08,
+                      height: MediaScreenSize().height * 0.08,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: isLightOn
+                                ? Colors.green.withOpacity(0.5)
+                                : Colors.black26,
+                            blurRadius: 12,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: showLoader
+                            ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.green,
+                          ),
+                        )
+                            : Icon(
+                          Icons.lightbulb_circle,
+                          color: isLightOn
+                              ? Colors.green
+                              : Colors.grey,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

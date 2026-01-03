@@ -140,6 +140,7 @@ class TIMESERIES {
   TimeSeriesData? elst;
   TimeSeriesData? a1et;
   TimeSeriesData? a1ops;
+  TimeSeriesData? l;
 
   TIMESERIES({
     this.a1sta,
@@ -158,6 +159,7 @@ class TIMESERIES {
     this.elst,
     this.a1et,
     this.a1ops,
+    this.l,
   });
 
   TIMESERIES.fromJson(Map<String, dynamic> json) {
@@ -171,7 +173,7 @@ class TIMESERIES {
     //         : null;
     a1st =
         json['j'] != null ? new TimeSeriesData.fromJson(json['j']) : null;
-    a2st =
+    l =
         json['l'] != null ? new TimeSeriesData.fromJson(json['l']) : null;
     volb =
         json['c'] != null ? new TimeSeriesData.fromJson(json['c']) : null;

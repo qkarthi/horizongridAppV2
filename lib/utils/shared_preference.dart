@@ -68,4 +68,14 @@ class PreferenceHelper {
     final prefs = await _getPreferences();
     await prefs.clear();
   }
+
+  Future<void> saveLightStatus(String key,String  value) async {
+    final prefs = await _getPreferences();
+    await prefs.setString(key, value);
+  }
+
+  Future<String?> getLightStatus(String key) async {
+    final prefs = await _getPreferences();
+    return prefs.getString(key);
+  }
 }

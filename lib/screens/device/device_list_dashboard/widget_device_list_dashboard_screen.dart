@@ -133,6 +133,7 @@ class _WidgetDeviceListDashboardScreenState
 
   @override
   void dispose() {
+    WebsocketPool.disposeInstance("0");
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -181,7 +182,7 @@ class _WidgetDeviceListDashboardScreenState
       );
     } else if (state is GetDeviceListLoadedState) {
       deviceList = state.resp;
-      log("List Bloc"+state.resp.toJson().toString());
+      //log("List Bloc"+state.resp.toJson().toString());
 
       if (deviceList != null &&
           deviceList!.deviceDetails != null &&
@@ -202,6 +203,7 @@ class _WidgetDeviceListDashboardScreenState
 
       //Valid session expired after api hit
       _sessionExpireFunction();
+      updateLightStatus();
       BlocProvider.of<DeviceBloc>(
         context,
       ).add(ShowDeviceAuthLoaderEvent(false));
@@ -318,7 +320,7 @@ class _WidgetDeviceListDashboardScreenState
         data.addEntries(
           {
             devicesElement['id'].toString(): {
-              "TIME_SERIES": ["a1sta", "a1st"],
+              "TIME_SERIES": ["a1sta", "a1st","l"],
             },
           }.entries,
         );
@@ -1092,7 +1094,7 @@ class _WidgetDeviceListDashboardScreenState
             ),
           ).then((value) {
             navigationHandlingFunctions(value, deviceDetails.id);
-
+            updateLightStatus();
             // if (value != null && value == true) {
             //   BlocProvider.of<DeviceBloc>(context).add(GetDeviceListEvent());
             // }
@@ -1116,6 +1118,7 @@ class _WidgetDeviceListDashboardScreenState
         index: 0,
         name: deviceDetails.appliances![0].a1![0].name ?? "-",
         mode: deviceDetails.appliances![0].a1![0].mode!.opearation,
+        deviceDetails: deviceDetails.toJson()
       ),
     );
   }
@@ -1274,6 +1277,7 @@ class _WidgetDeviceListDashboardScreenState
     String? name,
     int? index,
     String? mode,
+    dynamic deviceDetails
   }) {
     return Stack(
       children: [
@@ -1392,36 +1396,54 @@ class _WidgetDeviceListDashboardScreenState
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "Mode : ",
-                          style: TextStyle(
-                            color:
-                                checkMotorRunningFunction(id, index)
-                                    ? Colors.green.shade800
-                                    : Colors.black54,
-                            fontSize: 14,
-                            fontFamily: AppConstants.poppinsFamily,
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  "Mode : ",
+                                  style: TextStyle(
+                                    color: checkMotorRunningFunction(id, index)
+                                        ? Colors.green.shade800
+                                        : Colors.black54,
+                                  ),
+                                ),
+                                Text(
+                                  getOperationModeDisplay(mode).capitalize(),
+                                  style: TextStyle(
+                                    color: checkMotorRunningFunction(id, index)
+                                        ? Colors.green.shade800
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        Text(
-                          getOperationModeDisplay(mode).capitalize(),
 
-                          style: TextStyle(
-                            color:
-                                checkMotorRunningFunction(id, index)
-                                    ? Colors.green.shade800
-                                    : Colors.black,
-
-                            fontSize: 14,
-                            fontFamily: AppConstants.poppinsFamily,
-                            fontWeight: FontWeight.w500,
+                        if (deviceDetails != null &&
+                            DeviceHGWC3P1MV2.fromJson(deviceDetails)
+                                .appliances
+                                ?.first
+                                .a2
+                                ?.isNotEmpty ==
+                                true &&
+                            DeviceHGWC3P1MV2.fromJson(deviceDetails)
+                                .appliances!
+                                .first
+                                .a2!
+                                .first
+                                .status ==
+                                "1")
+                          Icon(
+                            Icons.lightbulb_circle,
+                            color: Colors.amber,
+                            size: 30,
                           ),
-                        ),
                       ],
-                    ),
+                    )
                   ),
                 ],
               ),
@@ -1812,6 +1834,10 @@ class _WidgetDeviceListDashboardScreenState
                     socketElement.latest!.tIMESERIES!.a2st!.value == "1";
               }
 
+              if (socketElement.latest!.tIMESERIES!.l != null) {
+                updateLightStatus();
+              }
+
               i++;
             }
           }
@@ -1823,6 +1849,37 @@ class _WidgetDeviceListDashboardScreenState
         devicesStatus;
       });
     }
+  }
+
+   updateLightStatus(){
+     deviceList?.deviceDetails!.forEach((deviceDetails) async {
+       String? lightStatus= await PreferenceHelper().getLightStatus(deviceDetails['id']);
+
+       if(lightStatus != null ){
+
+// Appliances check
+         final appliances = deviceDetails['appliances'];
+         if (appliances is! List || appliances.isEmpty) return;
+
+         final firstAppliance = appliances.first;
+         if (firstAppliance is! Map) return;
+
+// a2 check
+         final a2List = firstAppliance['a2'];
+         if (a2List is! List || a2List.isEmpty) return;
+
+         final a2Map = a2List.first;
+         if (a2Map is! Map) return;
+
+         a2Map['status'] = lightStatus;
+
+       }
+
+     },);
+
+    setState(() {
+      deviceList;
+    });
   }
 
   //Common

@@ -525,28 +525,29 @@ class _TimePickerForCyclicState extends State<TimePickerForCyclic> {
 
 //region Auto Mode---------------------------------------------
 
-buildAutoModePopup(context, Function? updateAutoMode, min, sec) {
+buildAutoModePopup(context, isAuto,Function? updateAutoMode, min, sec) {
   showDialog(
     context: context,
     barrierDismissible: false,
     builder:
         (context) =>
-            AutoMode(updateAutoMode: updateAutoMode, min: min, sec: sec),
+            AutoAndLastStateMode(updateAutoMode: updateAutoMode, min: min, sec: sec,isAuto: isAuto,),
   );
 }
 
-class AutoMode extends StatefulWidget {
-  const AutoMode({super.key, this.updateAutoMode, this.min, this.sec});
+class AutoAndLastStateMode extends StatefulWidget {
+  const AutoAndLastStateMode({super.key, this.updateAutoMode, this.min, this.sec, required this.isAuto});
 
   final Function? updateAutoMode;
+  final bool? isAuto;
   final int? min;
   final int? sec;
 
   @override
-  State<AutoMode> createState() => _AutoModeState();
+  State<AutoAndLastStateMode> createState() => _AutoAndLastStateModeState();
 }
 
-class _AutoModeState extends State<AutoMode> {
+class _AutoAndLastStateModeState extends State<AutoAndLastStateMode> {
   late FixedExtentScrollController _autoModeMinController;
   late FixedExtentScrollController _autoModeSecController;
   int selectedAutoSec=0;
@@ -555,7 +556,7 @@ class _AutoModeState extends State<AutoMode> {
   BuildContext? deviceBlocContext;
   bool isDark = false;
 
-  List<Widget> autoSec=List.generate(60, (i) => i.toString().padLeft(2, '0')).where((s) => int.parse(s) > 5).map((e) => Text(e,
+  List<Widget> autoSec10SecSkipped=List.generate(60, (i) => i.toString().padLeft(2, '0')).where((s) => int.parse(s) > 9).map((e) => Text(e,
     style: TextStyle(
       fontSize: 30,
       fontWeight: FontWeight.w500,
@@ -565,16 +566,27 @@ class _AutoModeState extends State<AutoMode> {
   ),)
       .toList();
 
+  List<Widget> autoSec=List.generate(60, (i) =>  Text((i).toString().padLeft(2,'0'),
+    style: TextStyle(
+      fontSize: 30,
+      fontWeight: FontWeight.w500,
+      fontFamily: AppConstants.poppinsFamily,
+      color: Colors.black,
+    ),
+  ),)
+      .toList();
   @override
   void initState() {
     super.initState();
+    log(widget.min.toString());
+    log(widget.sec.toString());
     _autoModeMinController = FixedExtentScrollController(
-      initialItem: 60 * 1000 + widget.min! ?? 00,
+      initialItem:  widget.min! ?? 00,
     );
     _autoModeSecController = FixedExtentScrollController(
-      initialItem:  widget.sec!-6 ?? 06,
+      initialItem: widget.min != null ? widget.min! <= 0? widget.sec!-10:widget.sec ?? 10: 10,
     );
-    selectedAutoSec=widget.sec!-6 ?? 06;
+    selectedAutoSec=widget.sec!;
     getThemeData();
   }
 
@@ -607,7 +619,7 @@ class _AutoModeState extends State<AutoMode> {
           ),
         ),
         child: Text(
-          "Auto mode",
+          widget.isAuto! ?"Auto mode":"Last State Mode",
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 22),
         ),
@@ -711,9 +723,9 @@ class _AutoModeState extends State<AutoMode> {
 
 
                   int selectedMin = _autoModeMinController.selectedItem % 60;
-                  int selectedSec = selectedAutoSec+6;
+                  int selectedSec = selectedAutoSec;
                   _autoModeSecController = FixedExtentScrollController(
-                    initialItem:  selectedSec-6,
+                    initialItem:  selectedSec,
                   );
                   log(selectedSec.toString());
                    //selectedSec -=6;
@@ -729,9 +741,9 @@ class _AutoModeState extends State<AutoMode> {
                     return; // Don't proceed
                   }
 
-                  if (totalSeconds <= 5) {
+                  if (totalSeconds < 10) {
                     showAppToast(
-                     msg:  "Delay time should be greater than 5 seconds.",
+                     msg:  "Delay time should be greater than 10 seconds.",
                      textColor:  CustomColors.darkPrimaryColor,
                      bgColor:  CustomColors.containerBG,
                     );
@@ -778,7 +790,9 @@ class _AutoModeState extends State<AutoMode> {
       initialIndex: widget.min ?? 0,
       // Start at "00"
       onChanged: (index) {
-        setState(() {});
+        setState(() {
+            _autoModeSecController.jumpTo(0);
+        });
       },
     );
 
@@ -816,10 +830,10 @@ class _AutoModeState extends State<AutoMode> {
       physics: FixedExtentScrollPhysics(),
       controller: _autoModeSecController,
       onSelectedItemChanged: (index) {
-        selectedAutoSec=index;
+        selectedAutoSec= _autoModeMinController.selectedItem >=1 ?index:index+10;
       },
       childDelegate: ListWheelChildLoopingListDelegate(
-        children:autoSec,
+        children: setSec()
       ),
     );
     return LoopTimePicker(
@@ -860,6 +874,14 @@ class _AutoModeState extends State<AutoMode> {
     //         ),
     //   ),
     // );
+  }
+
+  List<Widget>setSec(){
+    try{
+     return _autoModeMinController.selectedItem >= 1? autoSec : autoSec10SecSkipped;
+    }catch(ex){
+      return autoSec10SecSkipped;
+    }
   }
 }
 

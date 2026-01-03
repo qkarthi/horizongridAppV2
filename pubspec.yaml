@@ -65,14 +65,18 @@ dependencies:
   #Toast
   toastification: ^3.0.3
 
-  #Stream
+  #Advanced Stream
   rxdart: ^0.27.7
 
   #water animation
   water_animation: ^0.0.3
 
-  #loop
+  #looping UI
   carousel_slider: ^5.1.1
+
+  #Slider UI for Light ON/OFF
+  slide_action: ^0.0.2
+
 
 
 

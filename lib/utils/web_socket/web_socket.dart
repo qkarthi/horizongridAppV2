@@ -8,18 +8,17 @@ import 'package:rxdart/rxdart.dart';
 
 class WebsocketPool {
   static final Map<String, WebsocketManager> _instances = {};
+//Used for light update
+  String? lastUpdatedLightStatus;
 
   static WebsocketManager getInstance(
     String id,
     Map<String, dynamic>? firstMsg,
-  {int? ids}
   ) {
     try {
       if (_instances.containsKey(id)) {
-        log("already Is"'$ids');
         return _instances[id]!;
       } else {
-        log("New Is $id");
         return _instances.putIfAbsent(id, () => WebsocketManager(firstMsg!));
       }
     } catch (ex, stack) {
@@ -46,11 +45,18 @@ class WebsocketPool {
 }
 
 class WebsocketManager {
+
+
+
+
+  //WebSocket................
   final Map<String, dynamic> firstMsg;
   WebSocket? _socket;
   String? token;
   bool socketConnected = false;
   int repeatedConnect = 0;
+
+
 
   final websocketSubject = BehaviorSubject<dynamic>();
   final websocketListSubject = BehaviorSubject<dynamic>();
@@ -71,7 +77,6 @@ class WebsocketManager {
       }
 
       if (firstMsg.isNotEmpty && token?.isNotEmpty == true) {
-        log(firstMsg.toString() + "Subash");
         _connectToWebSocket();
       } else {
         _handleError("Token or first message is missing");
@@ -88,7 +93,6 @@ class WebsocketManager {
         repeatedConnect = 0;
         socketConnected = true;
         if (!websocketSubject.isClosed) {
-          log(event.toString() + "Event Not Closed");
           websocketSubject.add(event);
         }
         if (listPageTimeSeriesUpdate(event)) {
@@ -234,7 +238,6 @@ class WebsocketManager {
           timeSeries['j'] != null ||
           timeSeries['i'] != null;
     } catch (e) {
-      print('Error parsing event: $e');
       return false;
     }
   }

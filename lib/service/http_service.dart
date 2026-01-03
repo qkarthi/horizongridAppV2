@@ -120,6 +120,8 @@ class APIWeb {
           const Duration(seconds: 100),
         );
         dynamic body = await response.stream.bytesToString();
+        log(resource.body.toString()+"SUbash");
+        log(response.statusCode.toString()+"SUbash");
         dynamic res;
         Map<String, dynamic> responseJson = {};
         if (body.toString().isNotEmpty) {

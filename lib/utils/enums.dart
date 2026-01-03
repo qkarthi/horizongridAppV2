@@ -26,7 +26,8 @@ enum Operation {
   auto,         // 1
   cyclic,       //2
   countdown,    // 3
-  scheduler     // 4
+  scheduler,    // 4
+  lastState
 }
 
 
@@ -125,7 +126,7 @@ enum Elst {
 
 
 enum ApplianceEventA1 {
-  startup,                  // 0
+  poweron,                  // 0
   manualModeSet,            // 1
   autoModeSet,              // 2
   cyclicModeSet,            // 3
@@ -152,16 +153,22 @@ enum ApplianceEventA1 {
   underVoltageOff,          // 24
   phaseFaultOff,            // 25
   powerCutOff,              // 26
-  powerValidation,          // 27
+  powerRestore,             // 27
   dryRunOff,                // 28
   overLoadOff,              // 29
+  modeRemoteLastOn,         // 30
+  lastStateOn,              // 31
+  phaseLeakageOff,          // 32
+  phaseSequenceError,       // 33
+  switchControlOn,          // 34
+  switchControlOff,         // 35
 }
 
 extension ApplianceEventA1Extension on ApplianceEventA1 {
   String get label {
     switch (this) {
-      case ApplianceEventA1.startup:
-        return 'Start Up';
+      case ApplianceEventA1.poweron:
+        return 'Device Power On';
       case ApplianceEventA1.manualModeSet:
         return 'Manual Mode Set';
       case ApplianceEventA1.autoModeSet:
@@ -214,12 +221,24 @@ extension ApplianceEventA1Extension on ApplianceEventA1 {
         return 'Phase Fault - OFF';
       case ApplianceEventA1.powerCutOff:
         return 'Power Cut - OFF';
-      case ApplianceEventA1.powerValidation:
-        return 'Power Validation';
+      case ApplianceEventA1.powerRestore:
+        return 'Power Restore';
       case ApplianceEventA1.dryRunOff:
         return 'Dry Run - OFF';
       case ApplianceEventA1.overLoadOff:
         return 'Over Load - OFF';
+      case ApplianceEventA1.modeRemoteLastOn:
+        return 'Mode - Remote Last State On';
+      case ApplianceEventA1.lastStateOn:
+        return 'Last State On';
+      case ApplianceEventA1.phaseLeakageOff:
+        return 'Phase Leakage - OFF';
+      case ApplianceEventA1.phaseSequenceError:
+        return 'Phase Sequence Error';
+      case ApplianceEventA1.switchControlOn:
+        return 'Switch Control On';
+      case ApplianceEventA1.switchControlOff:
+        return 'Switch Control Off';
     }
   }
 }

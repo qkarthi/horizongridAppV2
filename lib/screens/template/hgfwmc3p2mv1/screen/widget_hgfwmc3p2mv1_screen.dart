@@ -1666,6 +1666,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
           buildAutoModePopup(
             context,
+            true,
             updateAutoMode,
             minutes,
             seconds,
@@ -2032,6 +2033,7 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
 
                               buildAutoModePopup(
                                 context,
+                                true,
                                 updateAutoMode,
                                 minutes,
                                 seconds,

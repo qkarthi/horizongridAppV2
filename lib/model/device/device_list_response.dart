@@ -324,6 +324,7 @@ class A1 {
   TimerClass? timer;
   String? a1aon;
   String? aplEvent;
+  String? eventTs;
   int? aplEventTs;
   String? dryrunTh;
   String? overloadTh;
@@ -344,6 +345,7 @@ class A1 {
         this.a1aon,
         this.aplEvent,
         this.aplEventTs,
+        this.eventTs,
         this.dryrunTh,
         this.overloadTh,
         this.current});
@@ -354,6 +356,7 @@ class A1 {
     status = json['status'];
     staEventTs = json['staEventTs'];
     dryrun = json['dryrun'];
+    eventTs = json['eventTs'];
     overload = json['overload'];
     autoOn = json['autoOn'];
     startupDelay = json['startupDelay'];
@@ -367,6 +370,7 @@ class A1 {
     timer = json['timer'] != null && json['timer'] != "" ? TimerClass.fromJson(json['timer']) : null;
     a1aon = json['a1aon'];
     aplEvent = json['aplEvent'];
+    eventTs = json['eventTs'];
     aplEventTs = json['aplEventTs'];
     dryrunTh = json['dryrunTh'];
     overloadTh = json['overloadTh'];

@@ -133,6 +133,7 @@ class Voltage {
 
 class Appliances {
   List<A1>? a1;
+  List<A1>? a2;
 
   Appliances({this.a1});
 
@@ -143,12 +144,21 @@ class Appliances {
         a1!.add(new A1.fromJson(v));
       });
     }
+    if (json['a2'] != null) {
+      a2 = <A1>[];
+      json['a2'].forEach((v) {
+        a2!.add(new A1.fromJson(v));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     if (this.a1 != null) {
       data['a1'] = this.a1!.map((v) => v.toJson()).toList();
+    }
+    if (this.a2 != null) {
+      data['a2'] = this.a2!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -161,6 +171,7 @@ class A1 {
   String? aplEvent;
   int? aplEventTs;
   String? dryrunTh;
+  int? eventTs;
   String? overloadTh;
   Mode? mode;
   Current? current;
@@ -171,6 +182,7 @@ class A1 {
         this.status,
         this.aplEvent,
         this.aplEventTs,
+        this.eventTs,
         this.dryrunTh,
         this.overloadTh,
         this.mode,
@@ -182,6 +194,7 @@ class A1 {
     status = json['status'];
     aplEvent = json['aplEvent'];
     aplEventTs = json['aplEventTs'];
+    eventTs = json['eventTs'];
     dryrunTh = json['dryrunTh'];
     overloadTh = json['overloadTh'];
     mode= json['mode'] is Map<String, dynamic>
@@ -198,6 +211,7 @@ class A1 {
     data['status'] = this.status;
     data['aplEvent'] = this.aplEvent;
     data['aplEventTs'] = this.aplEventTs;
+    data['eventTs'] = this.eventTs;
     data['dryrunTh'] = this.dryrunTh;
     data['overloadTh'] = this.overloadTh;
     if (this.mode != null) {
@@ -215,6 +229,7 @@ class Mode {
   String? autoDelay;
   String? countdown;
   String? cyclic;
+  String? lastStateRem;
 
   Mode({this.opearation, this.autoDelay, this.countdown, this.cyclic});
 
@@ -223,6 +238,7 @@ class Mode {
     autoDelay = json['autoDelay'];
     countdown = json['countdown'];
     cyclic = json['cyclic'];
+    lastStateRem = json['laStaRem'];
   }
 
   Map<String, dynamic> toJson() {
@@ -231,6 +247,7 @@ class Mode {
     data['autoDelay'] = this.autoDelay;
     data['countdown'] = this.countdown;
     data['cyclic'] = this.cyclic;
+    data['laStaRem'] = this.lastStateRem ?? 0;
     return data;
   }
 }

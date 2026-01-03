@@ -52,7 +52,6 @@ class DeviceRepo {
       body: body,
       parse: (response) {
         BaseResponseModel baseResponse = response;
-
         return baseResponse;
       },
       errparse: (response) {
