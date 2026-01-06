@@ -561,7 +561,9 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        Fluttertoast.showToast(msg: event.toString());
+        showAppToast(msg: event.toString(),textColor: Colors.white,bgColor: Colors.red);
+
+       //Fluttertoast.showToast(msg: event.toString());
       }
     });
   }
@@ -1038,7 +1040,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        Fluttertoast.showToast(msg: event.toString());
+        showAppToast(msg: event.toString(),textColor: Colors.white,bgColor: Colors.red);
+
+        //Fluttertoast.showToast(msg: event.toString());
       }
     });
   }
@@ -1407,10 +1411,12 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                       BlocProvider.of<DeviceBloc>(
                         widget.blocContext,
                       ).add(ShowDeviceAuthLoaderEvent(false));
-                      Fluttertoast.showToast(
-                        msg:
-                            "Something went wrong with device , please try again after 15 mins",
-                      );
+                      showAppToast(msg: "Something went wrong with device , please try again after 15 mins",textColor: Colors.white,bgColor: Colors.red);
+
+                      // Fluttertoast.showToast(
+                      //   msg:
+                      //       "Something went wrong with device , please try again after 15 mins",
+                      // );
                     }
                   });
               BlocProvider.of<DeviceBloc>(
@@ -1422,15 +1428,19 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
           // _showTurnOffDialog(context,request);
         }
       } else {
-        Fluttertoast.showToast(
-          msg: "Something went wrong, please try again later",
-        );
+        showAppToast(msg: "Something went wrong with device , please try again later",textColor: Colors.white,bgColor: Colors.red);
+
+        // Fluttertoast.showToast(
+        //   msg: "Something went wrong, please try again later",
+        // );
       }
     } else {
-      Fluttertoast.showToast(
-        msg:
-            "Unable to operate motor. Check if sufficient water or voltage or current are available",
-      );
+      showAppToast(msg: "Unable to operate motor. Check if sufficient water or voltage or current are available",textColor: Colors.white,bgColor: Colors.orange);
+
+      // Fluttertoast.showToast(
+      //   msg:
+      //       "Unable to operate motor. Check if sufficient water or voltage or current are available",
+      // );
     }
   }
 
@@ -1645,7 +1655,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
           );
         });
         widget.updateApplianceMode("a1ops", state.returnResp.data['id']);
-        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+        showAppToast(msg: "Mode Changed Successfully",bgColor: Colors.green,textColor: Colors.white);
+       // Fluttertoast.showToast(msg: "Mode Changed Successfully");
 
         if(state.returnResp.data['id'] == "1"){
           String timePart = widget
@@ -1749,7 +1760,8 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
           );
         });
         widget.updateApplianceMode("a2ops", state.returnResp.data['id']);
-        Fluttertoast.showToast(msg: "Mode Changed Successfully");
+        //Fluttertoast.showToast(msg: "Mode Changed Successfully");
+        showAppToast(msg: "Mode Changed Successfully",bgColor: Colors.green,textColor: Colors.white);
 
         if(state.returnResp.data['id'] == "2"){
           String timePart = widget
@@ -1792,7 +1804,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               state.returnResp.data['id'];
         });
         widget.updateModeVal("a1auDly", state.returnResp.data['id']);
-        Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
+        showAppToast(msg: "Auto Mode delay updated successfully",bgColor: Colors.green,textColor: Colors.white);
+
+        //Fluttertoast.showToast(msg: "Auto Mode delay updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
           params: "mode",
@@ -1808,7 +1822,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               state.returnResp.data['id'];
         });
         widget.updateModeVal("a1cyc", state.returnResp.data['id']);
-        Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
+        showAppToast(msg: "Cyclic Timer updated successfully",bgColor: Colors.green,textColor: Colors.white);
+
+       // Fluttertoast.showToast(msg: "Cyclic Timer updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
           params: "mode",
@@ -1824,7 +1840,9 @@ class _DeviceModeTabState extends State<DeviceModeTab> {
               state.returnResp.data['id'];
         });
         widget.updateModeVal("a2cTmr", state.returnResp.data['id']);
-        Fluttertoast.showToast(msg: "Count Down updated successfully");
+        showAppToast(msg: "Count Down updated successfully",bgColor: Colors.green,textColor: Colors.white);
+
+        //Fluttertoast.showToast(msg: "Count Down updated successfully");
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
           params: "mode",
@@ -3792,7 +3810,9 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
       ).add(ShowDeviceAuthLoaderEvent(false));
       widget.updateDeviceName(deviceNameController.text);
       deviceDetails!.name = deviceNameController.text;
-      Fluttertoast.showToast(msg: "Device Name Updated Successfully");
+      //Fluttertoast.showToast(msg: "Device Name Updated Successfully");
+      showAppToast(msg: "Device Name Updated Successfully",bgColor: Colors.green,textColor: Colors.white);
+
 
       DeviceONOFF request = DeviceONOFF(
         method: "getSync",
@@ -3832,8 +3852,8 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
         deviceDetails!.appliances![0].a2![0].overloadTh = "z${motor2OverloadController.text}";
         deviceDetails!.voltage!.hvTh ="z${overVoltageController.text}";
         deviceDetails!.voltage!.lvTh = "z${underVoltageController.text}";
+        showAppToast(msg: "Protection Val Updated Successfully",bgColor: Colors.green,textColor: Colors.white);
 
-        Fluttertoast.showToast(msg: "Protection Val Updated Successfully");
 
         DeviceONOFF request = DeviceONOFF(
           method: "getSync",
@@ -4408,9 +4428,11 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                                 ),
                                 onPressed: () {
                                   if (deviceNameController.text.isEmpty) {
-                                    Fluttertoast.showToast(
-                                      msg: "Device Name is required",
-                                    );
+                                    // Fluttertoast.showToast(
+                                    //   msg: "Device Name is required",
+                                    // );
+                                    showAppToast(msg: "Device Name is required",bgColor: Colors.red,textColor: Colors.white);
+
                                     return;
                                   }
 

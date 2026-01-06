@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_event.dart';
@@ -29,6 +30,7 @@ import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
 import 'package:intl/intl.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
 class WidgetDetailsTemplateHGWC3P1MV2 extends StatefulWidget {
@@ -56,13 +58,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   String themeChangeModeData = "3";
 
   int selectedIndex = 0;
+  int previousAppLifeCycle = AppLifeCycleStateEnum.newState.index;
 
   bool isDark = false;
   bool? deviceOnline;
   bool deviceRunning = false;
   bool internetConnected = true;
   bool socketConnected = true;
-  bool _hasNavigatedOnResume = false;
   DeviceHGWC3P1MV2? deviceData;
   final connectivity = ConnectionStatusSingleton();
   BuildContext? deviceBlocContext;
@@ -70,19 +72,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
   //Storing blocContext if app goes background
   late DeviceBloc _deviceBloc;
 
-  //App State Functions
-  // handleAppCycleState() {
-  //   AppLifecycleListener(
-  //     onResume: () => _handleTransition('resume'),
-  //     onInactive: () => _handleTransition('inactive'),
-  //     onPause: () => _handleTransition('pause'),
-  //     onDetach: () => _handleTransition('detach'),
-  //   );
-  // }
 
   void _handleTransition(AppLifecycleState  state) {
-    if (state == AppLifecycleState.resumed && !_hasNavigatedOnResume) {
-      _hasNavigatedOnResume = true;
+
+    //previousAppLifeCycle used make sure app reloaded when app in paused which completed is shutdown it activity....
+
+    if (state == AppLifecycleState.resumed && (previousAppLifeCycle==AppLifeCycleStateEnum.paused.index ||previousAppLifeCycle==AppLifeCycleStateEnum.newState.index) ) {
+      previousAppLifeCycle=AppLifeCycleStateEnum.resumed.index;
       if (mounted) {
         NavigationService.goToDeviceDetails(
           deviceRunning,
@@ -91,8 +87,13 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
         );
       }
     } else if (state == AppLifecycleState.paused) {
-      _hasNavigatedOnResume = false;
-      //WebsocketPool.disposeInstance(deviceData!.id!);
+      previousAppLifeCycle=AppLifeCycleStateEnum.paused.index;
+      WebsocketPool.disposeInstance(deviceData!.id!);
+    }
+    else{
+      if(previousAppLifeCycle != AppLifeCycleStateEnum.paused.index) {
+        previousAppLifeCycle=AppLifeCycleStateEnum.otherState.index;
+      }
     }
   }
 
@@ -142,7 +143,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
       if (!internetConnected) {
 
         //Internet checking connection stream.
-        connectivity.connectionStream.listen((event) {
+        connectivity.connectionStream.distinctUnique().listen((event) {
           //Updating internet status
           if(event != null && event) {
             _deviceBloc.add(InternetConnectionEvent(event));
@@ -199,7 +200,7 @@ class _WidgetDetailsTemplateHGWC3P1MV2State
     });
 
     //Websocket Error listener
-    socket.websocketErrorSubject.listen((event) {
+    socket.websocketErrorSubject.distinctUnique().listen((event) {
       if (mounted) {
         BlocProvider.of<DeviceBloc>(context).add(SocketConnectionEvent(false));
         showAppToast(
@@ -749,7 +750,7 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
       }
     });
 
-    socket!.websocketErrorSubject.listen((event) {
+    socket!.websocketErrorSubject.distinctUnique().listen((event) {
       if (mounted) {
         socketConnected = socket!.isConnected();
         BlocProvider.of<DeviceBloc>(
@@ -1261,7 +1262,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     });
 
     //WebSocket Error Stream
-    socket!.websocketErrorSubject.listen((event) {
+    socket!.websocketErrorSubject.distinctUnique().listen((event) {
       if (mounted) {
         socketConnected = socket!.isConnected();
         BlocProvider.of<DeviceBloc>(
@@ -4366,25 +4367,27 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 ),
               ),
             ),
-            SizedBox(height: MediaScreenSize().height * 0.02),
 
-
+            customSpacing(),
             settings(
+              type: 1,
               title: 'Current Firmware',
               subTitle: deviceDetails?.fwVersion ?? 'Io-8s-v6.3',
-              btnTxt: 'Check Update',
+              //btnTxt: 'Check Update',
               onTab: () {
                 setState(() {
                   // vm.isAutoOn=true;
                 });
               },
             ),
-            SizedBox(height: MediaScreenSize().height * 0.02),
+            customSpacing(),
+
 
             settings(
+              type: 2,
               title: 'Hardware Name',
               subTitle: deviceDetails?.name ?? 'Assest Name',
-              btnTxt: 'Rename Device',
+              //btnTxt: 'Rename Device',
               onTab: () {
                 setState(() {
                   deviceNameController.text = deviceDetails?.name ?? "";
@@ -4392,25 +4395,28 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 });
               },
             ),
-            SizedBox(height: MediaScreenSize().height * 0.02),
+            customSpacing(),
+
 
             settings(
+              type: 3,
               title: 'Warranty',
               subTitle: 'Register your product',
-              btnTxt: 'Register',
+              //btnTxt: 'Register',
               onTab: () {
                 setState(() {
                   // vm.isAutoOn=true;
                 });
               },
             ),
+            customSpacing(),
 
-            SizedBox(height: MediaScreenSize().height * 0.02),
 
             settings(
+              type: 4,
               title: 'Device Logs',
               subTitle: 'View your logs',
-              btnTxt: 'View Logs',
+              //btnTxt: 'View Logs',
               onTab: () {
                 GoRouter.of(context).pushNamed(
                   RoutePath.logsPageScreen,
@@ -4420,12 +4426,14 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
               },
             ),
 
-            SizedBox(height: MediaScreenSize().height * 0.02),
+            customSpacing(),
+
 
             settings(
+              type: 5,
               title: 'Protection Val',
               subTitle: 'Edit your protection val',
-              btnTxt: 'Edit',
+              //btnTxt: 'Edit',
               onTab: () {
                 motor1DryRunController.text =
                     deviceDetails != null &&
@@ -4461,7 +4469,7 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
                 _showProtectionValDialog(context);
               },
             ),
-            SizedBox(height: MediaScreenSize().height * 0.01),
+            SizedBox(height: MediaScreenSize().height * 0.0075),
 
           ],
         ),
@@ -4469,108 +4477,216 @@ class _DeviceSettingTabState extends State<DeviceSettingTab> {
     );
   }
 
-  Widget settings({title, subTitle, onTab, btnTxt}) {
-    return Container(
-      padding: const EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 10,
-        bottom: 10,
-      ),
-     width:  MediaScreenSize().width,
-      decoration: BoxDecoration(
-        color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
 
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-        border: Border.all( color: isDark ? Colors.transparent : CustomColors.containerBG,width: 1.5),
-        // boxShadow: [
-        //   BoxShadow(
-        //     color: isDark ? Colors.transparent : CustomColors.containerBG,
-        //     blurRadius: 1,
-        //     spreadRadius: 2,
-        //   ),
-        // ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 3.0),
-                child: Text(
-                  "${title.toString().trim()} : ",
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                    color: isDark ? Colors.white : Colors.grey.shade700,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  subTitle.toString().trim(),
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-              ),
-              
-            ],
+  Widget customSpacing(){
+    return
+      SizedBox(height: MediaScreenSize().height * 0.015);
+  }
+
+  Widget settings({
+    required String title,
+    required String subTitle,
+    required VoidCallback onTab,
+    required int type,
+  }) {
+    return Material(
+      elevation: 4, // 👈 stronger button feel
+      borderRadius: BorderRadius.circular(16),
+      color: isDark
+          ? CustomColors.darkPrimaryColor
+          : CustomColors.primaryColor.withOpacity(0.1), // 👈 button bg
+      shadowColor: Colors.black.withOpacity(0.25),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTab,
+        splashColor: Colors.black26,
+        highlightColor: Colors.black.withOpacity(0.1),
+        child: Container(
+          width: MediaScreenSize().width,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
           ),
-          SizedBox(height: MediaScreenSize().height * 0.01),
-          InkWell(
-            onTap: () {
-              onTab!();
-            },
-            child: Container(
-              height: MediaScreenSize().height * 0.035,
-              decoration: BoxDecoration(
-                color: isDark ? Colors.transparent : Colors.white,
-                borderRadius: BorderRadius.all(Radius.circular(50)),
-                border: Border.all(
-                  color:
-                  isDark
-                      ? CustomColors.darkPrimaryBG
-                      : CustomColors.primaryColor,
-                  width: 1,
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 20,
-                  right: 20,
-                  top: 5,
-                  bottom: 5,
-                ),
-                child: Text(
-                  btnTxt,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppConstants.poppinsFamily,
-                    fontWeight: FontWeight.w600,
-                    color:
-                    isDark
-                        ? CustomColors.darkPrimaryBG
-                        : CustomColors.primaryColor,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark
+                  ? Colors.transparent
+                  : CustomColors.primaryColor.withOpacity(0.4),
+              width: 1.5,
             ),
           ),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title.trim(),
+                style: TextStyle(
+                  fontFamily: AppConstants.poppinsFamily,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                  color: isDark ? Colors.white70 : Colors.grey.shade700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      subTitle.trim(),
+                      style: TextStyle(
+                        fontFamily: AppConstants.poppinsFamily,
+                        fontWeight: FontWeight.w700, // 👈 stronger text
+                        fontSize: 16,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ),
+                  buildSvgCircle(type),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
+
+
+
+  // Widget settings({title, subTitle, onTab, btnTxt,type}) {
+  //   return Container(
+  //     padding: const EdgeInsets.only(
+  //       left: 16,
+  //       right: 16,
+  //       top: 10,
+  //       bottom: 10,
+  //     ),
+  //    width:  MediaScreenSize().width,
+  //     decoration: BoxDecoration(
+  //       color: isDark ? CustomColors.darkPrimaryColor : Colors.white,
+  //
+  //       borderRadius: BorderRadius.all(Radius.circular(16)),
+  //       border: Border.all( color: isDark ? Colors.transparent : CustomColors.containerBG,width: 1.5),
+  //       // boxShadow: [
+  //       //   BoxShadow(
+  //       //     color: isDark ? Colors.transparent : CustomColors.containerBG,
+  //       //     blurRadius: 1,
+  //       //     spreadRadius: 2,
+  //       //   ),
+  //       // ],
+  //     ),
+  //     child: GestureDetector(
+  //       onTap: () {
+  //         onTab!();
+  //
+  //       },
+  //       child: Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Padding(
+  //             padding: const EdgeInsets.only(top: 3.0),
+  //             child: Text(
+  //               "${title.toString().trim()}",
+  //               textAlign: TextAlign.start,
+  //               style: TextStyle(
+  //                 fontFamily: AppConstants.poppinsFamily,
+  //                 fontWeight: FontWeight.w500,
+  //                 fontSize: 13,
+  //                 color: isDark ? Colors.white : Colors.grey.shade700,
+  //               ),
+  //             ),
+  //           ),
+  //           Row(
+  //             children: [
+  //               Expanded(
+  //                 child: Text(
+  //                   subTitle.toString().trim(),
+  //                   textAlign: TextAlign.start,
+  //                   style: TextStyle(
+  //                     fontFamily: AppConstants.poppinsFamily,
+  //                     fontWeight: FontWeight.w600,
+  //                     fontSize: 16,
+  //                     color: isDark ? Colors.white : Colors.black,
+  //                   ),
+  //                 ),
+  //               ),
+  //               buildSvgCircle(type)
+  //             ],
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
+
+
+  Widget buildSvgCircle(int type) {
+    switch (type) {
+      case 1:
+        return _circleSvg(
+          bgColor: Colors.red,
+          iconColor: Colors.white,
+          asset: 'assets/images/update.svg',
+        );
+
+      case 2:
+        return _circleSvg(
+          bgColor: Colors.green,
+          iconColor: Colors.white,
+          asset: 'assets/images/rename.svg',
+        );
+
+      case 3:
+        return _circleSvg(
+          bgColor: Colors.blue,
+          iconColor: Colors.white,
+          asset: 'assets/images/register.svg',
+        );
+
+      case 4:
+        return _circleSvg(
+          bgColor: Colors.orange,
+          iconColor: Colors.black,
+          asset: 'assets/images/logs.svg',
+        );
+
+      case 5:
+        return _circleSvg(
+          bgColor: Colors.purple,
+          iconColor: Colors.white,
+          asset: 'assets/images/protection.svg',
+        );
+
+      default:
+        return  Container();
+    }
+  }
+
+  Widget _circleSvg({
+    required String asset,
+    required Color bgColor,
+    required Color iconColor,
+  }) {
+    return Container(
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        shape: BoxShape.circle,
+      ),
+      child: SvgPicture.asset(
+        asset,
+        width: 25,
+        height: 25,
+        colorFilter: ColorFilter.mode(
+          iconColor,
+          BlendMode.srcIn,
+        ),
+      ),
+    );
+  }
+
 
   void _showDeviceRenameDialog(deviceName) {
     showDialog(

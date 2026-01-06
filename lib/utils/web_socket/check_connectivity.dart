@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
@@ -30,7 +31,10 @@ class ConnectionStatusSingleton {
     _checker.onStatusChange
         .map((s) => s == InternetConnectionStatus.connected)
         .distinct()
-        .listen(_connectionSubject.add);
+        .listen((event) {
+          log("connectibity");
+      _connectionSubject.add(event);
+        },);
   }
 
   void dispose() {

@@ -452,7 +452,8 @@ class _DeviceControlTabState extends State<DeviceControlTab> {
         BlocProvider.of<DeviceBloc>(
           context,
         ).add(SocketConnectionEvent(socketConnected));
-        Fluttertoast.showToast(msg: event.toString());
+        showAppToast(msg: event.toString(),textColor: Colors.white,bgColor: Colors.red);
+        // Fluttertoast.showToast(msg: event.toString());
       }
     });
   }

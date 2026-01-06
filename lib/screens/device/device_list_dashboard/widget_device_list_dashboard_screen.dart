@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -53,6 +52,7 @@ class _WidgetDeviceListDashboardScreenState
   DeviceListResponseModel? deviceList;
 
   String themeChangeModeData = "3";
+  int previousAppLifeCycle = AppLifeCycleStateEnum.newState.index;
 
   bool socketConnected = false;
   bool clearDeviceOfflineList = true;
@@ -100,11 +100,28 @@ class _WidgetDeviceListDashboardScreenState
   // }
 
   void _handleTransition(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      checkNetworkAndFetchAPIFunction();
-    } else if (state == AppLifecycleState.paused) {
-      WebsocketPool.disposeAll();
-    }
+
+      //previousAppLifeCycle used make sure app reloaded when app in paused which completed is shutdown it activity....
+
+      if (state == AppLifecycleState.resumed && (previousAppLifeCycle==AppLifeCycleStateEnum.paused.index ||previousAppLifeCycle==AppLifeCycleStateEnum.newState.index) ) {
+        previousAppLifeCycle=AppLifeCycleStateEnum.resumed.index;
+        checkNetworkAndFetchAPIFunction();
+
+      } else if (state == AppLifecycleState.paused) {
+        previousAppLifeCycle=AppLifeCycleStateEnum.paused.index;
+        WebsocketPool.disposeAll();
+      }
+      else{
+        if(previousAppLifeCycle != AppLifeCycleStateEnum.paused.index) {
+          previousAppLifeCycle=AppLifeCycleStateEnum.otherState.index;
+        }
+      }
+
+    // if (state == AppLifecycleState.resumed) {
+    //   checkNetworkAndFetchAPIFunction();
+    // } else if (state == AppLifecycleState.paused) {
+    //   WebsocketPool.disposeAll();
+    // }
   }
 
   @override
@@ -1700,10 +1717,10 @@ class _WidgetDeviceListDashboardScreenState
 
   //Network check and API
   void checkNetworkAndFetchAPIFunction() async {
+    log("APICalled");
     try {
       BlocProvider.of<DeviceBloc>(context).add(ShowDeviceAuthLoaderEvent(true));
-      connectivity.connectionStream.listen((event) async {
-
+      connectivity.connectionStream.distinctUnique().listen((event) async {
         if (mounted) {
           // BlocProvider.of<DeviceBloc>(
           //   context,
@@ -1777,10 +1794,7 @@ class _WidgetDeviceListDashboardScreenState
       });
 
       //Websocket error handling stream
-      socket.websocketErrorSubject
-          .switchMap((event) async* {
-            yield await event;
-          })
+      socket.websocketErrorSubject.distinctUnique()
           .listen((event) {
             showAppToast(
               msg: event.toString(),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/service/response/error_response.dart';
@@ -157,9 +158,10 @@ class APIWeb {
 
     NavigationService.goToLogin();
 
-    Fluttertoast.showToast(
-      msg: "Session expired, Please login again to continue.",
-    );
+    // Fluttertoast.showToast(
+    //   msg: "Session expired, Please login again to continue.",
+    // );
+    showAppToast(msg: "Session expired, Please login again to continue.",textColor: Colors.white,bgColor: Colors.red);
     buildTokenExpiredErrorResponse(resource);
   }
 

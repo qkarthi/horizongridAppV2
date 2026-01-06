@@ -21,6 +21,15 @@ extension TemplateEnumExtension on TemplateEnum {
   }
 }
 
+
+//Arranged according to my preferences
+enum AppLifeCycleStateEnum {
+  paused,       // 0
+  resumed,
+  newState,
+  otherState//2
+}
+
 enum Operation {
   normal,       // 0
   auto,         // 1
