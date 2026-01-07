@@ -14,10 +14,8 @@ import 'package:horizon_grid_app/service/app_constants.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 import 'package:horizon_grid_app/utils/media_query.dart';
 import 'package:horizon_grid_app/utils/shared_preference.dart';
-import 'package:horizon_grid_app/utils/shared_utility.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket.dart';
 import 'package:horizon_grid_app/utils/web_socket/web_socket_response.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:slide_action/slide_action.dart';
 import 'package:toastification/toastification.dart';
 
@@ -296,47 +294,176 @@ AlertDialog buildDialog(
   );
 }
 
-// Motor Issue Builder UI
+// Motor Issue Builder UI - Used in HGFWMC3P1MV2
+class IssueBuilder extends StatefulWidget {
+  final bool isWarning;
+  final dynamic icon;
+  final dynamic issueType;
+
+  const IssueBuilder({
+    super.key,
+    required this.isWarning,
+    this.icon,
+    this.issueType,
+  });
+
+  @override
+  State<IssueBuilder> createState() => _IssueBuilderState();
+}
+
+class _IssueBuilderState extends State<IssueBuilder> {
+  Timer? blinking;
+  ValueNotifier<bool> _visible = ValueNotifier<bool>(false);
+
+  blinkingTimerInitialize() async {
+    if (widget.isWarning) {
+      blinking = Timer.periodic(Duration(milliseconds: 500), (timer) {
+          _visible.value = !_visible.value;
+      });
+
+    } else {
+      if (blinking != null) {
+        blinking!.cancel();
+      }
+    }
+  }
+
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    blinkingTimerInitialize();
+    super.initState();
+  }
+
+  @override void didUpdateWidget(covariant IssueBuilder oldWidget) {
+    // TODO: implement didUpdateWidget
+    if (!oldWidget.isWarning && widget.isWarning) {
+      blinkingTimerInitialize();
+    } else if (oldWidget.isWarning && !widget.isWarning) {
+      blinkingTimerInitialize();
+      setState(() {}); // refresh UI
+    }
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    if (blinking != null) {
+      blinking!.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return issueBuilder();
+  }
+
+  Widget issueBuilder() {
+    return Column(
+      children: [
+        widget.isWarning
+            ? ValueListenableBuilder(
+            valueListenable: _visible,
+              builder: (context, value, child) {
+                return AnimatedOpacity(
+                  opacity: value ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 500),
+                  child: Container(
+                    width: MediaScreenSize().width * 0.053,
+                    height: MediaScreenSize().height * 0.026,
+                    padding: EdgeInsets.all(1),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.red,
+                      border: Border.all(color: Colors.red, width: 2),
+                    ),
+                    child: Center(
+                      child: SvgPicture.asset(
+                        widget.icon,
+                        colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                      ),
+                    ),
+                  ),
+                );
+
+              },
+            )
+            : Container(
+              width: MediaScreenSize().width * 0.052,
+              height: MediaScreenSize().height * 0.025,
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.all(Radius.circular(100)),
+              ),
+              child: Center(
+                child: SvgPicture.asset(
+                  widget.icon,
+                  fit: BoxFit.fill,
+                  colorFilter: ColorFilter.mode(
+                    Colors.grey.shade800,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+            ),
+        const SizedBox(height: 3),
+        Text(
+          widget.issueType.toUpperCase(),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: widget.isWarning ? Colors.red : Colors.grey.shade800,
+            fontSize: 9,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+//using in old template
 Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
   return Column(
     children: [
       isWarning
           ? AnimatedOpacity(
-            opacity: _visible ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 500),
-            child: Container(
-              width: MediaScreenSize().width * 0.052,
-              height: MediaScreenSize().height * 0.025,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.red, width: 2),
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  icon,
-                  colorFilter: ColorFilter.mode(Colors.red, BlendMode.srcIn),
-                ),
-              ),
-            ),
-          )
-          : Container(
-            width: MediaScreenSize().width * 0.052,
-            height: MediaScreenSize().height * 0.025,
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.all(Radius.circular(100)),
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                icon,
-                fit: BoxFit.fill,
-                colorFilter: ColorFilter.mode(
-                  Colors.grey.shade800,
-                  BlendMode.srcIn,
-                ),
-              ),
+        opacity: _visible ? 1.0 : 0.0,
+        duration: const Duration(milliseconds: 500),
+        child: Container(
+          width: MediaScreenSize().width * 0.052,
+          height: MediaScreenSize().height * 0.025,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.red, width: 2),
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              icon,
+              colorFilter: ColorFilter.mode(Colors.red, BlendMode.srcIn),
             ),
           ),
+        ),
+      )
+          : Container(
+        width: MediaScreenSize().width * 0.052,
+        height: MediaScreenSize().height * 0.025,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.all(Radius.circular(100)),
+        ),
+        child: Center(
+          child: SvgPicture.asset(
+            icon,
+            fit: BoxFit.fill,
+            colorFilter: ColorFilter.mode(
+              Colors.grey.shade800,
+              BlendMode.srcIn,
+            ),
+          ),
+        ),
+      ),
       const SizedBox(height: 3),
       Text(
         issueType.toUpperCase(),
@@ -349,7 +476,6 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
     ],
   );
 }
-
 // Current Value Builder UI
 Widget deviceCurrentBuilder({Color? bgColor, String? current, String? title}) {
   return Container(
@@ -758,7 +884,11 @@ class DraggableLightSlider extends StatefulWidget {
   final DeviceHGWC3P1MV2? deviceData;
   final Function updateLightStatus;
 
-  const DraggableLightSlider({super.key, required this.deviceData, required this.updateLightStatus});
+  const DraggableLightSlider({
+    super.key,
+    required this.deviceData,
+    required this.updateLightStatus,
+  });
 
   @override
   State<DraggableLightSlider> createState() => _DraggableLightSliderState();
@@ -794,7 +924,7 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
     if (state is GetDeviceONOFFErrorState) {
       setState(() {
         showLoader = false;
-        isLightOn= !isLightOn;
+        isLightOn = !isLightOn;
       });
     }
   }
@@ -829,12 +959,6 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
               socketElement.latest!.tIMESERIES!.l!.value!.isNotEmpty &&
               widget.deviceData?.appliances?.first.a2 != null) {
             setState(() {
-
-
-
-
-
-
               //isLightOn = socketElement.latest!.tIMESERIES!.l!.value! == "1";
 
               if (_timer != null) _timer?.cancel();
@@ -850,6 +974,7 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
       //dragX = dragX==0?_maxDrag(context):0;
     }
   }
+
   getThemeData() async {
     final preferenceHelper = PreferenceHelper();
     final themeMode = await preferenceHelper.getString(
@@ -857,8 +982,8 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
     );
     themeChangeModeData = themeMode ?? "3";
   }
-  late AnimationController _controller;
 
+  late AnimationController _controller;
 
   @override
   void initState() {
@@ -873,25 +998,28 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
     listenWebSocket();
     super.initState();
   }
+
   updateStatus() async {
-    String? lastLightStatus= await PreferenceHelper().getLightStatus(widget.deviceData!.id!);
-    if(lastLightStatus != null){
-      if(lastLightStatus == widget.deviceData!.appliances!.first.a2!.first.status) {
+    String? lastLightStatus = await PreferenceHelper().getLightStatus(
+      widget.deviceData!.id!,
+    );
+    if (lastLightStatus != null) {
+      if (lastLightStatus ==
+          widget.deviceData!.appliances!.first.a2!.first.status) {
         isLightOn =
-        widget.deviceData!.appliances!.first.a2 != null &&
-            widget.deviceData!.appliances!.first.a2!.isNotEmpty
-            ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
-            : false;
-      }else{
-        isLightOn=lastLightStatus=="1";
+            widget.deviceData!.appliances!.first.a2 != null &&
+                    widget.deviceData!.appliances!.first.a2!.isNotEmpty
+                ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
+                : false;
+      } else {
+        isLightOn = lastLightStatus == "1";
       }
-    }
-    else{
+    } else {
       isLightOn =
-      widget.deviceData!.appliances!.first.a2 != null &&
-          widget.deviceData!.appliances!.first.a2!.isNotEmpty
-          ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
-          : false;
+          widget.deviceData!.appliances!.first.a2 != null &&
+                  widget.deviceData!.appliances!.first.a2!.isNotEmpty
+              ? widget.deviceData!.appliances!.first.a2!.first.status == "1"
+              : false;
     }
   }
 
@@ -925,15 +1053,15 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
   @override
   Widget build(BuildContext context) {
     final sliderWidth = _sliderWidth(context) * 0.65;
-    final thumbLeft =
-    isLightOn ? sliderWidth - thumbSize - padding : padding;
+    final thumbLeft = isLightOn ? sliderWidth - thumbSize - padding : padding;
 
     var brightness = MediaQuery.of(context).platformBrightness;
-    isDark = themeChangeModeData == "1"
-        ? false
-        : themeChangeModeData == "2"
-        ? true
-        : brightness == Brightness.dark;
+    isDark =
+        themeChangeModeData == "1"
+            ? false
+            : themeChangeModeData == "2"
+            ? true
+            : brightness == Brightness.dark;
 
     return BlocConsumer<DeviceBloc, DeviceState>(
       listener: (context, state) => listenerDevice(context, state),
@@ -942,30 +1070,32 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(32),
-            onTap: showLoader
-                ? null
-                : () {
-              setState(() {
-                isLightOn = !isLightOn;
-                PreferenceHelper().saveLightStatus(
-                    widget.deviceData!.id!,
-                    isLightOn ? "1" : "0");
+            onTap:
+                showLoader
+                    ? null
+                    : () {
+                      setState(() {
+                        isLightOn = !isLightOn;
+                        PreferenceHelper().saveLightStatus(
+                          widget.deviceData!.id!,
+                          isLightOn ? "1" : "0",
+                        );
 
-                widget.updateLightStatus(isLightOn ? "1" : "0");
+                        widget.updateLightStatus(isLightOn ? "1" : "0");
 
-                showLoader = true;
-                _onDragEnd(context); // API trigger
-                dragX = isLightOn ? _maxDrag(context) : 0;
+                        showLoader = true;
+                        _onDragEnd(context); // API trigger
+                        dragX = isLightOn ? _maxDrag(context) : 0;
 
-                Timer(const Duration(seconds: 2), () {
-                  if (mounted) {
-                    setState(() {
-                      showLoader = false;
-                    });
-                  }
-                });
-              });
-            },
+                        Timer(const Duration(seconds: 2), () {
+                          if (mounted) {
+                            setState(() {
+                              showLoader = false;
+                            });
+                          }
+                        });
+                      });
+                    },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
@@ -975,15 +1105,10 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(32),
                 gradient: LinearGradient(
-                  colors: isLightOn
-                      ? [
-                    CustomColors.darkPrimaryBG,
-                    Colors.green.shade700
-                  ]
-                      : [
-                    Colors.grey.shade400,
-                    Colors.grey.shade500
-                  ],
+                  colors:
+                      isLightOn
+                          ? [CustomColors.darkPrimaryBG, Colors.green.shade700]
+                          : [Colors.grey.shade400, Colors.grey.shade500],
                 ),
               ),
               child: Stack(
@@ -994,8 +1119,9 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
                     child: Center(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
-                        transitionBuilder: (child, anim) =>
-                            FadeTransition(opacity: anim, child: child),
+                        transitionBuilder:
+                            (child, anim) =>
+                                FadeTransition(opacity: anim, child: child),
                         child: Text(
                           isLightOn ? "Light ON" : "Light OFF",
                           key: ValueKey(isLightOn),
@@ -1025,31 +1151,31 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: isLightOn
-                                ? Colors.green.withOpacity(0.5)
-                                : Colors.black26,
+                            color:
+                                isLightOn
+                                    ? Colors.green.withOpacity(0.5)
+                                    : Colors.black26,
                             blurRadius: 12,
                             spreadRadius: 1,
                           ),
                         ],
                       ),
                       child: Center(
-                        child: showLoader
-                            ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.green,
-                          ),
-                        )
-                            : Icon(
-                          Icons.lightbulb_circle,
-                          color: isLightOn
-                              ? Colors.green
-                              : Colors.grey,
-                          size: 28,
-                        ),
+                        child:
+                            showLoader
+                                ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: Colors.green,
+                                  ),
+                                )
+                                : Icon(
+                                  Icons.lightbulb_circle,
+                                  color: isLightOn ? Colors.green : Colors.grey,
+                                  size: 28,
+                                ),
                       ),
                     ),
                   ),

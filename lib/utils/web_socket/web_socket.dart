@@ -50,7 +50,7 @@ class WebsocketManager {
 
 
   //WebSocket................
-  final Map<String, dynamic> firstMsg;
+  final Map<String, dynamic>? firstMsg;
   WebSocket? _socket;
   String? token;
   bool socketConnected = false;
@@ -76,10 +76,10 @@ class WebsocketManager {
         );
       }
 
-      if (firstMsg.isNotEmpty && token?.isNotEmpty == true) {
+      if (firstMsg != null && firstMsg!.isNotEmpty && token?.isNotEmpty == true) {
         _connectToWebSocket();
       } else {
-        log(firstMsg.isNotEmpty.toString());
+        log(firstMsg!.isNotEmpty.toString());
         log(firstMsg.toString());
         log(token!.isNotEmpty.toString());
         log(token!.toString());
@@ -138,7 +138,7 @@ class WebsocketManager {
 
     // Send entity and latest commands
     int cmdId = 2;
-    for (var device in firstMsg.entries) {
+    for (var device in firstMsg!.entries) {
       for (var type in device.value.entries) {
         for (var key in type.value) {
           var entityCmd = {
@@ -240,6 +240,7 @@ class WebsocketManager {
       return timeSeries['a1sta'] != null ||
           timeSeries['a2sta'] != null ||
           timeSeries['j'] != null ||
+          timeSeries['k'] != null ||
           timeSeries['i'] != null;
     } catch (e) {
       return false;

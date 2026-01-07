@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -100,22 +101,21 @@ class _WidgetDeviceListDashboardScreenState
   // }
 
   void _handleTransition(AppLifecycleState state) {
+    //previousAppLifeCycle used make sure app reloaded when app in paused which completed is shutdown it activity....
 
-      //previousAppLifeCycle used make sure app reloaded when app in paused which completed is shutdown it activity....
-
-      if (state == AppLifecycleState.resumed && (previousAppLifeCycle==AppLifeCycleStateEnum.paused.index ||previousAppLifeCycle==AppLifeCycleStateEnum.newState.index) ) {
-        previousAppLifeCycle=AppLifeCycleStateEnum.resumed.index;
-        checkNetworkAndFetchAPIFunction();
-
-      } else if (state == AppLifecycleState.paused) {
-        previousAppLifeCycle=AppLifeCycleStateEnum.paused.index;
-        WebsocketPool.disposeAll();
+    if (state == AppLifecycleState.resumed &&
+        (previousAppLifeCycle == AppLifeCycleStateEnum.paused.index ||
+            previousAppLifeCycle == AppLifeCycleStateEnum.newState.index)) {
+      previousAppLifeCycle = AppLifeCycleStateEnum.resumed.index;
+      checkNetworkAndFetchAPIFunction();
+    } else if (state == AppLifecycleState.paused) {
+      previousAppLifeCycle = AppLifeCycleStateEnum.paused.index;
+      WebsocketPool.disposeAll();
+    } else {
+      if (previousAppLifeCycle != AppLifeCycleStateEnum.paused.index) {
+        previousAppLifeCycle = AppLifeCycleStateEnum.otherState.index;
       }
-      else{
-        if(previousAppLifeCycle != AppLifeCycleStateEnum.paused.index) {
-          previousAppLifeCycle=AppLifeCycleStateEnum.otherState.index;
-        }
-      }
+    }
 
     // if (state == AppLifecycleState.resumed) {
     //   checkNetworkAndFetchAPIFunction();
@@ -337,7 +337,7 @@ class _WidgetDeviceListDashboardScreenState
         data.addEntries(
           {
             devicesElement['id'].toString(): {
-              "TIME_SERIES": ["a1sta", "a1st","l"],
+              "TIME_SERIES": ["a1sta", "a1st", "l"],
             },
           }.entries,
         );
@@ -1135,7 +1135,7 @@ class _WidgetDeviceListDashboardScreenState
         index: 0,
         name: deviceDetails.appliances![0].a1![0].name ?? "-",
         mode: deviceDetails.appliances![0].a1![0].mode!.opearation,
-        deviceDetails: deviceDetails.toJson()
+        deviceDetails: deviceDetails.toJson(),
       ),
     );
   }
@@ -1294,7 +1294,7 @@ class _WidgetDeviceListDashboardScreenState
     String? name,
     int? index,
     String? mode,
-    dynamic deviceDetails
+    dynamic deviceDetails,
   }) {
     return Stack(
       children: [
@@ -1302,11 +1302,8 @@ class _WidgetDeviceListDashboardScreenState
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color
-                    // checkMotorRunningFunction(id, index)
-                    //     ? Colors.green.shade300
-                    :
-                Colors.grey.shade100,
+            color:
+            bgColorBasedOnEvent(deviceDetails),
           ),
           child: Stack(
             children: [
@@ -1338,9 +1335,6 @@ class _WidgetDeviceListDashboardScreenState
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    onTap: () {
-                      print('Water tapped!');
-                    },
                   ),
                 ),
               Column(
@@ -1422,17 +1416,19 @@ class _WidgetDeviceListDashboardScreenState
                                 Text(
                                   "Mode : ",
                                   style: TextStyle(
-                                    color: checkMotorRunningFunction(id, index)
-                                        ? Colors.green.shade800
-                                        : Colors.black54,
+                                    color:
+                                        checkMotorRunningFunction(id, index)
+                                            ? Colors.green.shade800
+                                            : Colors.black54,
                                   ),
                                 ),
                                 Text(
                                   getOperationModeDisplay(mode).capitalize(),
                                   style: TextStyle(
-                                    color: checkMotorRunningFunction(id, index)
-                                        ? Colors.green.shade800
-                                        : Colors.black,
+                                    color:
+                                        checkMotorRunningFunction(id, index)
+                                            ? Colors.green.shade800
+                                            : Colors.black,
                                   ),
                                 ),
                               ],
@@ -1440,27 +1436,9 @@ class _WidgetDeviceListDashboardScreenState
                           ),
                         ),
 
-                        if (deviceDetails != null &&
-                            DeviceHGWC3P1MV2.fromJson(deviceDetails)
-                                .appliances
-                                ?.first
-                                .a2
-                                ?.isNotEmpty ==
-                                true &&
-                            DeviceHGWC3P1MV2.fromJson(deviceDetails)
-                                .appliances!
-                                .first
-                                .a2!
-                                .first
-                                .status ==
-                                "1")
-                          Icon(
-                            Icons.lightbulb_circle,
-                            color: Colors.amber,
-                            size: 30,
-                          ),
+                        lightONIndicationIcon(deviceDetails),
                       ],
-                    )
+                    ),
                   ),
                 ],
               ),
@@ -1536,6 +1514,46 @@ class _WidgetDeviceListDashboardScreenState
   }
 
   // Functions ------------------------------------
+
+  lightONIndicationIcon(deviceDetails){
+    if (deviceDetails != null &&
+        DeviceHGWC3P1MV2.fromJson(
+          deviceDetails,
+        ).appliances?.first.a2?.isNotEmpty ==
+            true &&
+        DeviceHGWC3P1MV2.fromJson(
+          deviceDetails,
+        ).appliances!.first.a2!.first.status ==
+            "1") {
+      return Icon(
+        Icons.lightbulb_circle,
+        color: Colors.amber,
+        size: 30,
+      );
+    }
+  }
+
+
+  //Bg color change
+
+  bgColorBasedOnEvent(deviceDetails){
+    return  (deviceDetails != null &&
+        DeviceHGWC3P1MV2.fromJson(
+          deviceDetails,
+        ).appliances?.first.a1?.isNotEmpty ==
+            true &&
+        DeviceHGWC3P1MV2.fromJson(
+          deviceDetails,
+        ).appliances!.first.a1!.first.aplEvent ==
+            ApplianceEventA1.dryRunOff.index.toString() ||
+        DeviceHGWC3P1MV2.fromJson(
+          deviceDetails,
+        ).appliances!.first.a1!.first.aplEvent ==
+            ApplianceEventA1.overLoadOff.index.toString())
+        ? Colors.red.shade300
+        : Colors.grey.shade100;
+
+  }
 
   //Dropdown
   dropDownFunction() {
@@ -1794,22 +1812,21 @@ class _WidgetDeviceListDashboardScreenState
       });
 
       //Websocket error handling stream
-      socket.websocketErrorSubject.distinctUnique()
-          .listen((event) {
-            showAppToast(
-              msg: event.toString(),
-              textColor: Colors.white,
-              bgColor: Colors.red,
-            );
-            if (mounted) {
-              setState(() {
-                socketConnected = socket.socketConnected ?? false;
-                BlocProvider.of<DeviceBloc>(
-                  context,
-                ).add(SocketConnectionEvent(socketConnected));
-              });
-            }
+      socket.websocketErrorSubject.distinctUnique().listen((event) {
+        showAppToast(
+          msg: event.toString(),
+          textColor: Colors.white,
+          bgColor: Colors.red,
+        );
+        if (mounted) {
+          setState(() {
+            socketConnected = socket.socketConnected ?? false;
+            BlocProvider.of<DeviceBloc>(
+              context,
+            ).add(SocketConnectionEvent(socketConnected));
           });
+        }
+      });
     }
   }
 
@@ -1848,6 +1865,16 @@ class _WidgetDeviceListDashboardScreenState
                     socketElement.latest!.tIMESERIES!.a2st!.value == "1";
               }
 
+              if (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES != null &&
+                  socketElement.latest!.tIMESERIES!.a1et != null &&
+                  socketElement.latest!.tIMESERIES!.a1et!.value != null &&
+                  socketElement.latest!.tIMESERIES!.a1et!.value!.isNotEmpty) {
+                socketElement.latest!.tIMESERIES!.a1et!.value!;
+                updateMotorEvent(
+                  socketElement.latest!.tIMESERIES!.a1et!.value!,
+                );
+              }
               if (socketElement.latest!.tIMESERIES!.l != null) {
                 updateLightStatus();
               }
@@ -1865,31 +1892,56 @@ class _WidgetDeviceListDashboardScreenState
     }
   }
 
-   updateLightStatus(){
-     deviceList?.deviceDetails!.forEach((deviceDetails) async {
-       String? lightStatus= await PreferenceHelper().getLightStatus(deviceDetails['id']);
+  updateLightStatus() {
+    deviceList?.deviceDetails!.forEach((deviceDetails) async {
+      String? lightStatus = await PreferenceHelper().getLightStatus(
+        deviceDetails['id'],
+      );
 
-       if(lightStatus != null ){
+      if (lightStatus != null) {
+        // Appliances check
+        final appliances = deviceDetails['appliances'];
+        if (appliances is! List || appliances.isEmpty) return;
 
-// Appliances check
-         final appliances = deviceDetails['appliances'];
-         if (appliances is! List || appliances.isEmpty) return;
+        final firstAppliance = appliances.first;
+        if (firstAppliance is! Map) return;
 
-         final firstAppliance = appliances.first;
-         if (firstAppliance is! Map) return;
+        // a2 check
+        final a2List = firstAppliance['a2'];
+        if (a2List is! List || a2List.isEmpty) return;
 
-// a2 check
-         final a2List = firstAppliance['a2'];
-         if (a2List is! List || a2List.isEmpty) return;
+        final a2Map = a2List.first;
+        if (a2Map is! Map) return;
 
-         final a2Map = a2List.first;
-         if (a2Map is! Map) return;
+        a2Map['status'] = lightStatus;
+      }
+    });
 
-         a2Map['status'] = lightStatus;
+    setState(() {
+      deviceList;
+    });
+  }
 
-       }
+  updateMotorEvent(event) {
+    deviceList?.deviceDetails!.forEach((deviceDetails) async {
+      if (event != null) {
+        // Appliances check
+        final appliances = deviceDetails['appliances'];
+        if (appliances is! List || appliances.isEmpty) return;
 
-     },);
+        final firstAppliance = appliances.first;
+        if (firstAppliance is! Map) return;
+
+        // a1 check
+        final a1List = firstAppliance['a1'];
+        if (a1List is! List || a1List.isEmpty) return;
+
+        final a1Map = a1List.first;
+        if (a1Map is! Map) return;
+
+        a1Map['aplEvent'] = event;
+      }
+    });
 
     setState(() {
       deviceList;
@@ -1899,7 +1951,8 @@ class _WidgetDeviceListDashboardScreenState
   //Common
   checkMotorRunningFunction(id, applianceIndex) {
     int index = devicesStatus.indexWhere((element) => element.id == id);
-    return devicesStatus.isNotEmpty && devicesStatus.elementAt(index).appliancesStatus != null
+    return devicesStatus.isNotEmpty &&
+            devicesStatus.elementAt(index).appliancesStatus != null
         ? devicesStatus
             .elementAt(index)
             .appliancesStatus![applianceIndex]

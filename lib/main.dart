@@ -58,15 +58,13 @@ class NavigationService {
   }
 
   static void goToDeviceDetails(deviceRunning,deviceData,webSocketConnected) {
-    navigatorKey.currentState?.pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => DeviceTemplateHGWC3P1MV2Details(
-          key: UniqueKey(), // Forces rebuild
-          deviceRunning: deviceRunning,
-          deviceData: deviceData,
-          webSocketConnected: webSocketConnected,
-        ),
-      ),
+    navigatorKey.currentContext?.go(
+        '/template3p1mv2',
+        extra: {
+          'deviceRunning': deviceRunning,
+          'deviceData': deviceData,
+          'webSocketConnected': webSocketConnected,
+        },
     );
 
     // MaterialPageRoute(

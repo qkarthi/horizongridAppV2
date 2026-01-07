@@ -217,7 +217,7 @@ class _WidgetLogsScreenState extends State<WidgetLogsScreen> {
     if (value.contains("ON")) return Colors.green;
     if (value.contains("OFF")) return Colors.red;
     if (value.contains("Set")) return Colors.blue;
-    return Colors.yellow;
+    return Colors.orange  ;
   }
 
   Map<String, List<Dlog>> groupLogsByDate(List<Dlog> logs) {
