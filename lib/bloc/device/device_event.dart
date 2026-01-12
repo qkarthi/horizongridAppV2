@@ -112,6 +112,7 @@ class SocketConnectionEvent extends DeviceEvent {
   @override
   List<Object?> get props => [isConnected];
 }
+
 class InternetConnectionEvent extends DeviceEvent {
   final bool isConnected;
 

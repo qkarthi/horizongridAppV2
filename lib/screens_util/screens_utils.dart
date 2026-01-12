@@ -733,7 +733,7 @@ class _TurnOnOrOFFSuccessState extends State<TurnOnOrOFFSuccess>
   void popTimer() {
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
-        Navigator.pop(context);
+        Navigator.of(context,rootNavigator: true).pop();
       }
     });
   }

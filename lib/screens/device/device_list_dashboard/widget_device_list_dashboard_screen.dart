@@ -1302,8 +1302,7 @@ class _WidgetDeviceListDashboardScreenState
           padding: EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color:
-            bgColorBasedOnEvent(deviceDetails),
+            color: bgColorBasedOnEvent(deviceDetails),
           ),
           child: Stack(
             children: [
@@ -1515,44 +1514,38 @@ class _WidgetDeviceListDashboardScreenState
 
   // Functions ------------------------------------
 
-  lightONIndicationIcon(deviceDetails){
+  lightONIndicationIcon(deviceDetails) {
     if (deviceDetails != null &&
         DeviceHGWC3P1MV2.fromJson(
-          deviceDetails,
-        ).appliances?.first.a2?.isNotEmpty ==
+              deviceDetails,
+            ).appliances?.first.a2?.isNotEmpty ==
             true &&
         DeviceHGWC3P1MV2.fromJson(
-          deviceDetails,
-        ).appliances!.first.a2!.first.status ==
+              deviceDetails,
+            ).appliances!.first.a2!.first.status ==
             "1") {
-      return Icon(
-        Icons.lightbulb_circle,
-        color: Colors.amber,
-        size: 30,
-      );
+      return Icon(Icons.lightbulb_circle, color: Colors.amber, size: 30);
     }
+    return Container();
   }
-
 
   //Bg color change
 
-  bgColorBasedOnEvent(deviceDetails){
-    return  (deviceDetails != null &&
-        DeviceHGWC3P1MV2.fromJson(
-          deviceDetails,
-        ).appliances?.first.a1?.isNotEmpty ==
-            true &&
-        DeviceHGWC3P1MV2.fromJson(
-          deviceDetails,
-        ).appliances!.first.a1!.first.aplEvent ==
-            ApplianceEventA1.dryRunOff.index.toString() ||
-        DeviceHGWC3P1MV2.fromJson(
-          deviceDetails,
-        ).appliances!.first.a1!.first.aplEvent ==
-            ApplianceEventA1.overLoadOff.index.toString())
+  bgColorBasedOnEvent(deviceDetails) {
+    DeviceHGWC3P1MV2 details = DeviceHGWC3P1MV2.fromJson(deviceDetails);
+    return (details != null &&
+                    details.appliances?.first.a1?.isNotEmpty == true &&
+                    details.appliances!.first.a1!.first.aplEvent ==
+                        ApplianceEventA1.dryRunOff.index.toString() ||
+                details.appliances!.first.a1!.first.aplEvent ==
+                    ApplianceEventA1.overLoadOff.index.toString()) ||
+            (details != null &&
+                    details.voltage != null &&
+                    (details.voltage!.elStat ==
+                        Elst.overVoltage.index.toString()) ||
+                details.voltage!.elStat == Elst.underVoltage.index.toString())
         ? Colors.red.shade300
         : Colors.grey.shade100;
-
   }
 
   //Dropdown
@@ -1870,9 +1863,20 @@ class _WidgetDeviceListDashboardScreenState
                   socketElement.latest!.tIMESERIES!.a1et != null &&
                   socketElement.latest!.tIMESERIES!.a1et!.value != null &&
                   socketElement.latest!.tIMESERIES!.a1et!.value!.isNotEmpty) {
-                socketElement.latest!.tIMESERIES!.a1et!.value!;
-                updateMotorEvent(
+                updateDetailsBasedOnEvent(
                   socketElement.latest!.tIMESERIES!.a1et!.value!,
+                );
+              }
+
+              if (socketElement.latest != null &&
+                  socketElement.latest!.tIMESERIES != null &&
+                  socketElement.latest!.tIMESERIES!.elst != null &&
+                  socketElement.latest!.tIMESERIES!.elst!.value != null &&
+                  socketElement.latest!.tIMESERIES!.elst!.value!.isNotEmpty) {
+                // Motor Electric status.
+                updateBasedOnElectricStatus(
+                  socketElement.latest!.tIMESERIES!.elst!.value,
+                  socketElement.entityId!.id,
                 );
               }
               if (socketElement.latest!.tIMESERIES!.l != null) {
@@ -1922,7 +1926,7 @@ class _WidgetDeviceListDashboardScreenState
     });
   }
 
-  updateMotorEvent(event) {
+  updateDetailsBasedOnEvent(event) {
     deviceList?.deviceDetails!.forEach((deviceDetails) async {
       if (event != null) {
         // Appliances check
@@ -1940,6 +1944,22 @@ class _WidgetDeviceListDashboardScreenState
         if (a1Map is! Map) return;
 
         a1Map['aplEvent'] = event;
+      }
+    });
+
+    setState(() {
+      deviceList;
+    });
+  }
+
+  updateBasedOnElectricStatus(event, id) {
+    deviceList?.deviceDetails!.forEach((deviceDetails) async {
+      if (event != null && deviceDetails['id'] == id) {
+        // Appliances check
+        final voltage = deviceDetails['voltage'];
+        if (voltage is! Map || voltage.isEmpty) return;
+
+        voltage['elStat'] = event;
       }
     });
 

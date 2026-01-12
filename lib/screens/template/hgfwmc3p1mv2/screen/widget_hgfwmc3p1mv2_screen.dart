@@ -1097,7 +1097,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       listenWebSocket();
       if (deviceData!.appliances![0].a1![0].aplEvent ==
-          ApplianceEventA1.dryRunOff.index.toString() ||
+              ApplianceEventA1.dryRunOff.index.toString() ||
           deviceData!.appliances![0].a1![0].aplEvent ==
               ApplianceEventA1.overLoadOff.index.toString()) {
         motorOffEventPopup(buildContext: context);
@@ -1212,9 +1212,9 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             player.play(AssetSource("audio/motor_off.mp3"));
 
             //Success Page for motor status.
-            Navigator.push(
-              context,
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
+                fullscreenDialog: true,
                 builder:
                     (context) => TurnOnOrOFFSuccess(
                       motorTurn: false,
@@ -1268,8 +1268,7 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
             player.play(AssetSource("audio/motor_on.mp3"));
 
             //Success Page for motor status.
-            Navigator.push(
-              context,
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder:
                     (context) => TurnOnOrOFFSuccess(
@@ -1546,6 +1545,10 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                   if (offTimer != null) offTimer!.cancel();
                   if (electricStatus == Elst.phaseCut.index.toString()) {
                     phaseCutPopUp(buildContext: context);
+                  } else if (electricStatus ==
+                          Elst.overVoltage.index.toString() ||
+                      electricStatus == Elst.underVoltage.index.toString()) {
+                    motorOffCurrentPopup();
                   } else {
                     if (deviceData!.appliances![0].a1![0].mode!.opearation! ==
                             Operation.auto.index.toString() ||
@@ -1884,12 +1887,111 @@ class _DeviceControlMotorDetailsState extends State<DeviceControlMotorDetails> {
                 right: 12,
               ),
               decoration: BoxDecoration(color: Colors.white),
-              child:
-              Text(
+              child: Text(
                 deviceData!.appliances![0].a1![0].aplEvent ==
-                    ApplianceEventA1.dryRunOff.index.toString()
+                        ApplianceEventA1.dryRunOff.index.toString()
                     ? "Motor was turned off due to Dry Run protection"
                     : "Motor was turned off due to Overload protection",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 19,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+            actionsAlignment: MainAxisAlignment.spaceEvenly,
+            actions: [
+              Container(
+                padding: EdgeInsets.only(top: 10, bottom: 15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
+                  color: Colors.white,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text("Close"),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+
+  motorOffCurrentPopup({BuildContext? buildContext}) {
+    showDialog(
+      context: buildContext!,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            titlePadding: EdgeInsets.only(top: 12, left: 12, right: 12),
+            contentPadding: EdgeInsets.only(left: 12, right: 12),
+            actionsPadding: EdgeInsets.only(right: 12, left: 12, bottom: 12),
+            backgroundColor: Colors.red.shade300,
+            title: Container(
+              padding: EdgeInsets.only(top: 15, bottom: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+                color: Colors.white,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    "assets/images/overloaded.svg",
+                    width: 18,
+                    height: 18,
+                    colorFilter: ColorFilter.mode(
+                      Colors.grey.shade800,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+
+                  SizedBox(width: 4),
+                  Text(
+                    "Motor Off",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            content: Container(
+              padding: EdgeInsets.only(
+                top: 15,
+                bottom: 10,
+                left: 12,
+                right: 12,
+              ),
+              decoration: BoxDecoration(color: Colors.white),
+              child: Text(
+                electricStatus == Elst.overVoltage.index.toString()
+                    ? "Over voltage can't Turn ON motor at the moment"
+                    : "Under voltage can't Turn ON motor at the moment",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontWeight: FontWeight.w500,

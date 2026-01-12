@@ -241,6 +241,7 @@ class WebsocketManager {
           timeSeries['a2sta'] != null ||
           timeSeries['j'] != null ||
           timeSeries['k'] != null ||
+          timeSeries['o'] != null ||
           timeSeries['i'] != null;
     } catch (e) {
       return false;

@@ -26,7 +26,6 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
 }
 
 void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
-  log("devicesss"+event.eventHit.toString());
   try {
     emit(GetDeviceListLoadingState());
     final data = await APIWeb().getDeviceList(DeviceRepo.getDeviceList());
@@ -36,7 +35,6 @@ void getDevice(GetDeviceListEvent event, Emitter<DeviceState> emit) async {
       emit(GetDeviceListLoadedState(data));
     }
   } catch (ex, stack) {
-    print(stack);
     emit(GetDeviceListErrorState(ex.toString()));
   }
 }
