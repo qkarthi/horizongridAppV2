@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/bloc/device_list_page/device_list_bloc.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
 import 'package:horizon_grid_app/components/text_scale_factor_clamper.dart';
@@ -30,10 +33,8 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
   final GlobalKey<ScaffoldState> _scaffoldState = GlobalKey<ScaffoldState>();
   bool showLoading = false;
   String themeChangeModeData = "3";
-  bool socketConnected = false;
   late AnimationController _controller;
 
-  BuildContext? deviceContext;
   String? email;
 
   @override
@@ -68,6 +69,7 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
       child: MultiBlocProvider(
         providers: [
           BlocProvider<DeviceBloc>(create: (context) => DeviceBloc()),
+          BlocProvider<DeviceListBloc>(create: (context) => DeviceListBloc(context.read<DeviceBloc>())),
           BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
         ],
         child: BlocConsumer<DeviceBloc, DeviceState>(
@@ -97,15 +99,22 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
               });
             }
 
-            if (state is SocketConnectionLoadedState) {
-              setState(() {
-                socketConnected = state.isConnected;
-              });
-            }
+
           },
           builder: (context, DeviceState state) {
-            deviceContext = context;
-            return buildScreenTypeLayout();
+            return BlocConsumer<DeviceListBloc, DeviceListState>(
+              buildWhen: (context, state) {
+                return (state is GetDeviceListInitialState);
+              },
+              listener: (context, state) {
+
+
+              },
+              builder: (context, DeviceListState state) {
+                return buildScreenTypeLayout();
+              },
+            );
+
           },
         ),
       ),
@@ -188,13 +197,21 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
                     Row(
                       children: [
                         SizedBox(width: 10),
-                        Container(
-                          height: 15,
-                          width: 20,
-                          decoration: BoxDecoration(
-                            color: socketConnected ? Colors.green : Colors.red,
-                            shape: BoxShape.circle,
-                          ),
+                        BlocBuilder<DeviceBloc, DeviceState>(
+                          buildWhen: (previous, current) =>
+                          current is SocketConnectionLoadedState,
+                          builder: (context, state) {
+                            final socketConnected =
+                                state is SocketConnectionLoadedState && state.isConnected;
+                            return Container(
+                              height: 15,
+                              width: 20,
+                              decoration: BoxDecoration(
+                                color: socketConnected ? Colors.green : Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            );
+                          },
                         ),
                         SizedBox(width: 10),
                         Align(

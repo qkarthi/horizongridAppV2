@@ -117,6 +117,8 @@ class Latest {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     if (this.tIMESERIES != null) {
       data['TIME_SERIES'] = this.tIMESERIES!.toJson();
+    }
+    if (this.attribute != null) {
       data['ATTRIBUTE'] = this.attribute!.toJson();
     }
     return data;

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-class MediaScreenSize {
-  MediaScreenSize();
+class MediaScreenMethod {
+  MediaScreenMethod();
 
   Size get screenSize => MediaQueryData.fromWindow(WidgetsBinding.instance.window).size;
+
+  Brightness get platformBrightness => MediaQueryData.fromWindow(WidgetsBinding.instance.window).platformBrightness;
 
   double get width => screenSize.width;
 
@@ -12,14 +14,15 @@ class MediaScreenSize {
   double get height => screenSize.height;
 }
 
-class MediaContextSize {
+class MediaContextMethod {
   BuildContext context;
 
-  MediaContextSize(this.context);
+  MediaContextMethod(this.context);
 
   double get width => MediaQuery.of(context).size.width;
 
   double get height => MediaQuery.of(context).size.height;
+
 }
 
 class CalculateWidgetHeight {
@@ -29,7 +32,7 @@ class CalculateWidgetHeight {
 
   CalculateWidgetHeight(this.rHeightMultiplier, [this.rMaxHeight = 0, this.rMinHeight = 0]);
 
-  double get contextMultiplierHeight => (MediaScreenSize().height) * rHeightMultiplier;
+  double get contextMultiplierHeight => (MediaScreenMethod().height) * rHeightMultiplier;
 
   double get widgetHeight => (rMaxHeight > 0 && contextMultiplierHeight > rMaxHeight)
       ? rMaxHeight

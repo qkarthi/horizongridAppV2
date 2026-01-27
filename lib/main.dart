@@ -1,21 +1,22 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/screens/template/hgfwmc3p1mv2/screen/hgfwmc3p1mv2_screen.dart';
 import 'package:horizon_grid_app/utils/custom_colors.dart';
 
-import 'package:horizon_grid_app/utils/custom_routes.dart';import 'package:toastification/toastification.dart' show ToastificationWrapper;
+import 'package:horizon_grid_app/utils/custom_routes.dart';
+import 'package:horizon_grid_app/utils/web_socket/check_connectivity.dart';import 'package:toastification/toastification.dart' show ToastificationWrapper;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
+  ConnectionStatusSingleton();
   runApp(const MyApp());
 }
 

@@ -6,7 +6,7 @@ import 'package:horizon_grid_app/utils/media_query.dart';
 Widget buildContentSmall() {
   return SingleChildScrollView(
       child: Container(
-          margin: EdgeInsets.only(left: MediaScreenSize().width * 0.02, right: MediaScreenSize().width * 0.02, top: 0, bottom: 0),
+          margin: EdgeInsets.only(left: MediaScreenMethod().width * 0.02, right: MediaScreenMethod().width * 0.02, top: 0, bottom: 0),
           child: WidgetLoginScreen(screenType: ScreenTypeEnum.sm.index)));
 }
 

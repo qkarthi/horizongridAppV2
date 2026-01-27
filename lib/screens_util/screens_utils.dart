@@ -107,15 +107,15 @@ Widget greyColorText(String status) {
 Widget onSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-        height: MediaScreenSize().height * 0.16,
-        width: MediaScreenSize().width * 0.125,
+        height: MediaScreenMethod().height * 0.16,
+        width: MediaScreenMethod().width * 0.125,
         "assets/images/green_button.svg",
         fit: BoxFit.contain,
       )
       : SvgPicture.asset(
-        height: MediaScreenSize().height * 0.16,
+        height: MediaScreenMethod().height * 0.16,
 
-        width: MediaScreenSize().width * 0.125,
+        width: MediaScreenMethod().width * 0.125,
 
         "assets/images/white_button.svg",
         fit: BoxFit.contain,
@@ -125,15 +125,15 @@ Widget onSwitch({bool? deviceRunning}) {
 Widget offSwitch({bool? deviceRunning}) {
   return deviceRunning == true
       ? SvgPicture.asset(
-        height: MediaScreenSize().height * 0.16,
-        width: MediaScreenSize().width * 0.125,
+        height: MediaScreenMethod().height * 0.16,
+        width: MediaScreenMethod().width * 0.125,
         "assets/images/white_button.svg",
         fit: BoxFit.contain,
       )
       : SvgPicture.asset(
-        height: MediaScreenSize().height * 0.16,
+        height: MediaScreenMethod().height * 0.16,
 
-        width: MediaScreenSize().width * 0.125,
+        width: MediaScreenMethod().width * 0.125,
 
         "assets/images/red_button.svg",
         fit: BoxFit.contain,
@@ -372,8 +372,8 @@ class _IssueBuilderState extends State<IssueBuilder> {
                   opacity: value ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 500),
                   child: Container(
-                    width: MediaScreenSize().width * 0.053,
-                    height: MediaScreenSize().height * 0.026,
+                    width: MediaScreenMethod().width * 0.053,
+                    height: MediaScreenMethod().height * 0.026,
                     padding: EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -392,8 +392,8 @@ class _IssueBuilderState extends State<IssueBuilder> {
               },
             )
             : Container(
-              width: MediaScreenSize().width * 0.052,
-              height: MediaScreenSize().height * 0.025,
+              width: MediaScreenMethod().width * 0.052,
+              height: MediaScreenMethod().height * 0.025,
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -432,8 +432,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
         opacity: _visible ? 1.0 : 0.0,
         duration: const Duration(milliseconds: 500),
         child: Container(
-          width: MediaScreenSize().width * 0.052,
-          height: MediaScreenSize().height * 0.025,
+          width: MediaScreenMethod().width * 0.052,
+          height: MediaScreenMethod().height * 0.025,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: Colors.red, width: 2),
@@ -447,8 +447,8 @@ Widget issueBuilder(isWarning, icon, issueType, bool _visible) {
         ),
       )
           : Container(
-        width: MediaScreenSize().width * 0.052,
-        height: MediaScreenSize().height * 0.025,
+        width: MediaScreenMethod().width * 0.052,
+        height: MediaScreenMethod().height * 0.025,
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -1144,8 +1144,8 @@ class _DraggableLightSliderState extends State<DraggableLightSlider>
                     curve: Curves.easeOutCubic,
                     left: thumbLeft,
                     child: Container(
-                      width: MediaScreenSize().width * 0.08,
-                      height: MediaScreenSize().height * 0.08,
+                      width: MediaScreenMethod().width * 0.08,
+                      height: MediaScreenMethod().height * 0.08,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,

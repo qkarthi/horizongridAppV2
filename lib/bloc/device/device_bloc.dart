@@ -9,6 +9,7 @@ import 'device_event.dart';
 import 'device_state.dart';
 
 class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
+  bool internetConnect=false;
   DeviceBloc() : super(GetDeviceListInitialState()) {
     on<GetDeviceListEvent>(getDevice);
     on<ShowDeviceAuthLoaderEvent>(getDeviceLoaderStatus);
@@ -22,6 +23,14 @@ class DeviceBloc extends Bloc<DeviceEvent, DeviceState> {
     on<UpdateSharedScopeEvent>(updateSharedScope);
     on<GetScheduleEvent>(getSchedules);
     on<DeviceSyncEvent>(getSync);
+  }
+
+  void internetConnectionStatus(
+      InternetConnectionEvent event,
+      Emitter<DeviceState> emit,
+      ) {
+      internetConnect=event.isConnected;
+      emit(InternetConnectionLoadedState(event.isConnected));
   }
 }
 
@@ -174,14 +183,7 @@ void socketConnectionStatus(
   } catch (ex) {}
 }
 
-void internetConnectionStatus(
-    InternetConnectionEvent event,
-    Emitter<DeviceState> emit,
-    ) {
-  try {
-    emit(InternetConnectionLoadedState(event.isConnected));
-  } catch (ex) {}
-}
+
 
 void getDeviceLogs(GetLogsEvent event, Emitter<DeviceState> emit) async {
   try {

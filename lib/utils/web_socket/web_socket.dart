@@ -79,10 +79,6 @@ class WebsocketManager {
       if (firstMsg != null && firstMsg!.isNotEmpty && token?.isNotEmpty == true) {
         _connectToWebSocket();
       } else {
-        log(firstMsg!.isNotEmpty.toString());
-        log(firstMsg.toString());
-        log(token!.isNotEmpty.toString());
-        log(token!.toString());
         _handleError("Token or first message is missing");
       }
     } catch (ex) {
@@ -195,7 +191,6 @@ class WebsocketManager {
       }
     }
   }catch(ex,stack){
-      log(ex.toString(),stackTrace: stack);
     }
   }
 

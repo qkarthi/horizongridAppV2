@@ -1,44 +1,42 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:rxdart/rxdart.dart';
 
-
 class ConnectionStatusSingleton {
   static final ConnectionStatusSingleton _instance =
   ConnectionStatusSingleton._internal();
-  ConnectionStatusSingleton._internal();
+
   factory ConnectionStatusSingleton() => _instance;
+
+  ConnectionStatusSingleton._internal() {
+    _init();
+  }
 
   final InternetConnectionChecker _checker =
       InternetConnectionChecker.instance;
 
-  final BehaviorSubject<bool?> _connectionSubject =
-  BehaviorSubject<bool?>.seeded(null);
+  final BehaviorSubject<bool> _controller =
+  BehaviorSubject<bool>();
 
-  Stream<bool?> get connectionStream =>
-      _connectionSubject.stream.distinct();
+  Stream<bool> get connectionStream => _controller.stream.distinct();
 
-  bool? get hasConnection => _connectionSubject.value;
+  StreamSubscription? _subscription;
 
-  Future<void> initialize() async {
-    final initial = await _checker.hasConnection;
-
-    // Update initial value
-    _connectionSubject.add(initial);
-
-    _checker.onStatusChange
-        .map((s) => s == InternetConnectionStatus.connected)
+  void _init() {
+    _subscription ??= _checker.onStatusChange
+        .map((status) => status == InternetConnectionStatus.connected)
         .distinct()
-        .listen((event) {
-          log("connectibity");
-      _connectionSubject.add(event);
-        },);
+        .listen((isConnected) {
+      _controller.add(isConnected);
+    });
   }
+
+  Future<bool> get hasConnection async =>
+      _checker.hasConnection;
 
   void dispose() {
-    _connectionSubject.close();
+    _subscription?.cancel();
+    _controller.close();
   }
 }
-

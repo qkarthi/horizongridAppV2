@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:horizon_grid_app/bloc/auth/auth_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_bloc.dart';
 import 'package:horizon_grid_app/bloc/device/device_state.dart';
+import 'package:horizon_grid_app/bloc/hgfwmc3p1mv2_page/hgfwmc3p1mv2_bloc.dart';
 import 'package:horizon_grid_app/components/responsive/orientation_layout.dart';
 import 'package:horizon_grid_app/components/responsive/screen_type_layouts.dart';
 import 'package:horizon_grid_app/screens/device/device_list_dashboard/device_list_dashboard_screen.dart';
@@ -44,16 +45,15 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
   String themeChangeModeData = "3";
 
   bool showLoading = false;
-  bool reload = false;
-  bool socketConnected = false;
-  bool deviceOnline = true;
 
   late AnimationController _controller;
+
+  BuildContext? _hgfwmc3p1mv2BlocContext;
 
   @override
   void initState() {
     // TODO: implement initState
-    socketConnected = widget.webSocketConnected;
+
     _controller = AnimationController(
       duration: const Duration(seconds: 2),
       vsync: this,
@@ -81,6 +81,7 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
     return MultiBlocProvider(
       providers: [
         BlocProvider<DeviceBloc>(create: (context) => DeviceBloc()),
+        BlocProvider<Hgfwmc3p1mv2Bloc>(create: (context) => Hgfwmc3p1mv2Bloc()),
         BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
       ],
       child: BlocConsumer<DeviceBloc, DeviceState>(
@@ -93,48 +94,22 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
               showLoading = state.showLoader;
             });
           }
-          if (state is GetDeviceONOFFLoadedState) {
-            setState(() {
-              reload = true;
-            });
-          }
-
-          if (state is DeviceEditLoadedState) {
-            setState(() {
-              reload = true;
-            });
-          }
-
-          if (state is UpdateSharedScopeLoadedState) {
-            setState(() {
-              reload = true;
-            });
-          }
-
           if (state is DeviceThemeModeLoadedState) {
             setState(() {
               themeChangeModeData = state.isDark;
             });
           }
-
-          if (state is SocketConnectionLoadedState) {
-            setState(() {
-              socketConnected = state.isConnected;
-            });
-          }
-          if (state is GetDeviceOfflineCheckErrorState) {
-            setState(() {
-              deviceOnline = false;
-            });
-          }
-          if (state is GetDeviceOfflineCheckLoadedState) {
-            setState(() {
-              deviceOnline = state.checkResponse.value == 1;
-            });
-          }
         },
         builder: (context, DeviceState state) {
-          return buildScreenTypeLayout();
+          return BlocConsumer<Hgfwmc3p1mv2Bloc, Hgfwmc3p1mv2State>(
+            listener: (context, state) {
+            },
+            builder: (context, Hgfwmc3p1mv2State state) {
+              _hgfwmc3p1mv2BlocContext=context;
+              return buildScreenTypeLayout();
+            },
+          );
+
         },
       ),
     );
@@ -169,11 +144,7 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
     return WillPopScope(
       onWillPop: () async {
         if (Navigator.canPop(context)) {
-          if (deviceOnline) {
-            Navigator.pop(context, reload);
-          } else {
-            Navigator.pop(context, 1);
-          }
+            Navigator.pop(context, BlocProvider.of<Hgfwmc3p1mv2Bloc>(_hgfwmc3p1mv2BlocContext!).reload ? true:1);
         } else {
           GoRouter.of(context).pushReplacementNamed(RoutePath.deviceScreen);
         }
@@ -218,8 +189,8 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
                         if (Navigator.canPop(context)) {
-                          if (deviceOnline) {
-                            Navigator.pop(context, reload);
+                          if (BlocProvider.of<Hgfwmc3p1mv2Bloc>(_hgfwmc3p1mv2BlocContext!).deviceOnline) {
+                            Navigator.pop(context, BlocProvider.of<Hgfwmc3p1mv2Bloc>(_hgfwmc3p1mv2BlocContext!).reload);
                           } else {
                             Navigator.pop(context, 1);
                           }
@@ -240,12 +211,19 @@ class _DeviceTemplateHGWC3P1MV2DetailsState
                     ),
                     Row(
                       children: [
-                        Container(
-                          height: 15,
-                          width: 20,
-                          decoration: BoxDecoration(
-                            color: socketConnected ? Colors.green : Colors.red,
-                            shape: BoxShape.circle,
+                        BlocSelector<DeviceBloc,DeviceState,bool>(
+                          selector:(state) {
+                            bool socketStatus = (state is SocketConnectionLoadedState) ?
+                                state.isConnected:widget.webSocketConnected;
+                             return socketStatus;
+                          } ,
+                          builder:(context, socketConnected) =>  Container(
+                            height: 15,
+                            width: 20,
+                            decoration: BoxDecoration(
+                              color: socketConnected ? Colors.green : Colors.red,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                         SizedBox(width: 10),

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:horizon_grid_app/service/response/base_response.dart';
 import 'package:horizon_grid_app/service/response/error_response.dart';
 import 'package:http/http.dart' as http;
