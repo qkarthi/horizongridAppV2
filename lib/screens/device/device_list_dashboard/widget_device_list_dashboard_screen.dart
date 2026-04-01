@@ -595,7 +595,7 @@ class _WidgetDeviceListDashboardScreenState
   Widget deviceNameBuilder(name) {
     return Center(
       child: Text(
-        name.toString().capitalize() ?? "-",
+          name != null  && name.toString().isNotEmpty?name.toString().capitalize() ?? "-":"-",
         style: TextStyle(
           color: switchThemeColorDarkToWhite(),
           fontFamily: AppConstants.poppinsFamily,

@@ -46,12 +46,12 @@ class DeviceCode01 {
   final String? hwVersion;
   final String? fwVersion;
   final String? name;
-  final String? priority;
+  final dynamic? priority; //Previous type is Int and now string;
   final String? IPaddress;
   final String? mac;
   final int? rssi;
   final String? wifiNetwork;
-  final bool? status;
+  final String? status; // previous type is boll
   final int? lastActive;
   final int? lastConnected;
   final int? lastDisconnected;
@@ -82,12 +82,12 @@ class DeviceCode01 {
       hwVersion: json['hwVersion'] as String?,
       fwVersion: json['fwVersion'] as String?,
       name: json['name'] as String?,
-      priority: json['priority'] as String?,
+      priority: json['priority'],
       IPaddress: json['IPaddress'] as String?,
       mac: json['mac'] as String?,
       rssi: json['rssi'] as int?,
       wifiNetwork: json['wifiNetwork'] as String?,
-      status: json['status'] as bool?,
+      status: json['status'],
       lastActive: json['lastActive'] as int?,
       lastConnected: json['lastConnected'] as int?,
       lastDisconnected: json['lastDisconnected'] as int?,

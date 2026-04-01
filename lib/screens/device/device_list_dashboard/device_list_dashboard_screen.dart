@@ -90,7 +90,7 @@ class _DeviceListDashboardScreenState extends State<DeviceListDashboardScreen>
                           state.resp.userDetails!.email != null &&
                           state.resp.userDetails!.email!.isNotEmpty
                       ? state.resp.userDetails!.email
-                      : "Test@gmail.com";
+                      : "N/A";
             }
 
             if (state is DeviceThemeModeLoadedState) {
